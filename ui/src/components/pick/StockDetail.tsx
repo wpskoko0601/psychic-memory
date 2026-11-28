@@ -203,9 +203,6 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
             />
           )}
 
-          {/* 「AI 解读」已下线（2026-10-09，用户决定）。
-              原因同 App.tsx：Agnes 账号额度为 0，主人不愿为一个工具充值。
-              组件源码 `src/components/AiAnalysis.tsx` 保留未删，恢复方式见 App.tsx 那段注释。 */}
 
           <p style={{ color: 'var(--text-faint)', fontSize: 12, marginTop: 10 }}>
             公开行情数据计算，可能存在延迟；预测为统计推演，不构成投资建议。

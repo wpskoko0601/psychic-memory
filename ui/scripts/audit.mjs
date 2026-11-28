@@ -63,7 +63,6 @@ const SPLIT_SIBLINGS = {
   'kline/KlineChart.tsx': ['klineColors.ts', 'useKlineOption.ts', 'minuteChart.tsx'],
   'system/SystemOverviewPanel.tsx': ['useSystemOverview.ts', 'systemOverviewChart.tsx', 'systemOverviewParts.tsx'],
   'system/HealthBrief.tsx': ['useHealthBrief.ts'],
-  'ai/AiSettings.tsx': ['useAiSettings.ts']
 };
 function readCompSrc(rel) {
   const p = path.join(ROOT, rel);
@@ -3294,23 +3293,6 @@ if (SD && !/T\+1/.test(SD)) {
       // 不存在"跑完要落个时间戳"的语义 —— 故豁免时间戳落款要求。
       allowNoTimestamp: true,
       note: '同文件另有「已重新同步」：那是点「立即同步」后的**完成结果文案**（不是按钮标签），点下去 user 立刻看到"已重新同步"这行字，本身就是可见变化'
-    },
-    {
-      file: 'AiAnalysis.tsx',
-      label: '重新解读',
-      feedback:
-        '运行中：按钮位置转「解读中…」＋「停止」（可中断，切股票/关抽屉也会自动中断）→ 输出区逐字流式刷出＋光标闪烁 → 完成后落「本次解读 年月日时分」。' +
-        '注：首字未到之前就能看到「解读中…」，不会出现"点了像没反应"'
-    },
-    {
-      file: 'AiSettings.tsx',
-      label: '测试连接',
-      feedback:
-        '测试中：按钮转「连接中…」并置灰（不可连点）→ 完成后落结果行（绿「连接成功，找到 N 个模型」/ 红「密钥无效…」）＋「本次测试 年月日时分」，' +
-        '成功时还会把服务商返回的模型清单填进模型的候选下拉。' +
-        '⚠️ 2026-10-08 起：测试成功后**会顺手把配置写进本地存储并启用**（并在底部报「✓ 连接成功，配置已保存并启用」）——' +
-        '这不是纯读操作了。原因：用户原话「我填了提示连接成功，又提示我充额度」，' +
-        '根因就是"连接成功"只证明 GET /models 通了、配置一个字都没写进去，用户以为已经切到自己的 key，实际还在花站点额度。'
     },
     {
       file: 'MarketStatusPanel.tsx',

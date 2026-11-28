@@ -1,0 +1,80 @@
+{
+  "params": {
+    "xgb": {
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.01,
+      "subsample": 1.0,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 10,
+      "reg_alpha": 1.0,
+      "reg_lambda": 1.0
+    },
+    "lgb": {
+      "n_estimators": 100,
+      "max_depth": 7,
+      "learning_rate": 0.01,
+      "num_leaves": 15,
+      "subsample": 0.9,
+      "colsample_bytree": 0.7,
+      "min_child_samples": 100,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.0
+    },
+    "lgb_excess10d": {
+      "n_estimators": 100,
+      "learning_rate": 0.01,
+      "num_leaves": 15,
+      "max_depth": 7,
+      "min_child_samples": 100,
+      "subsample": 0.9,
+      "colsample_bytree": 0.7,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.0,
+      "min_gain_to_split": 0.0,
+      "random_state": 42,
+      "n_jobs": -1,
+      "verbosity": -1,
+      "force_col_wise": true
+    },
+    "xgb_excess10d": {
+      "n_estimators": 100,
+      "learning_rate": 0.01,
+      "max_depth": 5,
+      "min_child_weight": 10,
+      "subsample": 1.0,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 1.0,
+      "reg_lambda": 1.0,
+      "gamma": 0.0,
+      "random_state": 42,
+      "n_jobs": -1,
+      "verbosity": 0
+    }
+  },
+  "metrics": {
+    "xgb": {
+      "cv_rmse": 0.06144794401376218,
+      "holdout_rmse": 0.07655350093361583,
+      "holdout_ic": 0.017560555808332188,
+      "holdout_ic_std": 0.2448015161551513,
+      "holdout_ic_days": 28,
+      "holdout_ic_pooled": 0.02802774849713252,
+      "purge_days": 10,
+      "label_horizon": 10,
+      "ic_kind": "daily_rank_ic_purged"
+    },
+    "lgb": {
+      "cv_rmse": 0.06185717220019251,
+      "holdout_rmse": 0.07635887703473211,
+      "holdout_ic": -0.013951022522786339,
+      "holdout_ic_std": 0.23687519630735207,
+      "holdout_ic_days": 28,
+      "holdout_ic_pooled": -0.003894343501265946,
+      "purge_days": 10,
+      "label_horizon": 10,
+      "ic_kind": "daily_rank_ic_purged"
+    }
+  },
+  "created_at": "2026-11-27T11:26:07.768329"
+}
