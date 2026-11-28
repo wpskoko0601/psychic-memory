@@ -9,8 +9,12 @@ REM process tree and it gets collected when the caller exits.
 
 cd /d "%~dp0"
 
-start "" /B "%~dp0.venv\Scripts\pythonw.exe" "%~dp0scripts\board_guard.py"
-start "" /B "%~dp0.venv\Scripts\pythonw.exe" "%~dp0scripts\system_guard.py"
+rem .venv312 优先：本机 .venv 的 base（Python314）已于 2026-11-23 丢失，其 python.exe 起不来
+set "PYW=%~dp0.venv312\Scripts\pythonw.exe"
+if not exist "%PYW%" set "PYW=%~dp0.venv\Scripts\pythonw.exe"
+
+start "" /B "%PYW%" "%~dp0scripts\board_guard.py"
+start "" /B "%PYW%" "%~dp0scripts\system_guard.py"
 
 echo guards launched
 timeout /t 3 >nul
