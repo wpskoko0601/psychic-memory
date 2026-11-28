@@ -1,0 +1,574 @@
+/* 数据管道 DataPipeline —— 2026-10-31
+   替换原 .data-flow（DataFlowBand）。老规则不动：.df-* 样式留在 pages/overview.css，本文件只管 .dp-*。
+   注意：这里的连线虚线流动 + 粒子循环动画是纯装饰，不承载数据；
+   真数据是通过 props/static 模块静默填进卡片文本的。 */
+.dp-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  padding: 10px 12px 12px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+
+/* ── 标题行 ── */
+.dp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dp-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* 【2026-11-04 改 --fs-micro → --fs-meta】内容是「实时行情」等**中文**标签，
+     F3 判据明写「中文不许 <12px」。 */
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  color: var(--up);
+  border: 1px solid rgba(242, 86, 77, 0.35);
+  background: rgba(242, 86, 77, 0.08);
+  border-radius: 20px;
+  padding: 2px 8px;
+}
+.dp-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--up);
+  animation: dp-blink 1.6s ease-in-out infinite;
+}
+@keyframes dp-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.dp-title {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--t1);
+  letter-spacing: 0.04em;
+}
+.dp-time {
+  margin-left: auto;
+  /* 【2026-11-04 改 --fs-micro → --fs-meta】含中文「等待引擎写入」⇒ F3：中文不许 <12px。 */
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  font-family: var(--font-num);
+}
+.dp-time.is-wait {
+  color: var(--warn);
+}
+
+/* ── 一行三列：大盘指数 ── */
+.dp-idx-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.dp-idx {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 7px 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'id num' 'ma spark';
+  align-items: center;
+  gap: 2px 10px;
+}
+.dp-idx-id {
+  grid-area: id;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dp-idx-id b {
+  font-size: var(--fs-data);
+  color: var(--t1);
+  white-space: nowrap;
+}
+.dp-idx-id span {
+  font-size: var(--fs-micro);
+  color: var(--t4);
+  font-family: var(--font-num);
+}
+.dp-idx-status {
+  /* 【2026-11-04 改 11px → 12px】布局门禁 F3（字号 ≥12，中文不许 <12）实抓：
+     这里显示的是「震荡 / 弱势 / 强势」等**中文**状态词，11px 下中文笔画糊成一片。
+     之前 F3 一直「跳过 32 格」是因为探针默认打无后端的静态产物（拿不到行情），
+     ⇒ 这条判据**从来没在真实数据上跑过** ⇒ 门禁形同虚设。
+     ⚠️ `--fs-micro`(11px) 只允许**纯拉丁大写/数字**微标签；含中文的一律用 `--fs-meta`(12px)。 */
+  font-size: var(--fs-meta);
+  font-style: normal;
+  color: var(--warn);
+  border: 1px solid rgba(217, 164, 65, 0.3);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.dp-idx-num {
+  grid-area: num;
+  justify-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.dp-idx-num b {
+  font-size: var(--fs-sub);
+  font-family: var(--font-num);
+  color: var(--t1);
+}
+.dp-idx-num span {
+  font-size: var(--fs-meta);
+  font-family: var(--font-num);
+}
+.dp-idx-num .up,
+.dp-idx-ma .up {
+  color: var(--up);
+}
+.dp-idx-num .down,
+.dp-idx-ma .down {
+  color: var(--down);
+}
+.dp-idx-num .flat,
+.dp-idx-ma .flat {
+  color: var(--flat);
+}
+.dp-idx-ma {
+  grid-area: ma;
+  /* 【2026-11-04 改 11px → 12px】同 .dp-idx-status：这里含中文（「20日线」「高于/低于」），
+     F3 判据不许中文 <12px。 */
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  font-family: var(--font-num);
+  white-space: nowrap;
+}
+.dp-idx-ma em {
+  font-style: normal;
+}
+.dp-idx-spark {
+  grid-area: spark;
+  justify-self: end;
+  line-height: 0;
+}
+
+/* ── 主体：左轮动 / 核心 / 右荐股；连线是一层铺满的绝对定位 SVG ── */
+.dp-body {
+  position: relative;
+  display: grid;
+  /* 左右两栏 240 → 220（2026-11-02 甲方：两栏长度缩小点），省下的宽度全给中间圆环 */
+  grid-template-columns: 220px minmax(260px, 1fr) 220px;
+  align-items: stretch;
+  gap: 4px;
+  /* 定高（不再 min-height）：三列都按这个高度铺满，圆环 fit 到同一高度 ⇒
+     框里没有空白区，也不会被内容撑高。2026-11-01 甲方：压低整块高度；
+     2026-11-02 甲方：再高一点点 ⇒ 280 → 300。 */
+  height: 300px;
+  min-height: 0;
+}
+.dp-col {
+  position: relative;
+  z-index: 1; /* 卡片压在连线层上面 */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.dp-col-in {
+  overflow: hidden;
+}
+
+.dp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.dp-card:hover {
+  border-color: var(--line-hover);
+  background: var(--surface-hover);
+}
+.dp-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  color: var(--t3);
+  letter-spacing: 0.04em;
+}
+.dp-card.is-live .dp-card-tag i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--up);
+  animation: dp-blink 1.6s ease-in-out infinite;
+}
+.dp-card.is-live .dp-card-tag {
+  color: var(--up);
+}
+.dp-card-val {
+  font-size: var(--fs-sub);
+  font-family: var(--font-num);
+  color: var(--t1);
+  line-height: 1.15;
+}
+.dp-card-val em {
+  font-style: normal;
+  font-size: var(--fs-micro);
+  color: var(--t3);
+  margin-left: 2px;
+}
+.dp-card-note {
+  font-size: var(--fs-micro);
+  color: var(--t4);
+  line-height: 1.3;
+}
+.dp-card-sink:hover {
+  border-color: rgba(77, 139, 224, 0.45);
+}
+
+/* （已回退：左栏恢复为5张聚合卡，滚动胶囊 dp-ticker/dp-cap 样式废弃删除 2026-11-01） */
+
+/* 连线覆盖层：铺满整个 dp-body，路径直接画到圆环边缘（装饰动画，不承载数据） */
+.dp-flow-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.dp-flow-overlay svg {
+  width: 100%;
+  height: 100%;
+}
+/* 虚线流动由 SMIL <animate stroke-dashoffset> 驱动（见 DataPipeline.tsx），
+   这里只给静态描边；CSS animation 在本层不推进，别再改回 CSS。
+   ⚠️ 描边粗细取决于 viewBox 与真实高度的比例（2026-11-02 之前 viewBox 高 100、实际 300
+   ⇒ 1px 被纵向拉伸成 3px，看着很粗）；viewBox 已改成 0 0 1000 300，这里 1 就是 1px。 */
+.dp-line {
+  fill: none;
+  stroke-width: 1;
+  stroke-dasharray: 6 7;
+}
+.dp-line-in {
+  stroke: rgba(34, 211, 238, 0.5);
+}
+.dp-line-out {
+  stroke: rgba(242, 86, 77, 0.45);
+}
+@keyframes dp-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.dp-dot-in {
+  fill: var(--cyan);
+}
+.dp-dot-out {
+  fill: var(--up);
+}
+
+/* 中心：JevTorus 圆环（样式沿菜园原型不动）
+   2026-11-01 变形修复：原来这里有 `max-width:360px`，而画布 inline 宽高是脚本按容器实测写的
+   （宽 ~530 / 高 470）—— max-width 把显示宽压到 360 而高等比不变 ⇒ 位图被横向挤扁 = 球形变形。
+   现在宽度交给脚本写死 px（与位图 1:1），这里只留铺满兜底，禁止再设 max-width。 */
+.dp-core {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.dp-core canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ════ 左栏：全市场个股竖向无缝轮动 ════ */
+.dp-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+}
+.dp-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+.dp-srow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  margin-bottom: 4px;
+  background: #0f1c33;
+  border: 1px solid #1b2c49;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.dp-srow:hover {
+  border-color: var(--gold);
+  background: #13203a;
+}
+.dp-snm {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--t1);
+}
+.dp-snm em {
+  font-style: normal;
+  /* 【2026-11-04 改 10px → 11px】字阶注释明写「11 只给拉丁大写微标签（PE / MA20 / ROI），
+     中文最小 12（旧版 9px/10px 已废）」⇒ 这里的 10px 是**旧版遗留**。
+     布局门禁 F3（字号 ≥12，11 仅拉丁/数字）实抓：`<em>{s.code}</em>` 是 10px 纯数字代码。
+     ⇒ 提到 `--fs-micro`(11px)，与其它微标签一致。 */
+  font-size: var(--fs-micro);
+  color: var(--t4);
+  font-family: var(--font-num);
+  margin-left: 4px;
+}
+.dp-sline2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dp-sbar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.dp-sbar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+.dp-spc {
+  width: 58px;
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 12px;
+  flex: none;
+}
+.dp-spc.up { color: var(--up); }
+.dp-spc.down { color: var(--down); }
+
+/* ════ 右栏：今日荐股 / 昨日荐股 滚动 + 盈亏条 ════ */
+.dp-rcol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  flex: 1;
+}
+.dp-rblk {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+/* 空态块压成一条：不留大片空白，剩余高度全给有数据的块 */
+.dp-rblk.is-empty {
+  flex: 0 0 auto;
+}
+.dp-rblk.is-empty .dp-rsc {
+  flex: 0 0 auto;
+  height: 22px;
+}
+.dp-rt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* 【2026-11-04 改 11px → 12px】内容是「今日荐股」「昨日荐股」等**中文**，
+     F3 判据明写「中文不许 <12」。 */
+  font-size: var(--fs-meta);
+  color: var(--t2);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+/* 标题后面的数据日期：写清「哪天推出来的」，别让人把上周五的名单当今天的 */
+.dp-rt-date {
+  font-style: normal;
+  font-family: var(--font-num);
+  /* 【2026-11-04 改 10px → 11px】同 .dp-snm em：10px 是旧版遗留（字阶注释：「旧版 9px/10px 已废」）。
+     这里是日期（2026-11-03，纯数字+横杠）⇒ 属「拉丁/数字微标签」，用 `--fs-micro`。 */
+  font-size: var(--fs-micro);
+  letter-spacing: 0;
+  color: var(--t4);
+}
+.dp-rdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(217, 164, 65, 0.6);
+}
+.dp-rsc {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+}
+.dp-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  margin-bottom: 4px;
+  background: #0f1c33;
+  border: 1px solid #1b2c49;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.dp-chip:hover {
+  border-color: var(--gold);
+  background: #13203a;
+}
+.dp-cnm {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--t1);
+}
+.dp-cline2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* 竞价位移标注（09:26 那张快照）：挤在价格前面，靠 margin-right:auto 把价格/涨跌幅顶到右边 */
+.dp-ca {
+  font-style: normal;
+  /* 【2026-11-04 改 10px → 12px】内容是「高开 +1.07%」「低开 -0.01%」等**中文**，
+     F3 判据明写「中文不许 <12」（字阶注释：11 只给拉丁大写/数字微标签）。 */
+  font-size: var(--fs-meta);
+  font-family: var(--font-num);
+  white-space: nowrap;
+  margin-right: auto;
+}
+.dp-ca.up {
+  color: var(--up);
+}
+.dp-ca.down {
+  color: var(--down);
+}
+.dp-ca.flat {
+  color: var(--t4);
+}
+.dp-cpx {
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--t3);
+}
+.dp-cpl {
+  font-family: var(--font-num);
+  font-size: 12px;
+  flex: none;
+}
+.dp-cpl.up { color: var(--up); }
+.dp-cpl.down { color: var(--down); }
+.dp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--t4);
+  /* 【2026-11-04 改 --fs-micro → --fs-meta】含中文「今日暂无名单」⇒ F3：中文不许 <12px。 */
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+}
+.dp-sum {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: none;
+}
+.dp-sum-i {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dp-sum-i span {
+  /* 【2026-11-04 改 --fs-micro → --fs-meta】含中文「今日盈亏」「累计收益」⇒ F3：中文不许 <12px。 */
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+.dp-sum-i b {
+  font-family: var(--font-num);
+  font-size: var(--fs-sub);
+}
+.dp-sum-i b.up { color: var(--up); }
+.dp-sum-i b.down { color: var(--down); }
+
+/* ── 窄屏：管道图降级为纵向堆叠（连线藏掉，避免拉变形）── */
+@media (max-width: 1080px) {
+  .dp-idx-row {
+    grid-template-columns: 1fr;
+  }
+  .dp-body {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+  .dp-flow-overlay {
+    display: none;
+  }
+  .dp-col {
+    min-height: 0;
+  }
+  /* 左栏现在是「轮动条」不是 5 张卡：窄屏也要给死高度 + 裁切，
+     否则 200 只 × 双副本会把整页撑成几千像素（原「全部可见」的旧规则只对卡片版成立）。 */
+  .dp-col-in {
+    height: 220px;
+    overflow: hidden;
+  }
+  .dp-rblk {
+    min-height: 116px;
+  }
+  .dp-rblk.is-empty {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-live i {
+    animation: none;
+  }
+}

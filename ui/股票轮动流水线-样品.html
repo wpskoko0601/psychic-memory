@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>股票上下轮动流水线 · 样品（压扁滚动版）</title>
+<style>
+  :root{
+    --bg:#070d18; --bg2:#0c1424; --line:#1c2740; --ink:#dfe6f2; --sub:#8b94a7;
+    --up:#f04848; --down:#26a96b; --gold:#e0b64c; --blue:#3a8bff; --na:#5a6480;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0e1830,#070d18);
+       color:var(--ink);font:13px/1.45 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 14px 40px;}
+  h1{font-size:15px;font-weight:600;margin:0 0 3px;letter-spacing:.5px}
+  .sub{color:var(--sub);font-size:11px;margin-bottom:12px}
+  /* 三栏流水线 —— 总高锁定 ~360px，内部各自滚动 */
+  .pipe{display:grid;grid-template-columns:1fr 240px 1fr;gap:12px;height:360px}
+  .col{background:linear-gradient(180deg,var(--bg2),#0a1220);border:1px solid var(--line);
+       border-radius:12px;padding:12px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .col h2{font-size:12px;margin:0 0 8px;color:var(--sub);font-weight:600;
+          display:flex;align-items:center;gap:6px;flex:none}
+  .col h2 .tag{margin-left:auto;font-size:10px;color:var(--gold);border:1px solid var(--gold);
+              padding:1px 6px;border-radius:20px}
+  /* 左：竖向滚动轮动（窗口感 + 上下渐隐遮罩 → 长列表在流） */
+  .scroll{position:relative;flex:1;overflow:hidden}
+  .scroll::before,.scroll::after{content:"";position:absolute;left:0;right:0;height:22px;z-index:3;pointer-events:none}
+  .scroll::before{top:0;background:linear-gradient(180deg,var(--bg2),transparent)}
+  .scroll::after{bottom:0;background:linear-gradient(0deg,var(--bg2),transparent)}
+  .scroll .track{position:absolute;left:0;right:0;will-change:transform}
+  .srow{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:7px;margin-bottom:4px;
+        background:#0f1c33;border:1px solid #1b2c49}
+  .srow .nm{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .pc{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;flex:none;width:58px;text-align:right}
+  .bar{height:5px;border-radius:3px;background:#13203a;overflow:hidden;width:54px;flex:none}
+  .bar i{display:block;height:100%}
+  .up{color:var(--up)} .down{color:var(--down)}
+  /* 中：无栏，只放圆环，自适应框大小 */
+  .mid{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+  .torus{position:relative;width:100%;max-width:300px;aspect-ratio:1/1;border-radius:50%;
+         background:conic-gradient(from 0deg,#13233f,#1d3358,#13233f,#243a63,#13233f);
+         box-shadow:0 0 30px rgba(58,139,255,.22),inset 0 0 22px rgba(0,0,0,.6)}
+  .torus::after{content:"";position:absolute;inset:22%;border-radius:50%;background:var(--bg);
+                box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
+  .torus b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+           justify-content:center;text-align:center;z-index:2}
+  .torus b .n{font-size:22px;font-weight:700;color:var(--gold)}
+  .torus b .l{font-size:10px;color:var(--sub);margin-top:1px}
+  /* 数据流线：沿用现有 dp-line / dp-dot（细虚线 + 小粒子，不加粗） */
+  .pipes{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .pipes svg{width:100%;height:100%}
+  .dp-line{fill:none;stroke:#2f6bd6;stroke-width:1;opacity:.32}
+  .dp-dot{fill:#5b9bff}
+  /* 右：竖向滚动轮动（与左同机制，不同内容）+ 匀称三块布局（等高分舱，无留白） */
+  .rcol{flex:1;display:flex;flex-direction:column;min-height:0;gap:6px}
+  .rblk{flex:1;display:flex;flex-direction:column;min-height:0;
+        background:rgba(255,255,255,.015);border:1px solid var(--line);
+        border-radius:8px;padding:8px 10px}
+  .rblk .t{font-size:11px;color:var(--sub);margin:0 0 4px;flex:none;
+           display:flex;align-items:center;gap:5px;letter-spacing:.03em}
+  .rblk .t .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex:none}
+  /* 滚动区：窗口感 + 上下渐隐 */
+  .rsc{position:relative;flex:1;overflow:hidden;min-height:0}
+  .rsc::before,.rsc::after{content:"";position:absolute;left:0;right:0;height:14px;z-index:3;pointer-events:none}
+  .rsc::before{top:0;background:linear-gradient(180deg,#0c1424,transparent)}
+  .rsc::after{bottom:0;background:linear-gradient(0deg,#0c1424,transparent)}
+  .rsc .track{position:absolute;left:0;right:0;will-change:transform}
+  .chip{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:7px;margin-bottom:4px;
+        background:#0f1c33;border:1px solid #1b2c49}
+  .chip .nm{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip .px{font-size:10px;color:var(--sub);flex:none}
+  .chip .pl{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;flex:none;width:50px;text-align:right}
+  /* 当日盈亏：固定读数条，两项并排填满宽度，不滚 */
+  .sum{padding:7px 11px;border-radius:8px;background:linear-gradient(180deg,#0c1830,#0a1426);
+       border:1px solid #18243e;font-size:11px;color:var(--sub);
+       display:flex;justify-content:space-between;align-items:center;flex:none;gap:8px}
+  .sum .kv{display:flex;flex-direction:column;line-height:1.25}
+  .sum .kv b{font-size:15px;font-variant-numeric:tabular-nums}
+  .sum .kv span{font-size:10px;color:var(--sub)}
+  .foot{margin-top:12px;color:var(--sub);font-size:10px;line-height:1.7}
+  .foot code{color:var(--gold);background:#1a1606;padding:1px 4px;border-radius:3px}
+  /* 点击联动：详情浮层 */
+  .srow,.chip{cursor:pointer;transition:border-color .12s,background .12s}
+  .srow:hover,.chip:hover{border-color:var(--gold);background:#13203a}
+  .pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;
+       min-width:260px;background:linear-gradient(180deg,#0e1830,#0a1220);
+       border:1px solid var(--gold);border-radius:12px;padding:16px 18px;
+       box-shadow:0 18px 60px rgba(0,0,0,.6);display:none}
+  .pop.on{display:block}
+  .pop .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .pop .ph b{font-size:16px;color:var(--t1)}
+  .pop .ph span{font-size:11px;color:var(--sub);font-family:var(--font-num)}
+  .pop .row{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:5px 0}
+  .pop .row b{font-family:var(--font-num);font-size:13px}
+  .pop .note{margin-top:10px;font-size:10px;color:var(--na);line-height:1.5}
+  .pop .x{position:absolute;right:10px;top:8px;color:var(--sub);cursor:pointer;font-size:14px}
+  .mask{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none}
+  .mask.on{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>股票轮动 · 决策流水线</h1>
+  <div class="sub">高度锁定 360px（只能再缩、绝不增高）。中间圆环样式坚决不改，仅自适应框大小；三栏间数据流线沿用现有（细，不加粗）。</div>
+
+  <div class="pipe">
+    <!-- 左：滚动轮动 -->
+    <div class="col">
+      <div class="scroll"><div class="track" id="track"></div></div>
+    </div>
+
+    <!-- 中：无栏，只剩自适应圆环 + 数据流线（沿用现有细线） -->
+    <div class="mid">
+      <div class="pipes" aria-hidden="true">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+          <path class="dp-line" d="M0 100 C200 100 320 100 500 100" stroke-dasharray="6 7">
+            <animate attributeName="stroke-dashoffset" from="0" to="-26" dur="1.5s" repeatCount="indefinite"/>
+          </path>
+          <path class="dp-line" d="M500 100 C680 100 800 100 1000 100" stroke-dasharray="6 7">
+            <animate attributeName="stroke-dashoffset" from="0" to="-26" dur="1.7s" repeatCount="indefinite"/>
+          </path>
+          <circle class="dp-dot" r="1.6"><animateMotion dur="2.2s" repeatCount="indefinite" path="M0 100 C200 100 320 100 500 100"/></circle>
+          <circle class="dp-dot" r="1.6"><animateMotion dur="2.6s" repeatCount="indefinite" path="M500 100 C680 100 800 100 1000 100"/></circle>
+        </svg>
+      </div>
+      <div class="torus"><b><span class="n">12</span><span class="l">今日入选</span></b></div>
+    </div>
+
+    <!-- 右：清单轮动（竖向滚动，合理三块：每日滚 / 昨日滚 / 盈亏固定） -->
+    <div class="col">
+      <div class="rcol">
+        <div class="rblk">
+          <div class="t"><span class="dot"></span>今日荐股</div>
+          <div class="rsc"><div class="track" id="rDaily"></div></div>
+        </div>
+        <div class="rblk">
+          <div class="t"><span class="dot"></span>昨日荐股</div>
+          <div class="rsc"><div class="track" id="rYest"></div></div>
+        </div>
+        <div class="sum">
+          <div class="kv"><span>今日盈亏</span><b class="up">+2.63%</b></div>
+          <div class="kv" style="text-align:right"><span>累计收益</span><b class="up">+18.4%</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask" id="mask"></div>
+  <div class="pop" id="pop">
+    <span class="x" id="popX">✕</span>
+    <div class="ph"><b id="pName">—</b><span id="pCode">—</span></div>
+    <div class="row"><span>现价</span><b id="pPx">—</b></div>
+    <div class="row"><span>当日涨跌</span><b id="pPc">—</b></div>
+    <div class="note">样品仅演示联动；落码接行情详情 / 选中态跳转。</div>
+  </div>
+
+  <div class="foot">
+    左栏滚动轮动 = 全市场个股按涨幅排，竖向无缝上滚（样品用 60 只假数演示；落码替换为 <code>market.stocks</code> 排序切片，<code>translateY</code> 动画循环）。
+    中栏决策数 = <code>FACTOR_LEDGER</code> 三层 pass 交集；右栏清单 = <code>useAuthorityPicks</code> / <code>OvRecTrack</code>。
+  </div>
+</div>
+
+<script>
+  // 通用无缝上滚 + 点击联动：懒测量循环高度；onPick(数据) 在点击某行时触发
+  function makeScroller(id, rows, onPick){
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = rows.join('') + rows.join('');   // 复制一份接尾
+    // 事件委托：点击任一 .srow / .chip 取其 data-* 触发联动
+    el.addEventListener('click', (e)=>{
+      const row = e.target.closest('[data-name]');
+      if(row && onPick) onPick(row.dataset);
+    });
+    let y=0, copyH=0;
+    (function loop(){
+      if(!copyH) copyH = el.scrollHeight/2;          // 量到真高度前不复位，避免冻在 0
+      y-=0.45;
+      if(copyH>0 && y<=-copyH) y=0;
+      el.style.transform='translateY('+y+'px)';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  // 左栏：60 只假个股，按涨幅降序，竖向无缝上滚（落码替换为 market.stocks 排序切片）
+  const codes=['600','000','300','002','688'];
+  const names=['半导体','新能源','医药','白酒','券商','军工','消费','地产','煤炭','银行','光伏','锂电','芯片','通信','钢铁','化工','汽车','保险','传媒','养殖'];
+  const data=[];
+  for(let i=0;i<60;i++){
+    const pct=+( (Math.random()*16-8) ).toFixed(2);
+    data.push({code:codes[i%5]+(1000+i*7), name:names[i%names.length]+(i%9+1), pct});
+  }
+  data.sort((a,b)=>b.pct-a.pct);
+  function rowHTML(d){
+    const up=d.pct>=0;
+    const col=up?'var(--up)':'var(--down)';
+    const w=Math.min(100,Math.abs(d.pct)*7);
+    return '<div class="srow" data-name="'+d.name+'" data-code="'+d.code+'" data-px="—" data-pc="'+(up?'+':'')+d.pct.toFixed(2)+'%">'+
+      '<span class="nm">'+d.name+' <em style="color:var(--sub);font-size:10px">'+d.code+'</em></span>'+
+      '<span class="bar"><i style="width:'+w+'%;background:'+col+'"></i></span>'+
+      '<span class="pc '+(up?'up':'down')+'">'+(up?'+':'')+d.pct.toFixed(2)+'%</span></div>';
+  }
+  makeScroller('track', data.map(rowHTML), openPop);
+
+  // 右栏：今日荐股 / 昨日荐股（假数据演示；落码接 useAuthorityPicks / OvRecTrack）
+  const daily=[['中芯国际','58.2','+1.2'],['立讯精密','41.0','+0.8'],['北方华创','310.5','-0.4'],
+    ['沪电股份','32.1','+3.4'],['新易盛','121.8','+2.1'],['韦尔股份','98.6','+1.5'],
+    ['兆易创新','87.3','+0.9'],['卓胜微','64.2','-0.6']];
+  makeScroller('rDaily', daily.map((d)=>'<div class="chip" data-name="'+d[0]+'" data-code="—" data-px="¥'+d[1]+'" data-pc="'+d[2]+'%">'+
+    '<span class="nm">'+d[0]+'</span><span class="px">¥'+d[1]+'</span>'+
+    '<span class="pl '+(d[2][0]==='-'?'down':'up')+'">'+d[2]+'%</span></div>'), openPop);
+  const yest=[['韦尔股份','+2.6'],['兆易创新','+1.9'],['卓胜微','-0.7'],
+    ['中际旭创','+3.1'],['天孚通信','+1.2'],['胜宏科技','-0.4']];
+  makeScroller('rYest', yest.map((d)=>'<div class="chip" data-name="'+d[0]+'" data-code="—" data-px="—" data-pc="'+d[1]+'%">'+
+    '<span class="nm">'+d[0]+'</span>'+
+    '<span class="pl '+(d[1][0]==='-'?'down':'up')+'">'+d[1]+'%</span></div>'), openPop);
+
+  // 联动浮层
+  const pop=document.getElementById('pop'), mask=document.getElementById('mask');
+  function openPop(ds){
+    document.getElementById('pName').textContent=ds.name;
+    document.getElementById('pCode').textContent=ds.code;
+    document.getElementById('pPx').textContent=ds.px;
+    const pc=document.getElementById('pPc');
+    pc.textContent=ds.pc;
+    pc.className = (ds.pc[0]==='-'?'down':'up');
+    pop.classList.add('on'); mask.classList.add('on');
+  }
+  function closePop(){ pop.classList.remove('on'); mask.classList.remove('on'); }
+  mask.addEventListener('click', closePop);
+  document.getElementById('popX').addEventListener('click', closePop);
+</script>
+</body>
+</html>

@@ -1,0 +1,2336 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+/* ---------------- 头部 ---------------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  /* 【2026-10-25 终端视觉重构】渐变底色改平铺面板色，logo 字符用警示金 */
+  background: var(--panel-2);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+}
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.brand p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mode-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-light);
+  color: var(--text-dim);
+  white-space: nowrap;
+  /* 徽章现在是个按钮：点开能看"为什么取不到行情/哪条线挂了/怎么重试"。
+     手机没有 hover，原因藏在 title 里等于没告诉用户（2026-10-08 用户反馈）。 */
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+.mode-badge.live {
+  color: var(--down);
+  border-color: color-mix(in srgb, var(--c-down) 45%, transparent);
+  background: transparent;
+}
+/* ⚠️ 2026-10-10：原 `.mode-badge.mock`（演示数据徽章）已删除 —— 演示模式整体没了。
+   失败态现在用 `.error` 类（金色，与 `.live` 的绿色明显区分）。 */
+.mode-badge.error {
+  color: var(--gold);
+  border-color: rgba(246, 195, 68, 0.45);
+  background: transparent;
+}
+/* 【2026-10-26 巡检 #37】行情线路降级标 —— 中转挂了回退直连时必须看得见。
+   以前这种状态顶栏照样写「实时行情」：数据是拿到了，但换了条腿，
+   页面和"一切正常"长得一模一样，中转挂一整天也没人知道。
+   小、常驻、不抢眼，但点了能看原因（title）。 */
+.quote-route-badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-dim);
+  border: 1px dashed var(--border-light);
+  background: transparent;
+  cursor: help;
+}
+.quote-route-badge.warn {
+  color: var(--gold);
+  border: 1px solid rgba(246, 195, 68, 0.55);
+  background: color-mix(in srgb, var(--c-gold) 10%, transparent);
+}
+@media (max-width: 767px) {
+  /* 手机顶栏本来就挤：降级标缩成两个字，靠颜色和 title 说明 */
+  .quote-route-badge { font-size: 11px; padding: 1px 6px; }
+}
+.mode-error {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-up) 16%, transparent);
+  color: var(--up);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
+/* ⚠️ 2026-10-10：`.header-clock` 已删除 —— 那个每秒跳的时钟与旁边的
+   「数据 HH:MM」在同一屏几乎总是同一个数字，纯冗余（用户反馈「显示两个时间」）。
+   行情时间现在走 `fmtDateTime`（带年月日），样式在 `.data-stamp` 里。 */
+
+/* ---------------- 按钮 ---------------- */
+.btn {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.12s var(--ease-out), transform 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--accent);
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: #2f6fe0;
+  border-color: #2f6fe0;
+}
+.btn-sm {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+/* K线显示范围切换按钮 */
+.kline-range-btn {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.kline-range-btn:hover { color: var(--text); border-color: var(--border); }
+.kline-range-btn.on {
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.18);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.btn-icon:hover {
+  color: var(--gold);
+  background: rgba(246, 195, 68, 0.08);
+}
+.tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab.active {
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+/* ---------------- 布局 ---------------- */
+.content {
+  /* 【2026-10-24 审查单 P0】删 width:100% 改 flex 弹性：旧写法 width:100% 是
+     「容器宽的 100%」，左侧导航占位 176px 后，1270 视口下整页被撑到 1446 →
+     右侧被切出横向滚动。flex:1 1 auto + min-width:0 让内容格在弹性布局里
+     正确收缩，max-width 仍管上限。
+     【2026-10-24 二轮 P0（Edge 实测 7 档宽度）】再删 margin:0 auto：.app 是
+     flex **column**，flex:1 1 auto 只管主轴（纵向高度），横向宽度靠交叉轴
+     stretch —— 而 margin-left/right:auto 会关闭 stretch，main 退化成
+     fit-content 宽，被页内 nowrap 内容（异动条/竞价横条）撑到 max-width
+     1680，360~1920 全档右侧被裁（甲方 1440 截图的真因；1920 恰好放得下
+     才显得"正常"）。删掉后 main 恒等于视口可用宽；居中由下面 ≥1024 块的
+     margin-left:max(176px, calc((100% - 1680px)/2)) 接管。 */
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 18px 40px;
+  max-width: 1680px;
+}
+.app-footer {
+  padding: 14px 18px;
+  color: var(--text-faint);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+/* ---------------- 卡片 ---------------- */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.index-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.index-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.index-name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.index-pct {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.index-price {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.index-change {
+  font-size: 12px;
+  display: flex;
+  gap: 10px;
+  color: var(--text-dim);
+}
+.index-spark {
+  height: 38px;
+  margin-top: 2px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-top: 12px;
+}
+.panel-title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-title .bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.panel-desc {
+  color: var(--text-faint);
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+/* 总览两栏：行业窄栏 + 热门榜宽栏 */
+.ov-two-col {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin-top: 12px;
+}
+.ov-left .ind-list {
+  gap: 3px 16px;
+}
+.ov-left .ind-name {
+  width: 72px;
+  font-size: 12px;
+}
+.ov-left .ind-pct {
+  width: 50px;
+  font-size: 12px;
+}
+/* 热门榜：紧凑行高 */
+.ov-right .stock-table th {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.ov-right .stock-table td {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+/* ---------------- 分段切换 ---------------- */
+.seg {
+  display: inline-flex;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 5px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.seg button.active {
+  background: var(--panel-2);
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+}
+/* ---------------- 表格 ---------------- */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+/* 个股榜自动轮动窗口（口径见 MarketOverview.tsx 顶部注释）：
+   内容由脚本定时向上滚一行，滚动条本身是噪声（用户不需要手动滑）→ 隐藏但保留滚动能力。
+   表头靠原有的 .stock-table th{position:sticky;top:0} 自动固定。 */
+.hot-roll-wrap {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hot-roll-wrap::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+table.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stock-table th {
+  /* 【2026-10-25 终端视觉重构】表头去深色底：取面板同色（sticky 需要不透明底），
+     淡字 12px + 发丝下边线 —— 不再是一块压着的 panel-2 深带。 */
+  background: var(--panel);
+  color: var(--th-text);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 9px 10px;
+  text-align: right;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--hairline);
+}
+.stock-table th:hover {
+  color: var(--text);
+}
+.stock-table th.left,
+.stock-table td.left {
+  text-align: left;
+}
+.stock-table th .sort-mark {
+  color: var(--accent);
+  margin-left: 2px;
+}
+.stock-table td {
+  /* 【2026-10-25 终端视觉重构】粗边框 → 发丝线，上下 padding 加大一档呼吸感 */
+  padding: 10px 10px;
+  text-align: right;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+.stock-table tbody tr {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.stock-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.06);
+}
+.stock-table .row-star {
+  cursor: pointer;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.stock-table .row-star.on {
+  color: var(--gold);
+}
+.stock-table .td-name {
+  font-weight: 600;
+}
+.stock-table .td-industry {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--text-dim);
+}
+/* ── 终端视觉重构（2026-10-25）：实心底色标签全部透明化，只用文字色区分 ── */
+.badge {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-up {
+  background: transparent;
+  color: var(--up);
+}
+.badge-down {
+  background: transparent;
+  color: var(--down);
+}
+.badge-flat {
+  background: transparent;
+  color: var(--text-dim);
+}
+.badge-score {
+  background: transparent;
+  color: #7fb0f8;
+}
+/* 分页 */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* ---------------- 工具栏 ---------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.input,
+.select {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.input:focus,
+.select:focus {
+  border-color: var(--accent);
+}
+.input-search {
+  width: 220px;
+}
+/* ── 终端视觉重构（2026-10-25）：筛选胶囊去外框，未选中灰字、选中白字+金色下划线 ── */
+.chip {
+  padding: 5px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip.active {
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text)（白不在八色内，off-white 是其替代） */
+  color: var(--text);
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.chip.chip-ok {
+  /* 【2026-10-24 甲方调色板】#5FD996 → var(--down)
+     【任务卡095】!important 已禁：.chip.chip-ok(0,2,0) 在源序上晚于 .chip.active(0,2,0)，
+     后者胜出不再需要压制。 */
+  color: var(--down);
+  border-color: transparent;
+  background: transparent;
+}
+.chip.chip-warn {
+  /* 【2026-10-24 甲方调色板】#FFD57A → var(--warn)（同上，去 !important） */
+  color: var(--warn);
+  border-color: transparent;
+  background: transparent;
+}
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 760px;
+  max-width: 96vw;
+  background: var(--bg-soft);
+  border-left: 1px solid var(--border);
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -18px 0 40px var(--black-a45);
+  animation: slideIn 0.22s ease;
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-head .dh-name {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.drawer-head .dh-price {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* 抽屉头部右侧操作区（加自选 / 关闭） */
+.dh-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.drawer-close {
+  font-size: 20px;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.drawer-close:hover {
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 18px 18px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.detail-value {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.chart-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.ind-chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  min-width: 96px;
+}
+.chart-loading {
+  height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+}
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 1023px) {
+  .cards-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 1023px) {
+  .ov-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  /* 窄屏行业榜双列，压缩纵向行程 */
+  .ov-left .ind-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .detail-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .cards-row {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  /* ⚠️ 2026-10-10：`.header-clock` 的移动端隐藏规则已随该元素一起删除。 */
+
+  .content {
+    padding: 10px 10px 30px;
+  }
+}
+/* ==========================================================================
+   主界面精修（2026-09-24）：把「行情总览」从营销落地页拉回看盘终端
+   改前实测：3 个指数卡片占 4 列栅格 → 右侧空一格；指数价 24px、情绪数字
+   23px，比真正要横向对比的数据还大；情绪区占 90px 高只放两个数；行业榜
+   与热门榜各只显示 8 行。
+   本节只调尺寸、层级与密度，不动任何取值逻辑。
+   位置说明：插在移动端断点之前，手机端仍由文件末尾的断点接管。
+   ========================================================================== */
+
+/* 1. 指数卡：一行三张自适应铺满（不再留空格），卡内改横向：左信息右走势
+   同日追加：卡内信息由 2 行扩到 3 行（价格 / 今开·最高·最低·振幅 / 成交·量能·5日·20日），
+   走势位由「70日迷你日K」换成「当日分时（昨收虚线居中）」——后者才是看盘当下要判断的东西。 */
+.cards-row {
+  /* 240px 时在 900~1100 宽度会挤成三列、每张卡只剩 110px 信息位 → 一行一个词；
+     抬到 320px 后这一段宽度改排两列，信息位够两个词一行，卡片也不至于拔高 */
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+}
+.index-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.index-top {
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.index-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.index-price {
+  font-size: 20px;
+  line-height: 1.15;
+}
+.index-pct {
+  font-size: 13px;
+}
+.index-spark {
+  flex: 0 0 auto;
+  width: 132px;
+  height: 52px;
+  margin-top: 0;
+}
+/* 3. 行业榜：左栏加宽、改单列（12 行），行业名看得全 */
+.ov-two-col {
+  grid-template-columns: 340px 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ov-left .ind-list {
+  grid-template-columns: 1fr;
+  gap: 2px;
+  margin-top: 8px;
+}
+.ov-left .ind-name {
+  width: 132px;
+  font-size: 12px;
+}
+.ov-left .ind-pct {
+  width: 52px;
+  font-size: 12px;
+}
+/* 4. 版面密度与层级：内容区更宽、面板更薄、字号收敛 */
+.content {
+  padding: 12px 16px 32px;
+  max-width: 1680px;
+}
+.panel {
+  padding: 12px;
+  margin-top: 10px;
+}
+.panel-title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+}
+.panel-desc {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.app-header {
+  padding: 8px 16px;
+}
+.brand h1 {
+  font-size: 15px;
+}
+.brand-logo {
+  background: #16324f;
+}
+.tab {
+  padding: 9px 14px;
+  font-size: 13px;
+}
+/* 5. 表格统一再紧凑一档 */
+.stock-table th {
+  padding: 7px 10px;
+}
+.stock-table td {
+  padding: 6px 10px;
+}
+.ov-right .stock-table th {
+  font-size: 12px;
+}
+.ov-right .stock-table td {
+  font-size: 13px;
+}
+/* 窄屏：两栏收成一栏，指数卡压缩走势图，内容区留白收窄 */
+@media (max-width: 1023px) {
+  .ov-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .content {
+    padding: 10px 10px 30px;
+  }
+  .cards-row {
+    grid-template-columns: 1fr;
+  }
+  .index-card {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .index-spark {
+    width: 88px;
+  }
+}
+/* 人话卡片：为什么买/何时买/何时卖（普通人一眼看懂） */
+.plain-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.plain-row { display: flex; gap: 8px; font-size: 13px; line-height: 1.5; }
+.plain-k {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: rgba(255,255,255,.06);
+  border-radius: 6px;
+  padding: 1px 7px;
+  height: fit-content;
+  margin-top: 1px;
+}
+.plain-v { color: var(--text); }
+.bt-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+/* 「明日可能买不到」前瞻提示（荐股卡片 + 个股详情页共用 SealNote 组件） */
+.seal-note {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(224, 182, 76, 0.1);
+  border: 1px solid rgba(224, 182, 76, 0.35);
+  font-size: 12px;
+}
+.seal-badge {
+  font-weight: 700;
+  color: var(--warn);
+  white-space: nowrap;
+}
+.seal-desc { color: var(--text-dim); line-height: 1.5; }
+/* 「口径已变更」标注（2026-10-24 · P0-3 同类病止血）
+   场景：界面某块展示的数字来自**旧口径**，却长得像当前战绩。
+   处置：把"错的数字冒充对的"先变成"标了出处的旧数字"。
+   颜色走 --warn（警示金黄，全站唯一一枚），不许硬编码 #ffb74d 之类的黄。 */
+.caliber-change-note {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(224, 182, 76, 0.1);
+  border: 1px solid rgba(224, 182, 76, 0.35);
+  font-size: 12px;
+}
+.caliber-change-badge {
+  font-weight: 700;
+  color: var(--warn);
+  white-space: nowrap;
+}
+.caliber-change-desc { color: var(--text-dim); line-height: 1.5; }
+.caliber-change-desc b { color: var(--text); font-weight: 600; }
+.rec-actions { display: flex; gap: 8px; margin-top: 2px; }
+.verify-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1023px) { .verify-grid { grid-template-columns: 1fr; } }
+.verify-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.verify-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.verify-body { display: flex; flex-direction: column; gap: 5px; }
+.verify-row { display: flex; justify-content: space-between; font-size: 13px; }
+.verify-row b { font-variant-numeric: tabular-nums; }
+.verify-note { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-top: 4px; }
+/* ── 逐笔对账台账（2026-10-05）──────────────────────────────────────────────
+   把每一笔的买入/卖出凭据摆出来，用户可拿去行情软件逐笔核对。
+   此前页面只有汇总数字、导出件里也没有成交价 → 用户无法独立核对（用户质询「不能你说了算吧」）。
+   表格自带滚动（max-height），避免记录变多后把页面撑得很长。 */
+.settle-ledger { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.settle-ledger-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.settle-ledger-hint { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.settle-scroll { max-height: 280px; overflow: auto; margin-top: 6px; }
+.settle-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.settle-table th { position: sticky; top: 0; z-index: 1; background: var(--bg-soft); color: var(--th-text); font-weight: 500; text-align: right; padding: 6px 6px; white-space: nowrap; border-bottom: 1px solid var(--hairline); }
+.settle-table td { padding: 6px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--hairline); }
+.settle-table th:first-child, .settle-table td:first-child,
+.settle-table th:nth-child(2), .settle-table td:nth-child(2) { text-align: left; }
+.settle-state { font-size: 12px; color: var(--text-dim); }
+/* ── 事先写死的判定门槛（2026-10-05，唯一真源 src/lib/gate.ts）───────────────
+   规则在样本攒够之前就定死、到点自动出结论，不给"事后解释"留空间。
+   颜色沿用中国习惯：有效=红(--up)，无效=绿(--down)。 */
+.gate-line { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: var(--bg-soft); border: 1px solid var(--border); font-size: 13px; }
+.gate-line .gate-rule { font-size: 12px; color: var(--text-dim); margin-top: 3px; line-height: 1.5; }
+.gate-line.gate-pass { border-color: var(--up); }
+.gate-line.gate-pass b { color: var(--up); }
+.gate-line.gate-fail { border-color: var(--down); }
+.gate-line.gate-fail b { color: var(--down); }
+/* ===== 卖出参考（荐股卡片） ===== */
+.sell-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sell-title { font-size: 12px; color: var(--text-dim); }
+.sell-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sell-grid > div { background: var(--panel); border-radius: 8px; padding: 6px 8px; }
+.sell-grid i { display: block; font-style: normal; font-size: 12px; color: var(--text-dim); }
+.sell-grid b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.sell-signal { font-size: 12px; color: var(--text-dim); line-height: 1.45; }
+/* 数据时间戳（Header 右上角） */
+.data-stamp {
+  font-size: 12px;
+  /* 【2026-10-24 甲方调色板】旧灰 #94A3B8 → var(--text-faint)（八色之一） */
+  color: var(--text-faint);
+  background: rgba(138, 148, 168, 0.08);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+/* 短格式（10-16 08:26）只在手机断点显示；桌面端走完整年月日。
+   两种格式都在 Header.tsx 里渲染，这里切可见性（2026-10-16）。 */
+.data-stamp .stamp-short {
+  display: none;
+}
+/* 窄屏表格：手指横向滑动时惯性滚动，且不把滚动传给整页 */
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+/* 表格首列（名称）横向吸附：滑到右边看涨跌幅/市值时，仍知道在看哪只票
+ * 【2026-10-20 改由钉列机制接管】旧规则用 `nth-child(2)` 硬钉第 2 列——
+ *   列集可显隐后「第 2 列」不一定是名称，而且 sticky 只能钉前缀连续段；
+ *   ⇒ 删掉这条，统一走 `.st-pin`（left 偏移由 StockTable 实测列宽写入）。
+ *   这里只保留窄屏的行高与触感设置，不再参与钉列。 */
+@media (max-width: 1023px) {
+  .table-wrap.market-roll-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+/* 平板：抽屉不超过屏宽 */
+@media (max-width: 1023px) {
+  .drawer {
+    width: min(760px, 100vw);
+  }
+}
+/* ---------- 荐股页「情绪档位条」（RegimeBar.tsx）----------
+   桌面：五档一排（等分列）；窄屏：3 + 2 两行（见下方 ≤620px 断点）。
+   ⚠️ 档位名**不许用省略号截断**（任务I 侦察 P1：窄屏五档被压到 64px/档，「冰点期…」直接被吃掉）——
+      `white-space: normal` 让它在需要时换行，保证档位名完整可见。 */
+.regime-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+/* ---------- 手机（≤620px） ---------- */
+@media (max-width: 767px) {
+  /* --- 顶部栏：允许折行，砍掉次要信息，别把"刷新行情"挤出屏幕 --- */
+  .app-header {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px 10px;
+  }
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .brand h1 {
+    font-size: 15px;
+  }
+  .brand h1 span {
+    font-size: 12px;
+    margin-left: 3px;
+  }
+  .header-right {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    gap: 8px;
+    margin-left: auto;
+  }
+  /* --- 数据时间戳：手机上不再整块隐藏，改用短格式 `10-16 08:26`（2026-10-16 任务卡）
+   * ⚠️ 2026-10-10 曾整块隐藏（display:none）给刷新按钮让位；
+   *    现在改回可见，但把完整年月日（.stamp-full）换成短格式（.stamp-short），
+   *    宽度大幅缩水后与刷新/账号按钮可共存；完整年月日仍在 title 提示与页脚。 --- */
+  .data-stamp {
+    display: inline-block;
+  }
+  .data-stamp .stamp-full {
+    display: none;
+  }
+  .data-stamp .stamp-short {
+    display: inline;
+  }
+
+  /* --- 页签：9 个 ⇒ 两行 wrap（一排 5 个 = 5+4），9 个全部首屏可见可点 ---
+   * ⚠️ 四代演变史，别走回头路：
+   *   ① 「5 个页签」年代 = flex:1 1 auto 不换行 ⇒ 加到 9 个后合计 485px > 375px，
+   *      「智能选股 / 因子台账」被推出屏外，而滚动条被有意隐藏 ⇒ 手机用户根本发现不了这两页
+   *      （任务I 移动端侦察 P0-1）；
+   *   ② 2026-10-10 前后 → 两行 wrap（flex-basis:18%，5+4）：可达性修好了，但两行贴得太近、观感偏挤；
+   *   ③ 2026-10-16 e4a0936 → 单行横滑 + 两端 mask 渐隐：❌ **已被推翻**。
+   *      根因：「风控 / 持仓 / 智能选股 / 因子台账」4 个**高频页**被推到屏外，要滑一下才点得到 ——
+   *      拿「视觉整齐」换掉了「零操作直达」，对天天用的页面是**倒退**（甲方 2026-10-16 判回滚）。
+   *   ④ 本卡（2026-10-16，撤销 ③ 的滑动条）→ 回到两行 wrap，并把 ② 的「挤」调松一点点：
+   *      一排最多 5 个（flex-basis:18%）与 12.5px 字号**都不动** —— 5 列 × 最长 4 字标签后横向余量本就很薄
+   *      （实测 390px：5 列每格 72.4px，其中 4 字标签 ≈51px + 两侧内边距 8px ⇒ 只剩 ≈13px），
+   *      字号再大或内边距再宽，窄屏（≤360px）就会折成三行；所以靠**纵向松量**回血：
+   *      行间距 2px → 4px、行高 42px 不变。实测两行合计高 ≈88px，导航整体仍在首屏内。
+   *   ⛔ 红线（甲方原话）：不允许任何 tab 进入滑动 / 折叠状态。
+   *      所以这里**没有** overflow 横向滚动、**没有** mask 渐隐、**没有**「更多」入口。 --- */
+  .tabs {
+    padding: 0 6px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 4px;
+    row-gap: 4px;
+    /* 显式覆盖基类的 overflow-x:auto：wrap 之后横向不会再溢出（全部折到第二行），
+       一并关掉滚动容器 —— 免得日后有人往导航里加东西时又冒出横向滚动条（红线：不许滑） */
+    overflow-x: visible;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex: 1 1 18%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 4px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  /* --- 工具条 / 分页 --- */
+  .input-search {
+    width: 100%;
+  }
+  .pager {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 8px;
+  }
+
+  /* --- 触控尺寸：原来 3px 内边距、11px 字号按不准 --- */
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .btn-icon {
+    padding: 6px 10px;
+    font-size: 15px;
+  }
+  .chip {
+    padding: 7px 12px;
+  }
+  .seg button {
+    padding: 8px 14px;
+  }
+  .kline-range-btn {
+    padding: 5px 12px;
+  }
+  .drawer-close {
+    padding: 4px 8px;
+    font-size: 20px;
+  }
+
+  /* --- 行业榜：窄屏改单列（两列合计 456px 是整页溢出的直接原因） --- */
+  .ov-left .ind-list {
+    grid-template-columns: 1fr;
+  }
+  .ind-row {
+    gap: 8px;
+  }
+  .ov-left .ind-name {
+    width: 68px;
+  }
+  .ov-left .ind-pct {
+    width: 48px;
+  }
+
+  /* --- 多空温度：允许折行 --- */
+  .breadth-nums {
+    flex-wrap: wrap;
+    gap: 12px 26px;
+  }
+  .breadth-nums > .breadth-total {
+    margin-left: 0;
+  }
+
+  /* --- 详情抽屉：整屏铺满，头部两行，图表降高 --- */
+  .drawer {
+    width: 100vw;
+    max-width: 100vw;
+    border-left: none;
+  }
+  .drawer-head {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 10px 12px;
+  }
+  .drawer-head .dh-name {
+    font-size: 15px;
+  }
+  .drawer-head .dh-price {
+    font-size: 20px;
+  }
+  /* 操作按钮换到第二行、两端对齐，别和股票名抢同一行 */
+  .dh-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .drawer-body {
+    padding: 10px 12px 20px;
+  }
+  .chart-tabs {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  /* 图表加载占位别在手机上留一大块空白 */
+  .chart-loading {
+    height: 240px;
+  }
+
+  /* 荐股卡「专业数据」（折叠区）里这几个标签原本 white-space:nowrap，
+     实测展开后单个标签宽 349px > 容器 292px，会把整页顶出横向滚动条 */
+  .forecast-title,
+  .forecast-targets,
+  .forecast-note {
+    white-space: normal;
+  }
+  .forecast-row {
+    align-items: flex-start;
+    row-gap: 4px;
+  }
+  .bt-box {
+    row-gap: 4px;
+  }
+
+  /* --- 情绪档位条：五档挤压 ⇒ 3 + 2 两行，档位名完整可见（不再省略号截断） --- */
+  .regime-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+
+  /* --- 表格右缘渐隐：提示「右边还有列，可以横滑」 ---
+   * 背景：任务I 侦察 P0-2 —— 四张核心表在 375px 下只露出 26%~50%
+   *   （全市场 1264px 宽只露 28%，热门榜 50%、行业全景 38%、因子台账 41%），
+   *   而滚动条被隐藏 ⇒ 看不出右边还有列。
+   * 做法：`mask-image` 把容器靠右 22px 的内容淡出 —— 不新增元素、不碰任何取值逻辑。
+   *   最后一档 2px 保持不透明：否则容器自身的 1px 右边框会被一起淡掉，看着像缺了一条边。
+   * ⚠️ 只挂在标记了 `.edge-fade` 的四张核心表上，避免给「本来就不溢出」的小表加假提示。 */
+  .table-wrap.edge-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      var(--black) calc(100% - 22px),
+      var(--black-a35) calc(100% - 2px),
+      var(--black) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      var(--black) calc(100% - 22px),
+      var(--black-a35) calc(100% - 2px),
+      var(--black) 100%
+    );
+  }
+}
+/* ==========================================================================
+   2026-09-30 升级：自选体检徽章 + 手机版精修
+   ========================================================================== */
+
+/* --- 自选体检：结论徽章（与荐股 entry-banner 同色系，红黄绿语义一致） --- */
+.chk-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  /* 2026-10-01 用户抓：体检列表的黄框从上到下歪歪扭扭 —— 根因是每列都按内容自适应宽，
+   * 价格列（73.89 +5.48% vs 5.05 -5.08%）宽窄不一，黄框起点就一行一个样。
+   * → 下面把整行每列定死宽度（.chk-col-*），黄框也定宽居中，从上到下同一个位置。 */
+  box-sizing: border-box;
+}
+/* --- 自选体检行的列宽（必须与 .chk-badge 同看：列不齐=框歪） --- */
+.chk-col-name {
+  flex: 0 0 92px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chk-col-code {
+  flex: 0 0 56px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.chk-col-price {
+  flex: 0 0 138px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* 等宽数字：同位数价格占同宽，行内也齐 */
+}
+.chk-badge.chk-col-badge {
+  flex: 0 0 154px; /* ≥ 最长文案「回踩到位·现在可以买」≈152px，否则内容会把定宽撑破又歪 */
+  text-align: center;
+}
+.chk-col-ref {
+  flex: 0 0 104px;
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* --- 全局触感：去掉手机点按的高亮闪块，消除点按延迟 --- */
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+.tab, .btn, .seg button, .chip, .kline-range-btn {
+  touch-action: manipulation;
+}
+/* --- 手机（≤620px）：表格行加高好按、底边留出全面板手势条、小字放大一档 --- */
+@media (max-width: 767px) {
+  .stock-table td {
+    font-size: 13px;
+    padding: 10px 10px;
+  }
+  .stock-table th {
+    font-size: 13px;
+  }
+  .detail-value {
+    font-size: 13px;
+  }
+  .ind-chip {
+    font-size: 13px;
+  }
+  .ic-label {
+    font-size: 12px;
+  }
+  /* 全面屏手势条/Home条不再压住内容 */
+  .content {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+  .drawer-body {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .app-footer {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  /* 自选体检行在窄屏下两行排布不挤 */
+  .chk-badge {
+    font-size: 13px;
+    padding: 4px 12px;
+  }
+  /* 手机上屏幕窄，列宽同步缩小（列仍定宽，黄框仍对齐；放不下的自然换行） */
+  .chk-col-name {
+    flex: 0 0 80px;
+  }
+  .chk-col-code {
+    flex: 0 0 52px;
+  }
+  .chk-col-price {
+    flex: 0 0 116px;
+  }
+  .chk-badge.chk-col-badge {
+    flex: 0 0 164px; /* 手机字号 12.5px，最长文案 ≈162px */
+  }
+  .chk-col-ref {
+    flex: 0 0 92px;
+  }
+}
+/* 浮动「页面已更新」提示的样式，已随组件一起下线（2026-10-05 用户：「取消最下面页面更新」）。
+   删样式和删组件同等重要：只删组件会留下一段"看着像还在用"的死样式，下次有人照它改就白改。 */
+
+/* ---------------- 账号面板（云同步登录，2026-10-08 加） ----------------
+   一个居中弹层：手机号 + 验证码。窄屏下卡片占宽，与项目其它弹层视觉一致。 */
+.account-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 16px;
+}
+.account-card {
+  background: var(--panel, var(--white));
+  color: var(--fg, #1f2937);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+  padding: 20px;
+  width: 100%;
+  max-width: 380px;
+}
+.account-card h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.account-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted, #64748b);
+  margin: 0 0 12px;
+}
+.account-sub {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.account-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.account-field > span {
+  flex: 0 0 52px;
+  font-size: 13px;
+  color: var(--muted, #64748b);
+}
+.account-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.account-card input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--input-bg, var(--white));
+  color: inherit;
+}
+.account-card input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.account-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.account-err {
+  /* 【2026-10-24 甲方调色板】#DC2626 → var(--up) */
+  color: var(--up);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.account-ok {
+  color: #16a34a;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+/* ── AI 解读面板（2026-10-08 接云 LLM）──
+   与账号面板同批加的。输出区做成"一张纸"（浅底 + 左边框留白感），
+   与上面满屏的指标小格子区分开 —— 让用户一眼看出"这段是话，不是数据"。 */
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ai-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-running {
+  color: var(--accent);
+  font-size: 13px;
+}
+.ai-hint {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+.ai-body {
+  margin-top: 10px;
+  padding: 11px 13px;
+  background: var(--white-a04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* 提示里的正确地址：必须能一眼看清、能直接抄 —— 只给按钮不给地址，用户不知道填什么 */
+.ais-fix-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(140, 140, 160, 0.16);
+  color: var(--text);
+  user-select: all;
+}
+/* 表格：本页列多，字号收一档 */
+.sector-panorama .sp-table td,
+.sector-panorama .sp-table th {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.sector-panorama .sp-table tbody tr:hover {
+  background: var(--panel-2);
+}
+.sector-panorama .td-leader {
+  color: var(--text-dim);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ── 估值分位色阶：只表示「在自身历史中的位置」──
+   低分位=偏便宜（蓝），高分位=偏贵（金）。
+   ⚠️ 不用红绿 —— 红绿在本站是「涨跌」语义，拿来表示估值会串味。 */
+/* 【2026-10-24 甲方调色板】低/中/高风险三色统一进八色：var(--info) / var(--warn) / var(--up) */
+.sector-panorama .v-low {
+  color: var(--info);
+}
+.sector-panorama .v-midlow {
+  color: var(--text);
+}
+.sector-panorama .v-midhigh {
+  color: var(--warn);
+}
+.sector-panorama .v-high {
+  color: var(--up);
+}
+.sector-panorama .sp-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-faint);
+}
+.sector-panorama .sp-foot b {
+  color: var(--text-dim);
+}
+/* ---------------- 因子台账（FactorLedgerPanel.tsx，2026-10-12） ----------------
+   判决色**不复用 --up/--down**：那是 A 股涨跌色（红涨绿跌），
+   借来表示"判据通过/不通过"会让同一屏里出现两种含义相同但来源不同的红色。
+   通过/不通过一律走下面的 .lg-* 语义色，且**文字标签永远在**（不只靠颜色区分）。 */
+.lg-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.lg-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+.lg-card-hot {
+  border-color: var(--warn);
+}
+.lg-card-num {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.lg-card-lb {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.lg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lg-flabel {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.lg-fbtn {
+  background: var(--panel-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.lg-fbtn:hover {
+  color: var(--text);
+  border-color: var(--border-light);
+}
+.lg-fbtn.on {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--bg-soft);
+}
+table.lg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.lg-table th {
+  /* 【2026-10-25 终端视觉重构】表头去深色底 + 发丝线 */
+  background: transparent;
+  color: var(--th-text);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+.lg-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}
+.lg-table tr:last-child td {
+  border-bottom: none;
+}
+/* ── 终端视觉重构（2026-10-25）：判决标签去底色去边框，统一灰字 ── */
+.lg-verdict {
+  display: inline-block;
+  border: none;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+@media (max-width: 1023px) {
+  .lg-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════════
+ * 竞价情绪快照 · 开盘档位预判（2026-10-15 任务卡）
+ * ═══════════════════════════════════════════════════════════════════════ */
+.mini-btn {
+  font-size: 12px;
+  line-height: 1;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.mini-btn:hover:not(:disabled) { color: var(--text); border-color: var(--text-faint); }
+.mini-btn:disabled { opacity: 0.45; cursor: default; }
+.call-auction .ca-today { padding: 2px 0 4px; }
+.ca-regime {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+.ca-icon { font-size: 20px; line-height: 1; }
+.ca-regime-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.ca-sub { font-size: 12px; color: var(--text-dim); }
+.ca-tag {
+  font-size: 12px; padding: 1px 5px; border-radius: 4px;
+  background: var(--panel-2); color: var(--text-faint); border: 1px solid var(--border);
+}
+/* ---------- 任务卡085（2026-10-18）：说明下沉，「先工具后说明」 ----------
+   两处折叠都用原生 <details>：零新增 React 状态、零新增色值、默认收起，
+   收起时各占一行（标题即入口），展开后正文与改版前逐字相同（内容一字未删）。
+   ① .tj-notes    交易日志内「数据存在哪 · 有哪些限制」
+   ② .tj-boundary 面板尾部「能做到和做不到的（务必看）」整块 */
+.tj-notes { margin-top: 8px; }
+.tj-notes > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-dim);
+  padding: 5px 9px; border: 1px dashed var(--border); border-radius: 6px;
+  background: var(--panel-2); width: fit-content; max-width: 100%;
+}
+.tj-notes > summary::-webkit-details-marker { display: none; }
+.tj-notes > summary::before {
+  content: '▸'; font-size: 12px; color: var(--text-faint);
+  transition: transform 0.15s ease;
+}
+.tj-notes[open] > summary::before { transform: rotate(90deg); }
+.tj-notes > summary:hover { border-color: var(--border-light); color: var(--text); }
+.tj-notes-body { margin-top: 8px; }
+/* 整块边界说明：summary 复用 .panel-title（flex + 竖条），只去掉原生三角、
+   右侧挂「展开/收起」文字；点整行即切换，键盘可聚焦（原生 details 行为）。 */
+.tj-boundary > summary {
+  list-style: none; cursor: pointer; user-select: none;
+}
+.tj-boundary > summary::-webkit-details-marker { display: none; }
+.tj-boundary > summary::after {
+  content: '展开'; margin-left: auto; font-size: 12px; font-weight: 400;
+  color: var(--text-faint); white-space: nowrap;
+}
+.tj-boundary[open] > summary::after { content: '收起'; }
+.tj-boundary > summary:hover::after { color: var(--text); }
+.tj-boundary[open] > summary { margin-bottom: 8px; }
+.tj-boundary-badge {
+  display: inline-block; margin-left: 2px;
+  font-size: 12px; font-weight: 500; line-height: 1.6;
+  padding: 0 5px; border-radius: 8px;
+  color: var(--text-faint); border: 1px solid var(--border);
+}
+@media (max-width: 767px) {
+  .tj-notes > summary { font-size: 12px; padding: 5px 8px; }
+  .tj-boundary > summary::after { font-size: 12px; }
+}
+/* ---------- 任务卡087（2026-10-18）：说明文字下沉清族 ----------
+   给「不挂在 .panel 上的说明盒子」（影子账户黄框这种自带 border/background 的）
+   也能折叠：只管 summary 排版 + 右侧「展开/收起」提示，不新增任何色值，
+   盒子原样式（warn 边框/底色/padding）由调用处的 inline style 原样保留。 */
+.sum-fold > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.sum-fold > summary::-webkit-details-marker { display: none; }
+.sum-fold > summary::after {
+  content: '展开'; margin-left: auto; font-size: 12px; font-weight: 400;
+  color: var(--text-faint); white-space: nowrap;
+}
+.sum-fold[open] > summary::after { content: '收起'; }
+.sum-fold > summary:hover::after { color: var(--text); }
+.sum-fold[open] > summary { margin-bottom: 4px; }
+/* ---------- 自选/持仓异动标记（2026-10-18 任务卡082）----------
+   打开页面时按现抓行情高亮，非推送。语义色沿用本仓变量（零新色值）：
+   涨=up 红 / 跌=down 绿 / 止损线=warn 警示。 */
+.an-badges { margin-left: 5px; white-space: nowrap; }
+.an-badge {
+  display: inline-block; font-size: 12px; line-height: 1.5;
+  padding: 0 5px; margin-left: 4px; border-radius: 8px;
+  border: 1px solid var(--border); vertical-align: 1px;
+}
+.an-badge.an-up { color: var(--up); border-color: var(--up); }
+.an-badge.an-down { color: var(--down); border-color: var(--down); }
+.an-badge.an-stop { color: var(--warn); border-color: var(--warn); }
+/* 游资卡片 */
+.hm-actors { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.hm-actor {
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--panel-2); padding: 9px 11px;
+  /* ⚠️ min-width:0 必须写：grid 项默认 min-width:auto，里面有一条 nowrap 的席位行
+     就会把整格撑到比视口还宽（2026-10-18 实测 375 下溢出 7px，正是这里） */
+  min-width: 0;
+}
+.hm-actor-special { border-style: dashed; }
+.hm-actor-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.hm-actor-who { display: flex; align-items: baseline; gap: 6px; flex: 1; min-width: 0; flex-wrap: wrap; }
+.hm-tier { font-size: 12px; color: var(--text-faint); }
+.hm-actor-net { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.hm-actor-seat {
+  margin-top: 2px; font-size: 12px; color: var(--text-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hm-lines { margin-top: 6px; }
+.hm-line {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 4px 0; border-top: 1px dashed var(--border);
+}
+.hm-line:first-child { border-top: none; }
+.hm-line-r {
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap; text-align: right;
+}
+.hm-more {
+  margin-top: 6px; cursor: pointer; font-size: 12px;
+  background: none; border: none; padding: 0; color: var(--accent);
+}
+.hm-more:hover { text-decoration: underline; }
+.hm-empty { color: var(--text-faint); font-size: 12px; padding: 6px 0; }
+.hm-quiet { margin-top: 8px; font-size: 12px; color: var(--text-faint); }
+.sys-card {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
+  padding: 11px 12px; min-width: 0;
+}
+.sys-card-h {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sys-card-h i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.sys-card-tag {
+  margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-faint);
+  border: 1px solid var(--border); border-radius: 6px; padding: 0 4px; flex: none;
+}
+.sys-card-v.dim { font-size: 13px; color: var(--text-dim); font-weight: 500; }
+.sys-card-rows {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 5px; font-size: 12px; color: var(--text-faint);
+}
+.sys-card-rows b { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.sys-card-rows b.up { color: var(--up); }
+.sys-card-rows b.down { color: var(--down); }
+.sys-card-foot { margin-top: 7px; font-size: 12px; color: var(--text-faint); line-height: 1.6; }
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡091：页头三层合并为一个 fixed 顶栏（Logo 行 / 导航行 / 滚动行情条）
+   ──────────────────────────────────────────────────────────────────────────
+   为什么合并：090 版是「header sticky + tabs 流内 + 行情条自己 fixed」三套定位，
+   手机上一折行就对不上（375 实测 tabs 折两行共 220px，条子压住 tab 栏）。
+   合成一个 fixed 容器后，三者天然同层，页面怎么滚都不动，也没有相互盖的问题。
+
+   行高收紧：原来 header 58 + tabs 40 = 98px；合并后靠紧凑内边距压到 ~90px。
+   ⚠️ 高度仍由 App 挂载时实测写入 --topbar-h（手机上 tabs 折行，CSS 算不出）。
+   ══════════════════════════════════════════════════════════════════════════ */
+.app-topbar {
+  /* 【卡098 活1】顶栏瘦身：三层 129 → ≤88。
+     改成 grid 三行：① Logo 行 ② 导航行 ③（行情条 + 引擎读数）同一行。
+     行情条原本独占一行（26px）、引擎条又独占一行（27.5px），两行加起来 53.5px
+     —— 要压到 88 就**不可能**让它们各占一行，只能并排（读数是单行短句，并排不挤）。 */
+  --ov-tape-h: 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'hd hd'
+    'nv fb'
+    'tp eng';
+  align-items: center;
+  /* 【092 卡面】半透明深底 rgba(7,13,24,.92) + blur(8px) —— 不叠 saturate */
+  background: rgba(7, 13, 24, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  /* 【卡100 修订④】跑马灯压线的另一半修法：顶栏是 fixed + 半透明，内容滚动时
+     从它下方穿过、在跑马灯底边被一刀切平，看起来像内容顶在条上。
+     加一道下投影把「盖子」和内容分开，切线处有层次而不是硬贴。 */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+/* 顶栏内的 header/tabs：不再自己定位、不再自己铺底（底与线归顶栏）。 */
+.app-topbar .app-header {
+  grid-area: hd;
+  position: static;
+  z-index: auto;
+  background: transparent;
+  border-bottom: none;
+  /* 【卡098】Logo 行 40 → 28：24px 图标 + 17px 站名再收一档（20 + 15），行内只剩按钮组撑着 */
+  min-height: 28px;
+  padding: 3px 14px 1px;
+  margin-bottom: 0;
+}
+.app-topbar .brand-logo { width: 20px; height: 20px; border-radius: 6px; }
+.app-topbar .brand h1 { font-size: 13px; line-height: 1.25; }
+.app-topbar .header-right { gap: 8px; }
+.app-topbar .mode-badge { padding: 2px 9px; font-size: 12px; line-height: 16px; }
+.app-topbar .data-stamp { font-size: 12px; line-height: 16px; }
+.app-topbar .btn-sm { padding: 2px 10px; font-size: 12px; line-height: 16px; }
+.app-topbar .tabs {
+  grid-area: nv;
+  background: transparent;
+  border-bottom: none;
+  /* 【卡098】导航行 42 → 30：字号 14 → 12.5、左右内边距 16 → 11。
+     标签仍是 9 格、顺序不变（红线）。 */
+  height: 30px;
+  padding: 0 10px;
+  gap: 6px;
+  margin-bottom: 0;
+  align-items: stretch;
+}
+.app-topbar .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+/* ── 第③行右半：引擎读数。
+   【卡111 P1-7】状态条已改成右下角小圆点（.eng-pip，fixed，挂 .app 直下），
+   不再占顶栏网格 —— 原 `.app-topbar .eng-strip` 一族随之删除（死样式）。 */
+
+/* ── 行情条 + 折叠开关 ──
+   开关是 .app-topbar 的直接网格子项（area `fb`）：
+   ≥881 钉在导航行右端空位；≤880 与行情条同排（'tp fb'）。
+   ⚠️ 不能绝对定位在顶栏右下角 —— 那里是引擎读数"生成 HH:MM"的收尾（实测压字）。 */
+.tb-tape {
+  grid-area: tp;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+/* 顶栏内的 header/tabs：定位与铺底一律归 .app-topbar（见上，卡098 改成 grid 三行）。
+   ⚠️ 卡094/095 的 129px「舒展版」行高在卡098 被推翻 —— 那时候要的是"一行一件事"，
+      现在要的是"数据区提前上屏"（≤88px），两组数不可共存，旧值已全部移进上面的新规则。 */
+/* 内容让位：fixed 顶栏脱离文档流，正文整体下移顶栏高度 + 原来的上留白。
+   【卡100 修订④】.ov-page 的纵向负 margin 已取消 —— 这 12px 现在就是顶栏与
+   指数卡之间的呼吸缝（原来被 -12 抵掉，卡片顶边贴死跑马灯）。 */
+.content {
+  padding-top: calc(var(--topbar-h, 129px) + 12px);
+}
+/* 【2026-10-23 卡118】621~880 这段是导航的「真空区」：单行 30px 硬排，11 个页签
+   （卡112 加了「预测」）在 660px 实测 scrollW 694 > clientW 605 ⇒ 冒横向滚动条；
+   overlay 滚动条不占布局，8px 粗条直接压在下半行字上（甲方截图）。
+   而甲方红线是「不允许任何 tab 进入滑动 / 折叠状态」——出现滚动条本身就是违规。
+   ⇒ 把 ≤620 那套「5 列 × 2 行网格」上提到 ≤880（折叠开关同排的既有断点），
+     这段宽度下同样「不滑不动、全部可见可点」。620 块里的同名规则保持不动。 */
+@media (max-width: 1023px) {
+  .app-topbar .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: auto;
+    padding: 0 8px;
+    gap: 2px;
+    overflow-x: visible;
+    scrollbar-width: none;
+  }
+  .app-topbar .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .app-topbar .tab {
+    height: 32px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* 【卡098 活2】手机导航从「3 行 = 134px、顶栏 277px 吃三成屏」压成 **固定 2 行**。
+     旧版是 flex-wrap + `flex: 1 1 18%`：每格 basis 65px，而 4 字标签（智能荐股）在
+     13.5px 字号 + 左右各 12px 内边距下要 78px ⇒ 一行只塞得下 4 格 ⇒ 9 格折 3 行。
+     改成 5 列显式网格：一行恒定 5 格、第二行 4 格，行数由列数决定，与字号/文案长短无关。
+     ⚠️ 仍然**不滑不动不折叠**（甲方 2026-10-16 红线）；网格换行不是"折叠收纳"，
+        9 格全部照旧可见可点。 */
+  .app-topbar {
+    --ov-tape-h: 20px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'hd hd'
+      'nv nv'
+      'tp fb'
+      'eng eng';
+  }
+  .app-topbar .app-header { min-height: 30px; padding: 3px 10px 1px; row-gap: 2px; flex-wrap: nowrap; }
+  /* 一行放得下的算术：品牌 ≈95 + 右侧四项 ≈260（含 5px 缝）= 355。
+     旧版右侧 309 + 品牌 95 = 404 ⇒ 必然折行 ⇒ 顶栏白多 20px。 */
+  .app-topbar .header-right { gap: 5px; }
+  .app-topbar .mode-badge { padding: 2px 6px; font-size: 12px; }
+  .app-topbar .data-stamp { font-size: 12px; }
+  .app-topbar .stamp-lbl { display: none; }
+  .app-topbar .btn-sm { padding: 2px 7px; font-size: 12px; }
+  .app-topbar .brand-logo { width: 20px; height: 20px; border-radius: 6px; }
+  .app-topbar .brand h1 { font-size: 13px; }
+  .app-topbar .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: auto;
+    padding: 0 4px;
+    gap: 2px;
+  }
+  .app-topbar .tab {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 2px;
+    font-size: 12px;
+    /* 网格里 flex 属性无效，`flex: 1 1 18%` 那句从此不再参与布局 */
+  }
+  /* 手机 5 列网格里逐格标记照旧生效（它不占空间、不影响行高，无需降级） */
+  /* 【卡111 P1-7】引擎读数已移出顶栏（.eng-pip 右下角圆点），手机降级一并删除。 */
+  .tb-tape { padding-right: 2px; }
+  .content { padding-top: calc(var(--topbar-h, 150px) + 10px); }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡092 · 第0项 ④：全站动效降级兜底
+   ──────────────────────────────────────────────────────────────────────────
+   各页已有精细豁免块（上面几处，关掉具体动画并锁死终态）；这里是兜底网：
+   任何漏网的动画/过渡在系统「减少动态效果」下都不播，只留终态。
+   用 0.001ms 而不是 none —— 带 fill-mode 的进场动画会直接落到最后一帧，
+   不会出现「停在第 0 帧 = 元素透明/错位」的样式事故。
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡096 · 系统健康简报（三类探头）
+   ──────────────────────────────────────────────────────────────────────────
+   灯色用独立语义色，**不复用 --up/--down**：A 股口径里 --up 是红、--down 是绿，
+   拿它画"绿=正常"会把正常画成红灯（旧版就踩过这个坑）。
+   ══════════════════════════════════════════════════════════════════════════ */
+.hb-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+  --hb-green: var(--down);
+  --hb-yellow: var(--warn);
+  --hb-red: var(--up);
+}
+.hb-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.hb-title { margin-bottom: 0; }
+.hb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+.hb-badge i { display: block; width: 8px; height: 8px; border-radius: 50%; }
+.hb-b-green { color: var(--hb-green); border-color: rgba(46, 224, 138, 0.45); background: rgba(46, 224, 138, 0.1); }
+.hb-b-yellow { color: var(--hb-yellow); border-color: rgba(224, 182, 76, 0.5); background: rgba(224, 182, 76, 0.12); }
+.hb-b-red { color: var(--hb-red); border-color: rgba(255, 93, 82, 0.55); background: rgba(255, 93, 82, 0.14); }
+.hb-meta { font-size: 12px; color: var(--text-faint); }
+.hb-sub { font-size: 12px; color: var(--text-dim); line-height: 1.55; margin-bottom: 8px; }
+.hb-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+.hb-banner-red { background: rgba(255, 93, 82, 0.12); border: 1px solid rgba(255, 93, 82, 0.45); }
+.hb-banner-red b { color: var(--hb-red); }
+.hb-banner-yellow { background: rgba(224, 182, 76, 0.1); border: 1px solid rgba(224, 182, 76, 0.4); }
+.hb-banner-yellow b { color: var(--hb-yellow); }
+.hb-banner-green {
+  background: rgba(46, 224, 138, 0.08);
+  border: 1px solid rgba(46, 224, 138, 0.32);
+  color: var(--hb-green);
+}
+.hb-err { color: var(--hb-red); font-size: 12px; margin-bottom: 6px; }
+.hb-idle { font-size: 12px; color: var(--text-dim); }
+.hb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.hb-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--panel-2);
+}
+.hb-edge-yellow { border-color: rgba(224, 182, 76, 0.42); }
+.hb-edge-red { border-color: rgba(255, 93, 82, 0.5); box-shadow: inset 3px 0 0 var(--hb-red); }
+.hb-card-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.hb-lv { margin-left: auto; font-style: normal; font-size: 12px; }
+.hb-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.hb-dot.sm { width: 7px; height: 7px; }
+.hb-rule { margin: 4px 0 8px; font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.hb-row { padding: 8px 0; border-top: 1px dashed var(--border); }
+.hb-row:first-of-type { border-top: 0; padding-top: 2px; }
+.hb-row-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.hb-blind {
+  font-size: 12px;
+  color: var(--text-faint);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.hb-hl { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+.hb-t-green { color: var(--hb-green); }
+.hb-t-yellow { color: var(--hb-yellow); }
+.hb-t-red { color: var(--hb-red); }
+.hb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.hb-stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hb-detail { margin-top: 4px; font-size: 12px; color: var(--text-dim); line-height: 1.55; overflow-wrap: anywhere; }
+.hb-note { margin: 8px 0 0; font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+@media (max-width: 767px) {
+  .hb-panel { padding: 10px 10px; }
+  .hb-grid { grid-template-columns: 1fr; gap: 8px; }
+  .hb-detail { font-size: 12px; }
+  .hb-hl { font-size: 13px; }
+  .hb-meta { font-size: 12px; }
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡 097 / 097b · 交易时间轴光带（行情总览页 · 大盘三卡之下）
+   ──────────────────────────────────────────────────────────────────────────
+   097b 两道裁决都落在这里：
+   ① 带子下方一个字不留（刻度行/状态字/「显示设置」全拆，DOM 不生成、CSS 无死规则）；
+   ② 细、暗 —— 3px 细线、低饱和渐变、6px 小光点、弱光晕慢呼吸。
+     它是页面的一条基线，不是车灯：**不许跟下面的多空温度条抢眼睛**，
+     也不许在三卡和行情数字之间竖起一块亮红的东西。
+
+   色照旧独立：--tl-live / --tl-lunch / --tl-idle，不复用 --up / --down
+   （本仓 --up 是红=涨，撞了会把"交易中"画成涨跌色；096 踩过同一个坑）。
+
+   状态只靠颜色：交易中=微红晕轻呼吸 / 午休=黄晕停走（钉缺口左沿）/
+   收盘·未开盘=灰灭 / 休市日=整条更暗。
+   ══════════════════════════════════════════════════════════════════════════ */
+.tl-wrap {
+  --tl-live: rgba(255, 93, 82, 0.55);
+  --tl-live-soft: rgba(255, 93, 82, 0.28);
+  --tl-lunch: rgba(224, 182, 76, 0.5);
+  --tl-idle: #66707f;
+  --tl-fill-b: rgba(255, 138, 61, 0.55);
+  --tl-track: var(--white-a06);
+  --tl-mark: rgba(255, 255, 255, 0.1);
+  position: relative;
+  margin: 8px 0 12px;
+  min-width: 0;
+}
+/* 移动端：细线本来就自适应，只收一下上下留白 */
+@media (max-width: 767px) {
+  .tl-wrap {
+    margin: 6px 0 10px;
+  }
+}
+/* 卡片本身也按可用宽度自动分栏：以前写死 1 列，1440 下右半屏整块空着 */
+.hm-actors {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.hm-cmp .hm-head { padding: 10px 12px; }
+.hm-cmp .panel { padding: 10px 12px; }
+.hm-stale-sum {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.hm-stale-sum b { color: var(--text); }
+/* ── 状态板里的游资摘要卡（卡101 第3条①）───────────────────────────────
+   卡100 曾把整页（56 只榜单 + 动向 + 特殊席位 + 归属不明 + 口径五层）
+   塞进半宽格 ⇒ 左列 90px、右列 2800px，页面歪成一根柱。
+   现在这里只有：一行读数 + 一句声明 + 「进围观页→」入口。限高 200px。 */
+.hm-digest {
+  max-width: none;
+  padding: 10px 12px;
+  max-height: 200px;
+  overflow: hidden;
+  /* 【卡097 刀1】摘要卡撑满所在网格行：行高由「健康列」或本文任一决定，
+     撑满才能保证下面的明细**永远贴着它的底边**（Y2：明细顶 ≤ 摘要卡底 + 50px）。
+     `margin-top: 0` 是因为 .panel 自带 margin-top，会把两列顶边顶歪。 */
+  align-self: stretch;
+  margin-top: 0;
+}
+.hm-dg-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hm-dg-title { font-size: 13px; font-weight: 650; color: var(--text); }
+.hm-dg-go {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.hm-dg-go:hover { border-color: rgba(255, 255, 255, 0.28); }
+.hm-dg-line {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.hm-dg-line b { color: var(--text); font-weight: 650; }
+.hm-dg-date { margin-top: 4px; font-size: 12px; color: var(--text-faint); }
+.hm-dg-declare { margin-top: 6px; font-size: 12px; color: var(--text-faint); }
+/* 行业列 90px：长行业名截断，全文走 title 悬停（手机上点不出悬停，但手机上本来就在横向滚） */
+.stock-table .td-industry {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 列显隐（带子）：按钮 + 浮层 */
+.st-cols-wrap {
+  position: relative;
+}
+.st-cols-btn.on {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.st-cols-head {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.st-cols-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.st-cols-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 3px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-cols-item.is-decision {
+  color: var(--text);
+}
+.st-cols-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: 12px;
+}
+/* ══════════════════════════════════════════════════════════════════════════
+ * 卡098 · 活4 文案精简（095 内容并入）
+ *   ① 荐股页 8 卡复读模板 → 页面级图例一次 + 卡内 ①②③ 序号
+ *   ② 「筛子不是财神」证词 4 行 → 1 行常驻小字（原文逐字留在折叠区）
+ *   ③ 风控页 >40 字说明块 → 「怎么算的 ▸」折叠角，默认收起
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 三句模板图例：全页一条，卡片里不再重复标签 */
+.rec-legend {
+  margin: 2px 0 2px 2px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  padding-left: 8px;
+  border-left: 2px solid var(--border-light);
+}
+.rec-legend b {
+  color: var(--text);
+  font-weight: 600;
+}
+/* 卡内序号徽章：① ② ③ 比「为什么买/何时买/何时卖」短得多，且与图例一一对应 */
+.plain-k {
+  min-width: 17px;
+  padding: 1px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 15px;
+  flex: 0 0 auto;
+}
+/* 【卡114】缓存命中标注：虚线边框，跟"本次真算的"区分开；重算按钮内嵌对齐 */
+.kr-chip-cached {
+  border-style: dashed;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.kr-chip-cached .kr-retry { margin-left: 2px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   设计基线版式硬指令（2026-10-24 甲方工单）
+   ──────────────────────────────────────────────────────────────────────────
+   ① 导航 = 左侧固定侧边栏（aside.sidenav），按「行情 / 交易 / 研究」三组；
+      顶部横条导航取消（nav.tabs 已从 DOM 移除，旧 .tabs 规则成死样式不删，留档）。
+   ② 顶部行情条取消（tb-tape 已从 DOM 移除）；异动信息由总览页 .ov-tape-row 承接。
+   ③ 顶栏只剩品牌/引擎读数一行 —— 网格压回单行，旧三行 grid 被下面的显式覆盖收掉。
+   断点：≥1024 侧栏；<1024 同一 DOM 降级为顶部分组横条（手机无侧栏空间，
+   分组语义保持，不引入汉堡菜单 = 不新增「点了才出现」的入口形态）。
+   ══════════════════════════════════════════════════════════════════════════ */
+.app-topbar {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'hd';
+}
+.sidenav {
+  position: fixed;
+  top: var(--topbar-h, 88px);
+  left: 0;
+  bottom: 0;
+  width: 176px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  padding: var(--space-3, 12px) var(--space-2, 8px) var(--space-7, 32px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--border);
+}
+.nav-group { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+.nav-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  font-size: var(--fs-data, 13px);
+  font-family: inherit;
+  color: var(--text-dim);
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: var(--radius, 12px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.nav-item:hover { color: var(--text); background: rgba(224, 182, 76, 0.06); }
+.nav-item.active {
+  /* 【2026-10-25 终端视觉重构】去掉大面积深色背景块：白字 + 左侧 2px 金色竖线 */
+  color: var(--text);
+  background: transparent;
+  border-left-color: var(--gold);
+  font-weight: 600;
+}
+.content {
+  /* 二轮 P0：stretch 之外用 margin-left 做居中（大屏时内容列在侧栏右侧居中，
+     且永不越进 176px 侧栏区）；margin-right 保持 0 —— auto 会再次关闭 stretch。 */
+  margin-left: max(176px, calc((100% - 1680px) / 2));
+  padding-top: calc(var(--topbar-h, 88px) + 14px);
+}
+/* 总览页异动滚动栏容器（原顶部行情条的页面内落点） */
+.ov-tape-row {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ov-tape-row .ov-tape { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 1023px) {
+  .sidenav {
+    position: static;
+    margin-top: var(--topbar-h, 88px);
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;          /* 【2026-10-24 甲方拍板】手机不横滑：10 个页签换行摊开，
+                                 全部直接可见可点，不再「左右划拉找按钮」 */
+    align-items: stretch;
+    gap: var(--space-1, 4px) var(--space-3, 12px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    /* 组不收缩 + 标题/项禁折行（二轮 P0-2）；整组作为不可拆单元参与换行，
+       一行放不下的组整体落到下一行，组内永不截断 */
+    flex: 0 0 auto;
+  }
+  .nav-item {
+    width: auto;
+    white-space: nowrap;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius, 12px) var(--radius, 12px) 0 0;
+  }
+  .nav-item.active {
+    border-left: none;
+    border-bottom-color: var(--accent);
+    background: transparent;
+  }
+  .content { margin-left: 0; padding-top: 12px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   二轮甲方工单 P2 · 触控目标（2026-10-24，Edge 实测 390/360）
+   ──────────────────────────────────────────────────────────────────────────
+   「刷新行情 / 刷新 / 展开明细 / 横幅项」实测高度 20~25px，手机点不中。
+   只在 ≤767 抬到 ≥30px；桌面保持紧凑不动（顶栏单行高度由 --topbar-h 实测，
+   抬高会牵动全站让位，无必要）。 */
+@media (max-width: 767px) {
+  .app-topbar .btn-sm { padding: 8px 12px; line-height: 14px; }
+  .app-topbar .mode-badge { padding: 8px 12px; line-height: 14px; }
+  .hd-chip { padding: 6px 12px; }
+  .mini-btn { padding: 8px 12px; }
+  .hm-dg-go { padding: 8px 12px; }
+}
+
+/* ── FlashNum：数字变化方向闪灯（2026-11-03 甲方「要有动感而不突兀」）──
+   涨红/跌绿底色脉冲 0.7s 淡出；首帧与同值不闪。颜色取主题 --up/--dir 同源色。 */
+.flash-num {
+  display: inline-block;
+  padding: 0 3px;
+  margin: 0 -3px;
+  border-radius: 3px;
+}
+.flash-num.flash-up   { animation: flashUpBg .7s ease-out; }
+.flash-num.flash-down { animation: flashDownBg .7s ease-out; }
+@keyframes flashUpBg {
+  0%   { background: color-mix(in srgb, var(--up) 26%, transparent); }
+  100% { background: transparent; }
+}
+@keyframes flashDownBg {
+  0%   { background: color-mix(in srgb, var(--down) 22%, transparent); }
+  100% { background: transparent; }
+}

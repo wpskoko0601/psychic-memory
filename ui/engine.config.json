@@ -1,0 +1,107 @@
+{
+  "version": "103.0",
+  "timezone": "Asia/Shanghai",
+  "memoryBudgetMB": 320,
+  "heartbeatSec": 15,
+  "tickSec": 5,
+  "stateEverySec": 30,
+  "syncTargets": [
+    "publish/engine",
+    "dist/engine",
+    "deploy-src/publish/engine"
+  ],
+  "_removedJobs": [
+    {
+      "id": "selftest",
+      "at": "08:50",
+      "removedAt": "2026-10-26",
+      "why": "只有动作没有执行者：跑完只记一笔 ok 数，没有任何人或程序负责处置它的结论。脚本 scripts/engine/jobs/selftest.mjs 保留，需要时手动 node 跑。"
+    },
+    {
+      "id": "health",
+      "at": "15:30",
+      "removedAt": "2026-10-26",
+      "why": "同上：体检出分（94/yellow）后没有执行者跟进，页面那块读数也会停更。体检脚本仍在（npm run health），要体检手动跑一次即可。"
+    },
+    {
+      "id": "probes",
+      "at": "15:32",
+      "removedAt": "2026-10-26",
+      "why": "同上：2026-10-26 报出 FAIL 1 项（总账）后无人处置，属于典型的报了没人管。脚本保留，手动跑 node scripts/engine/jobs/probes.mjs。"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "call-auction",
+      "title": "竞价快照",
+      "at": "09:26",
+      "grace": "09:45",
+      "trading": "only",
+      "stage": "live",
+      "retry": 1,
+      "digestOf": "counts"
+    },
+    {
+      "id": "valuation",
+      "title": "决策字段快照（估值分位·主力资金·60日）",
+      "at": "15:45",
+      "grace": "23:00",
+      "trading": "any",
+      "stage": "live",
+      "retry": 1,
+      "digestOf": "count"
+    },
+    {
+      "id": "fundamentals",
+      "title": "财务层快照（ROE/毛利率/净利率/负债率/同比/CAGR/应计）",
+      "at": "15:52",
+      "grace": "16:30",
+      "trading": "any",
+      "stage": "live",
+      "retry": 1,
+      "catchUp": true,
+      "catchUpUntil": "23:30",
+      "digestOf": "count"
+    },
+    {
+      "id": "fundflow",
+      "title": "资金层快照（融资融券 · 北向持股）",
+      "at": "21:10",
+      "grace": "23:59",
+      "trading": "any",
+      "stage": "live",
+      "retry": 1,
+      "digestOf": "count"
+    },
+    {
+      "id": "recommend",
+      "title": "荐股每日批次",
+      "at": "15:35",
+      "grace": "23:00",
+      "trading": "only",
+      "stage": "P3",
+      "retry": 1,
+      "digestOf": "picks"
+    },
+    {
+      "id": "paper",
+      "title": "影子仓推进",
+      "at": "15:40",
+      "grace": "23:00",
+      "trading": "only",
+      "stage": "P3",
+      "retry": 1,
+      "digestOf": "equity"
+    },
+    {
+      "id": "forward",
+      "title": "前向批次",
+      "at": "15:50",
+      "grace": "23:00",
+      "trading": "only",
+      "stage": "P3",
+      "retry": 1,
+      "digestOf": "rows"
+    }
+  ]
+}

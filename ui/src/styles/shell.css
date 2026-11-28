@@ -1,0 +1,228 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   shell.css —— v2 外壳（2026-10-28 · W1 第二步）
+
+   【作用域】全部规则以 `html[data-v2]` 为前提，该属性由 App 壳挂到 <html>。
+     摘掉属性即回 v1 外壳；页面内容（还没迁移的部分）完全不受影响。
+
+   【为什么另起一个文件，而不是继续改 pro.css】
+     pro.css 已经 2,044 行、40 处 !important，再往里加规则只会让"哪条生效"更难查。
+     外壳的几何与触控尺寸是**一套独立职责**（顶栏 / 侧栏 / 内容区 / 移动标签条），
+     单独成文后：① 迁移完成时整文件可删（旧规则随之失效）；② 出问题只回滚这一层。
+
+   【这次修的三件事（都来自布局门禁实测）】
+     F4 触控：手机导航项实测 39px 高、顶栏徽标 16px 高 —— 手指点不中；
+             桌面按 WCAG 2.2 的 24px 下限，手机按 40px 下限。
+     F3 字号：数据流带里 `.df-live 10px` / `.df-node-tag 9px` / `.df-sink em 10px` /
+             `.df-time 11px`，其中"行情池 / 引擎 / 名单 / 等待引擎写入"是**中文**，
+             9~11px 在高分屏上不可读。中文一律 ≥12，11 只留给纯拉丁标签。
+     分组语义：≤1023 时 `.nav-group-title` 被 `display:none` 掉，8 个入口平铺成两行，
+             用户看不出"行情 / 交易 / 研究"的分组。改成**可横滑的标签条 + 内联分组名**。
+
+   【不做什么】
+     不动配色体系（那是页面迁移的事）、不动卡片、不动表格 —— 外壳只负责"骨架与手感"。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 品牌名：h1 已降级为 div，这里给它补上与旧 h1 等价的字面 ────────────
+   旧规则 `.brand h1{16px/650}`（pro.css:59）随标签一起失效，若不管，品牌名会掉回 13px。 */
+html[data-v2] .brand .brand-name {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ── 1. 顶栏：控件给足点击面积 ────────────────────────────────────────── */
+html[data-v2] .app-topbar .mode-badge,
+html[data-v2] .app-topbar .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px; /* WCAG 2.2 SC 2.5.8 下限；旧版徽标只有 16px 高 */
+  padding-top: 0;
+  padding-bottom: 0;
+}
+html[data-v2] .app-topbar .data-stamp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+/* ── 2. 侧栏：导航项 40px，长名字不换行 ──────────────────────────────── */
+html[data-v2] .sidenav .nav-item {
+  display: flex;
+  align-items: center;
+  min-height: 40px; /* 旧版 37px；40 是"手指能稳定点中"的下限 */
+  padding-top: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+  border-radius: var(--radius, 12px); /* 2026-10-29 甲方需求「同级面板圆角一致」：
+                                        内容面板 --radius=12px，导航项同档 */
+}
+html[data-v2] .sidenav .nav-group-title {
+  letter-spacing: 0.14em;
+}
+
+/* 2.1 导航图标（2026-10-29 甲方需求「图标略小于文字，图文间距保持一致」）：
+   12px 见方 < 13px 汉字；间距统一走 --space-2；颜色继承 currentColor，
+   跟随 .nav-item 的 hover/选中态，不为图标单写配色（保留内容/配色/交互约束）。 */
+html[data-v2] .sidenav .nav-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-2, 8px);
+  vertical-align: -2px; /* v1 外壳（非 flex）下的视觉微调，v2 flex 下无效无害 */
+}
+html[data-v2] .sidenav .nav-ico svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+/* ── 3. 内容区：与外壳同宽的左内边距，避免"卡片贴边、间距忽宽忽窄" ────── */
+html[data-v2] .content {
+  padding-left: var(--space-6, 24px);
+  padding-right: var(--space-6, 24px);
+}
+html[data-v2] .content > .v2-sr:first-child {
+  margin: 0;
+}
+
+/* ── 4. ≤1023：侧栏变「可横滑标签条」，且保留分组语义 ──────────────────── */
+@media (max-width: 1023px) {
+  html[data-v2] .sidenav {
+    flex-wrap: nowrap;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: var(--space-2, 8px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    scrollbar-width: none;
+  }
+  html[data-v2] .sidenav::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-v2] .sidenav .nav-group {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    flex: 0 0 auto;
+  }
+  /* pro.css:1147 把分组名 display:none 了 —— 分组是这一栏唯一的层级信息，不能丢。
+     改成 11px 的大写微标签，横向排；它不进 tab 序列，只做标注。 */
+  html[data-v2] .sidenav .nav-group-title {
+    display: block;
+    padding: 0 var(--space-1, 4px) 0 0;
+    font-size: var(--fs-meta, 12px);
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: var(--t4);
+    white-space: nowrap;
+  }
+  html[data-v2] .sidenav .nav-group + .nav-group::before {
+    content: '';
+    width: 1px;
+    height: 16px;
+    margin: 0 var(--space-2, 8px) 0 var(--space-1, 4px);
+    background: var(--line);
+  }
+  html[data-v2] .sidenav .nav-item {
+    min-height: 40px;
+    flex: 0 0 auto;
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .brand .brand-name {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  html[data-v2] .content {
+    padding-left: var(--space-3, 12px);
+    padding-right: var(--space-3, 12px);
+  }
+}
+
+/* ── 5. 收盘冻结的视觉态 ──────────────────────────────────────────────────
+   动画由 App 壳用 `document.getAnimations()` 暂停无限循环（见 App.tsx 注释，
+   不能靠 CSS 一刀切：入场动画 from{opacity:0} 被冻住会让内容永远不可见）。
+   这里只把"还在宣称实时"的徽标改成收盘态 —— 动效停了、文案也得跟着停。 */
+body.mkt-closed .df-live {
+  color: var(--t3);
+  border-color: var(--line);
+}
+body.mkt-closed .df-live i {
+  background: var(--t4);
+  box-shadow: none;
+}
+body.mkt-closed .df-live::after {
+  content: ' · 收盘';
+  letter-spacing: 0.02em;
+}
+body.mkt-closed .ov-tape {
+  /* 跑马灯是阅读带不是新鲜度信号：保留但降速，且明确标注数据已收盘 */
+  opacity: 0.82;
+}
+
+/* ── 6. 数据流带字号修正（F3：中文 9~11px → 12px）────────────────────────
+   这些选择器与 pro.css 同特异性、但本文件后加载 ⇒ 直接覆盖，不需要 !important。 */
+/* 注意特异性：旧规则里存在 `html[data-rf095] .df-sink button em`（0,3,2）这类
+   带元素路径的写法，只用 `.df-sink em`（0,2,2）压不住它们。这里统一多加一层
+   `.data-flow` 容器类（0,3,2 ~ 0,4,2），既赢过旧规则，也不需要 !important。 */
+html[data-v2] .data-flow .df-live,
+html[data-v2] .data-flow .df-time,
+html[data-v2] .data-flow .df-sub,
+html[data-v2] .data-flow .df-node-tag,
+html[data-v2] .data-flow .df-node em,
+html[data-v2] .data-flow .df-source em,
+html[data-v2] .data-flow .df-sink em,
+html[data-v2] .data-flow .df-sink button em,
+html[data-v2] .data-flow .df-end,
+html[data-v2] .data-flow .df-lane-trend > span {
+  font-size: 12px;
+}
+/* 纯拉丁/数字的微标签：11px 是允许的最低档（中文不进 11） */
+html[data-v2] .data-flow .df-go,
+html[data-v2] .data-flow .df-sink .df-go,
+html[data-v2] .data-flow .df-source .df-go {
+  font-size: 12px;
+}
+/* 纯数字/拉丁微标签可以留在 11 档 */
+html[data-v2] .data-flow .df-lane-code,
+html[data-v2] .data-flow .df-lane-num span {
+  font-size: 11px;
+}
+html[data-v2] .data-flow .df-lane-status {
+  font-size: 12px;
+  padding: 1px 5px;
+}
+html[data-v2] .lds-prog,
+html[data-v2] .quote-route-badge,
+html[data-v2] .stamp-lbl {
+  font-size: 12px;
+}
+
+/* ── 6.5 密集工具条：chip / tab 给到 24px 的硬下限 ────────────────────────
+   实测因子台账的判决 chip 只有 48×16、选股库页签 47×22 —— 高度 16px 意味着
+   鼠标要精确到 ±4px 才点得中。≥24 是 WCAG 2.2 的可点下限，也不破坏密集排布。 */
+html[data-v2] :is(.chip, .tab, .sl-tabs > *, .lg-fbtn, .sys-tip-btn, .mini-btn) {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── 6.6 兜底：任何可点元素的硬下限 24px ─────────────────────────────────
+   实测还有个别按钮（顶栏徽标在错误态被文案撑宽、图例切换等）高度只有 19px。
+   一条兜底规则比逐个追类名更可靠；24px 不会破坏密集排布，但保证点得中。 */
+html[data-v2] :is(button, [role='button']) {
+  min-height: 24px;
+}
+
+/* ── 7. 键盘可达：外壳里的可点元素统一焦点环（旧版只有 1 处 focus-visible）── */
+html[data-v2] :is(.nav-item, .mode-badge, .app-topbar .btn, .tab, .chip):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

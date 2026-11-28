@@ -1,0 +1,218 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/recommend.css —— AI 荐股（W2 第五屏，2026-10-28）
+
+   【作用域】`html[data-v2] .rec-page`
+   【这一屏的问题】
+     ① 头部把 7 个 chip（策略/身份/大盘/情绪/行情/动作/进度）挤在一行，
+        "AI 荐股" 标题和它们同重，用户看不出哪里是标题、哪里是状态、哪里能点；
+     ② 卡片网格与下方复盘面板全用同一层 `.panel`，一页十几种边框；
+     ③ 档位条用 emoji（❄🌧⛅☀🔥），跨平台渲染不一致。
+   【改法】
+     · 头部拆成「标题 + 状态 chips（自适应换行）」与「动作区（按钮 + 进度）」两段；
+     · 页面统一 16px 节奏 + 一套卡面；
+     · 含 emoji 的档位条在 JSX 里去图标（`RegimeBar.tsx` 两处），只留档位名；
+     · 卡片网格 ≥1280 两列、其余单列，卡内 padding 与行距按 v2。
+   【不改】荐股算法、进度口径、名单张数、任何文案结论。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-v2] .rec-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ── 1. 头部卡 ───────────────────────────────────────────────────────── */
+html[data-v2] .rec-page > .panel:first-child {
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .rec-page .rec-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+html[data-v2] .rec-page .rec-head .panel-title {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-right: var(--space-1);
+  white-space: nowrap;
+}
+/* 状态 chips：统一 22px 高、12px 字，语义色由 JSX 的行内底色决定，这里只管尺寸与排布 */
+html[data-v2] .rec-page .rec-head .chip {
+  height: 22px;
+  padding: 0 8px;
+  font-size: var(--fs-meta);
+  line-height: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--t2);
+  white-space: nowrap;
+}
+html[data-v2] .rec-page .rec-head .chip.chip-ok {
+  color: var(--ok);
+}
+html[data-v2] .rec-page .rec-head .chip.chip-warn {
+  color: var(--warn);
+}
+
+/* 动作区独立成段：与状态 chips 之间用一条竖线分开，按钮不再和状态混在一起 */
+html[data-v2] .rec-page .rec-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--line-soft);
+}
+html[data-v2] .rec-page .rec-run {
+  height: 30px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-hover);
+  border-radius: var(--radius-sm);
+  background: var(--info-a12);
+  border-color: var(--info-a45);
+  color: var(--on-info-bg-strong);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--d-micro) var(--ease), border-color var(--d-micro) var(--ease);
+}
+html[data-v2] .rec-page .rec-run:hover:not(:disabled) {
+  background: var(--info-a20);
+}
+html[data-v2] .rec-page .rec-run:disabled {
+  color: var(--t3);
+  background: var(--surface-2);
+  border-color: var(--line);
+  cursor: progress;
+}
+html[data-v2] .rec-page .rec-prog-txt,
+html[data-v2] .rec-page .rec-ran {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html[data-v2] .rec-page .rec-notice {
+  margin-top: var(--space-2);
+  font-size: var(--fs-meta);
+  color: var(--warn);
+}
+
+/* 进度条：2px，信息蓝；旧版是一条灰条，颜色与"正在跑"没有关联 */
+html[data-v2] .rec-page .progress-bar {
+  height: 2px;
+  margin-top: var(--space-3);
+  background: var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+html[data-v2] .rec-page .progress-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--info);
+  transition: width var(--d-ui) linear;
+}
+
+/* ── 2. 计算中占位 ───────────────────────────────────────────────────── */
+html[data-v2] .rec-page .rec-loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 260px;
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .rec-page .rec-loading-head {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--t1);
+}
+html[data-v2] .rec-page .rec-loading-desc {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 3. 名单网格与卡片 ───────────────────────────────────────────────── */
+html[data-v2] .rec-page .rec-legend {
+  font-size: var(--fs-meta);
+  line-height: 1.7;
+  color: var(--t3);
+  max-width: 68em;
+}
+html[data-v2] .rec-page .rec-legend b {
+  color: var(--t2);
+  font-weight: 600;
+}
+html[data-v2] .rec-page .rec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+html[data-v2] .rec-page .rec-card {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--d-ui) var(--ease);
+}
+html[data-v2] .rec-page .rec-card:hover {
+  border-color: var(--line-hover);
+}
+html[data-v2] .rec-page .rec-section-label {
+  margin-top: var(--space-2);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  color: var(--t3);
+}
+
+/* 复核/验证/诊断这些复盘面板：统一卡面，且不再各带 12px 内联 margin */
+html[data-v2] .rec-page > .panel {
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .rec-page > .panel + .panel {
+  margin-top: 0;
+}
+
+/* ── 4. 响应式 ───────────────────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  html[data-v2] .rec-page .rec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .rec-page .rec-actions {
+    margin-left: 0;
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+    padding-top: var(--space-2);
+    justify-content: space-between;
+  }
+  html[data-v2] .rec-page .rec-run {
+    flex: 1 1 auto;
+    max-width: 200px;
+  }
+  html[data-v2] .rec-page .rec-head .panel-title {
+    flex-basis: 100%;
+    margin-bottom: var(--space-1);
+  }
+  html[data-v2] .rec-page .rec-card {
+    padding: var(--space-3);
+  }
+}

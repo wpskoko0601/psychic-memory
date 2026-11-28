@@ -1,0 +1,91 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/watch.css —— 自选股（W2 第四屏，2026-10-28）
+
+   【作用域】`html[data-v2] .watch-page`
+   【与选股库的关系】表格与工具条的规则已经抽到 `library.css` 的共用选择器
+   `:is(.stock-lib, .watch-page)` —— 两页共用一套表头/行高/数字对齐，
+   这里只补"这一页独有"的两件事：
+     ① 空态：旧版是一行小灰字 + 700px 空白，没有标题也没有动作；改成
+        图标 + 标题 + 一句 ≤40 字说明 + 两个动作，垂直居中在 320px 区域里；
+     ② 页面容器：卡面 + 16px 节奏（旧版直接摊在 content 里，无边无距）。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-v2] .watch-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* 有数据时的容器：工具条与表格同属一张卡，但工具条已有自己的边框（共用规则里给的），
+   这里只负责把两块的圆角与间距接上，避免"卡里还有一张卡"的双框感。 */
+html[data-v2] .watch-page > .toolbar {
+  margin-bottom: 0;
+}
+html[data-v2] .watch-page > .table-wrap {
+  margin-top: 0;
+}
+
+/* ── 空态 ─────────────────────────────────────────────────────────────── */
+html[data-v2] .watch-page.empty {
+  /* 旧 `.empty` 用 padding 堆高度、内容贴顶；v2 改成整块居中 */
+  min-height: 420px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--t2);
+  font-size: var(--fs-data);
+}
+html[data-v2] .watch-page.empty .big {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--t4);
+  /* 旧版是个 40px 的实心红星，在暗底上很刺眼；降成弱化图标 */
+}
+html[data-v2] .watch-page.empty > div:nth-of-type(2) {
+  /* 那句长说明：限宽 + 行高，别再单行铺 400px */
+  max-width: 36em;
+  /* 字号由 JSX 行内 style 给的是 12px（= --fs-meta），这里不再重复声明、也不做 !important */
+  line-height: 1.7;
+  /* 中文按字断行，长句末行常剩一个孤字（实测「加/入」被切开）：
+     `text-wrap: pretty` 让浏览器优先在标点处收行，老浏览器忽略此属性也不影响可读性。 */
+  text-wrap: pretty;
+  color: var(--t3);
+}
+html[data-v2] .watch-page.empty .btn {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+html[data-v2] .watch-page.empty .btn:hover {
+  border-color: var(--line-hover);
+  color: var(--t1);
+}
+html[data-v2] .watch-page.empty .btn:first-child {
+  border-color: var(--info-a45);
+  background: var(--info-a12);
+  color: var(--on-info-bg-strong);
+}
+
+/* 提示行（导入失败等）保持警示色，但不要整块黄字 */
+html[data-v2] .watch-page.empty > div:last-child {
+  /* 提示行颜色由 JSX 行内给（var(--warn)），这里只补字号，不加 !important */
+  font-size: var(--fs-meta);
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .watch-page.empty {
+    min-height: 320px;
+    padding: var(--space-6) var(--space-4);
+  }
+}

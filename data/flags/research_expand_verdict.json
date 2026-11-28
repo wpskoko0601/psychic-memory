@@ -1,0 +1,51 @@
+{
+  "built_at": "2026-11-27T20:00:00",
+  "data": {
+    "rows": 3020900,
+    "days": 698,
+    "stocks": 4721,
+    "train": "2024-01-02 ~ 2025-12-31（purge 10 日）",
+    "test": "2026-01-02 ~ 2026-11-26（208 日）"
+  },
+  "holdout_ic": 0.0314,
+  "holdout_ic_t": 3.86,
+  "portfolio": {
+    "all_pool_5d_gross": 0.043,
+    "all_pool_5d_t": 6.5,
+    "tradable_5d_gross": 0.0107,
+    "tradable_5d_net": 0.0087,
+    "tradable_5d_t": 2.12,
+    "tradable_5d_win": 0.51,
+    "tradable_10d_gross": -0.0106,
+    "note": "tradable = 成交额分位前 50% + 剔除 688/8/4；毛超额按每日前 5 只、池均值基准"
+  },
+  "correction": {
+    "at": "2026-11-27T20:00:00",
+    "from": 0.0014,
+    "to": 0.0107,
+    "reason": "上午 research_expand_ic.py 的可交易口径在留出段内先剔科创再排名、且只对留出段算流动性分位，导致超额被低估约 7 倍。改为全样本按日算分位后复算，并用独立脚本 _diff_check.py 两次训练交叉验证（+1.06% / +1.11%，一致）。"
+  },
+  "lhb_new_material": {
+    "table": "lhb_detail（2023-01-03 ~ 2026-11-27，74,894 行 / 945 日 / 5,744 只）",
+    "single_factor": {
+      "lhb_cnt20_vs_5d": -0.0668,
+      "lhb_cnt20_vs_10d": -0.0771,
+      "t": -21.3,
+      "by_year": {"2024": -0.0723, "2025": -0.0821, "2026": -0.0769}
+    },
+    "as_feature": {
+      "ic_base": 0.042,
+      "ic_with_lhb": 0.0443,
+      "tradable_5d_gross_base": 0.0116,
+      "tradable_5d_gross_with_lhb": 0.0133
+    },
+    "as_filter": {
+      "drop_lhb_5d_gross": 0.0017,
+      "note": "剔除近 20 日上榜票后超额反而消失（+1.16% → +0.17%），因为模型本就不选这类票，剔除只缩小了基准池"
+    },
+    "conclusion": "有微量增量（IC +0.0023、5 日超额 +0.17%），但不足以改变弱信号本质；且信息与 vol/vol_ratio 高度重叠。暂不并入生产模型，表保留备用。"
+  },
+  "verdict": "tradable_pool_weak_edge",
+  "verdict_text": "可交易池有弱超额（5 日 +1.07%、t=2.1），但边际显著、10 日转负、2026-10~11 连续失效；13 个基础技术因子已接近信息上限，加免费公开数据的边际收益很小。",
+  "note": "上午的 tradable_ic=0.0014 / verdict=tradable_pool_no_edge 已作废，以本文件为准"
+}

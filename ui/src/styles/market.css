@@ -1,0 +1,1053 @@
+/* 多空温度（市场情绪） */
+.breadth-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px 8px;
+  margin-top: 10px;
+}
+.breadth-bar .down {
+  background: var(--down);
+}
+.breadth-bar .flat {
+  background: #4b5568;
+}
+.ov-left .ind-row {
+  font-size: 12px;
+  gap: 8px;
+  padding: 2.5px 0;
+}
+/* ---------------- 状态 ---------------- */
+.empty {
+  text-align: center;
+  color: var(--text-faint);
+  padding: 18px 16px;
+}
+.empty .big {
+  font-size: 20px;
+  margin-bottom: 2px;
+  opacity: 0.6;
+}
+/* A 股颜色铁律：涨=红、跌=绿。金叉/涨停/多头排列是偏多信号 → 红；死叉/跌停 → 绿 */
+.ind-chip .ic-value.ok {
+  color: var(--up);
+}
+.ind-chip .ic-value.bad {
+  color: var(--down);
+}
+.index-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* 涨跌额：不设 color，交给 .up/.down 决定（否则同权重被这里覆盖成灰色） */
+.index-chg {
+  font-size: 12px;
+}
+/* 日内四价 / 量能与多周期：两行小字，标签灰、数值加粗，等宽数字防跳动 */
+.index-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 13px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.index-detail > span {
+  white-space: nowrap;
+}
+.index-detail b {
+  font-weight: 600;
+  margin-left: 3px;
+}
+/* 参照物词：贴在数字后面的两个字（平静/剧震、放量/缩量），
+   让裸数字有个"算大还是算小"的落点。故意用中性灰，不掺涨跌判断 */
+.index-detail .hint {
+  font-style: normal;
+  margin-left: 3px;
+  font-size: 12px;
+  color: var(--text-faint);
+  background: var(--panel-2);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+/* 数字×量词连读修复（粘连任务）：数值后的参照词统一留固定左间距。
+   纯 CSS margin（不放空格字符，免得桌面端与既有空格叠加翻倍）。
+   仅作用于 .hint（= 所有"数值+参照词"标签）。.index-detail .hint 更具体，保持 3px 优先；
+   其余容器（breadth-tail / 个股页 ic-value）统一 4px，覆盖移动端原 0 间距塌陷。 */
+.hint {
+  margin-left: 4px;
+}
+/* 2. 市场情绪条：原两行大数字（约 90px）压成单行（约 42px） */
+.breadth-panel {
+  padding: 8px 14px;
+  margin-top: 10px;
+}
+.breadth-state.down {
+  color: var(--down);
+}
+.ov-left .ind-row {
+  font-size: 12px;
+  gap: 10px;
+  padding: 2px 0;
+}
+.regime-cell {
+  min-width: 0;
+}
+.regime-name {
+  white-space: normal;
+}
+/* 【第3刀 · 档位生效切换反馈】只在 **生效档**（`effective`，防抖确认完才变的那档）换挡那刻播一次。
+ * 触发机制（纯 CSS，零 JS）：类名从 .regime-cell 变成 .regime-cell--on 时 animation-name
+ * 由 none → regimeCellOn ⇒ 动画从头播；切走时回到 none ⇒ 下次换挡再播一次。
+ * ⚠️ 预告（pending / ⏳ 那一档）**不加**这个类 ⇒ 预告永不触发（卡片红线）。
+ * ⚠️ 类名由 RegimeBar.tsx 只加 className 给出（白名单内），本文件不碰任何判定。 */
+.regime-cell--on {
+  animation: regimeCellOn 900ms ease-out 1;
+}
+.regime-dot {
+  animation: none;
+}
+.regime-cell--on .regime-dot {
+  animation: regimeDotOn 900ms ease-out 1;
+}
+/* 减少动态效果：本卡新增的三处动画一起豁免（只豁免本卡新增的，不碰既有动画） */
+@media (prefers-reduced-motion: reduce) {
+  main.content > div,
+  .regime-cell--on,
+  .regime-cell--on .regime-dot {
+    animation: none;
+  }
+}
+.ais-card {
+  /* 【2026-10-08 修】必须有定位：此前没有 position，z-index 401 完全不生效，
+   * 卡片被排在文档流末尾（页面最底部、视口之外）——用户点「AI 设置」只看到
+   * 全屏黑罩、看不见任何弹窗，表现为"AI 设置点不开"。fixed 居中 + 独立层级。 */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--black-a25);
+  z-index: 401;
+}
+.ais-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+/* 行情状态诊断面板（点顶部徽章打开）—— 与 AI 设置同口径：fixed 居中、遮罩在下 */
+.ms-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 320;
+}
+.ms-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--black-a25);
+  z-index: 321;
+}
+.ms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ms-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ms-lead {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.ms-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 6px;
+}
+.ms-row b {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+}
+.ms-row b.bad {
+  color: var(--warn);
+}
+.ms-err {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--warn);
+}
+.ms-err code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  background: rgba(220, 140, 60, 0.1);
+  border: 1px dashed rgba(220, 140, 60, 0.4);
+  border-radius: 8px;
+  padding: 7px 9px;
+  word-break: break-all;
+}
+.ms-stamp {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.ms-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ais-wencai {
+  border-top: 1px dashed var(--border);
+  margin-top: 14px;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ais-wencai-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ais-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+/* 【2026-10-08】保存结果就放在按钮这一行（弹层主体可滚动，消息留在表单中部
+ *  等于手机上要往上滚才看得见 —— 用户表现为"点保存没反应"）。整行独占、可换行。 */
+.ais-foot-msg {
+  flex: 1 1 100%;
+  order: -1;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-faint);
+  word-break: break-word;
+}
+.ais-foot-msg.ok {
+  color: #4ade80;
+}
+.ais-foot-msg.bad {
+  color: #f87171;
+}
+.ais-foot-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 767px) {
+  .ais-card {
+    max-height: 92vh;
+  }
+  .ais-body {
+    padding: 12px;
+  }
+  /* 【2026-10-08】手机上输入框字号提到 16px：13.5px 会触发 iOS 聚焦自动放大，
+   * 页面一跳、长按粘贴菜单也难点中。16px 是移动端输入的底线。 */
+  .ais-in,
+  .ai-input,
+  textarea,
+  input[type='text'],
+  input[type='password'] {
+    font-size: 15px;
+  }
+}
+/* ══════════════════════════════════════════════════════════════════════
+   行业全景（SectorPanorama.tsx · 2026-10-11 新增）
+   ─────────────────────────────────────────────────────────────────────
+   事实聚合屏。三条硬约束见组件头部注释（原第②条「禁推荐词」已于 2026-10-12 按甲方指示删除）：
+     ① 显示 endDate ② 空数据标「无数据」 ③ 不逐只拉个股（行业级实时走同域 /api/sector）
+   分位配色只表示「历史位置」，不是「该不该买」——
+   ⚠️ 不是策略参数，未进 paramLock；若哪天被拿去当筛选条件，须先登记再改。
+   ══════════════════════════════════════════════════════════════════════ */
+
+.sector-panorama .sp-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.sector-panorama .sp-banner b {
+  color: var(--text);
+  font-weight: 500;
+}
+.sector-panorama .sp-banner-note {
+  color: var(--warn);
+  font-size: 12px;
+}
+/* 实时状态灯（2026-10-12 加）。
+   ⚠️ 点的颜色**只表示"这条通道通不通"**，与涨跌无关 ——
+     绝不能用 --up/--down（红/绿），否则会和紧邻的涨跌数字撞语义：
+     在 A 股配色里绿=跌，一个绿点放在涨跌列旁边必然被误读。
+     ⇒ 正常用 accent（蓝），失败用 warn（橙），未连上用默认灰。 */
+.sector-panorama .sp-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sector-panorama .sp-live .sp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex: none;
+}
+.sector-panorama .sp-live-live .sp-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+.sector-panorama .sp-live-down {
+  color: var(--warn);
+}
+.sector-panorama .sp-live-down .sp-dot {
+  background: var(--warn);
+}
+.sector-panorama .sp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sector-panorama .sp-stat {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.sector-panorama .sp-stat .k {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.sector-panorama .sp-stat b {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sector-panorama .sp-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.sector-panorama .sp-sort-label {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.sector-panorama .sp-sort .seg button {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.sector-panorama .sp-sort-hint {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.sector-panorama .sp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡090：行情总览壳层（科技感 + 活力）
+   ──────────────────────────────────────────────────────────────────────────
+   范围：全部选择器都挂 .ov-page 前缀 —— 只有行情总览页吃这套壳，
+   其他页一个字不受影响（连红绿哑光化都是在本页内覆盖变量，不动 :root）。
+   动效：一律 @keyframes，JS 只负责「什么时候挂类」，不参与任何一帧视觉。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 本页色板与底：整体压到 #070d18，铺网格 + 微噪点 ───────────────
+   底色与底纹挂在 body.ov-active 上（App 里按 tab 切类）：只盖一层视口，
+   header/nav 之外整个页面统一压深 —— .ov-page 自己只管内容区，管不到
+   .content 的 padding 边缘，之前实测边缘露出一条旧底色带。
+   哑光红绿：--up / --down 只在本页覆盖，对比度仍在 4.5:1 以上。 */
+body.ov-active {
+  background: #070d18;
+}
+/* 【任务卡095 第3条】网格底纹与微噪点已整体删除（甲方：去杂色底纹，
+   body 和容器上不许有网格线、斜纹、多余渐变）。 */
+.ov-page {
+  /* 【任务卡090 · 第 8 条】红是红绿是绿：本页跟随品牌正色（任务卡092 已收口到
+     :root 的 --c-up / --c-down，此处只做语义别名，不再写第二份十六进制）。
+     对 #070d18 的对比度实测 7.0:1 / 11.3:1，均过 4.5:1。 */
+  /* 【2026-10-24 审查单 P0】min-width:0：弹性容器内不许被子页撑破（审查单点名的
+     第二处溢出源）。 */
+  min-width: 0;
+  --up: var(--c-up);
+  --down: var(--c-down);
+  position: relative;
+  isolation: isolate;
+  /* 负 margin 抵消 .content 的横向内边距，让内容铺到页面边缘。
+     【卡100 修订④】纵向不再抵：原来 -12px 把 .content 留出的 12px 上间距整个吃掉，
+     指数卡顶边贴死跑马灯（压线）。横向两个数仍必须与 .content 的实际 padding
+     逐字对齐（桌面 16px、≤767 是 10px；断点 2026-10-24 归并后两档各一份）——
+     差 1px 就是页面级横向溢出，实测抓过两次。 */
+  margin: 0 -16px 0;
+  padding: 12px 16px 0;
+}
+/* 【2026-10-24 甲方拍板】垂直节奏：总览页相邻区块间距一律 ≥12px。
+   实测三处 0px 框贴框（竞价→指数卡 / 指数卡→昨日荐股表 / 三灯→游资围观）——
+   各区块自己的 margin 只加不清（相邻兄弟 margin 折叠取大者），页面级统一，不做点状补丁。
+   第二条选择器是压过 common.css `.panel{margin-top:10px}` 的同特异性后者胜，
+   .panel 在本页也吃统一节奏。 */
+.ov-page > * + *,
+.ov-page > .panel {
+  margin-top: 12px;
+}
+/* ── 1. 全局滚动行情条：单份 kiosk 式滚动（卡111 P0-4 终版）──────────
+   旧方案「内容渲染两遍 + 位移 -50%」已在卡111 退役 —— 咕叽细查报的就是它：
+   「行情条整块渲染两遍（指数 3+涨停 13 重复一次）」。
+   现在 DOM 里**物理上只有一份**；内容比可视区宽时由 MarketTape 用
+   Web Animations API 做「从头滚到尾、停一拍、回卷」的单份滚动。
+   【091】不再自己 fixed：整块顶栏（Logo 行 + 导航行 + 本条）统一 fixed，
+   底色/毛玻璃/分隔线由 .app-topbar 承担，条只负责滚。 */
+.ov-tape {
+  position: relative;
+  overflow: hidden;
+  height: var(--ov-tape-h, 24px);
+  display: flex;
+  align-items: center;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--black) 24px, var(--black) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--black) 24px, var(--black) calc(100% - 24px), transparent);
+}
+.ov-tape-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+/* 【卡111 P0-4】静止时（内容不够宽 / 减少动效 / ≤620px / 量不到宽度）：
+   不复制、不滚动；内容比屏宽就允许手指横滑看全（藏滚动条，观感仍是条）。 */
+.ov-tape.is-one {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ov-tape.is-one::-webkit-scrollbar { display: none; }
+.ov-tape-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  /* 【094 微调卡】行情条回收半档：条高 30 → 26、字号 13 → 12.5、左右 24 → 16
+     （一屏能多露出一条）。行高 15 时文字块 16，上下各留 5px。 */
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 15px;
+  white-space: nowrap;
+  border-right: 1px solid var(--white-a06);
+  font-variant-numeric: tabular-nums;
+}
+.ov-tape-nm { color: var(--text-dim); }
+.ov-tape-item b { font-weight: 600; }
+.ov-tape-item i { font-style: normal; font-size: 12px; }
+/* ── 2. 指数卡：呼吸边框 / hover / 大数字 / 能量条 ────────────────── */
+.ov-idx {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 15px;
+  /* 【2026-10-25 终端视觉重构】蓝色描边 + 渐变底 → 与全局面板一致的纯色卡面 */
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  /* 进场：translateY(18px) → 0，三卡按 --i 错拍 0 / 120ms / 240ms */
+  animation: ovCardIn 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 120ms);
+  transition: border-color 0.35s ease-out, filter 0.35s ease-out;
+}
+/* 呼吸边框：画在 ::after 上，而不是改写 .ov-idx 自己的 border-color ——
+   这样 hover 提亮边框时不会与 @keyframes 抢同一个属性（抢了就断帧/重启）。 */
+/* hover 顶部径向泛光：只淡入透明度，不位移、不改尺寸 ⇒ 零跳变 */
+.ov-idx::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 72%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(96, 165, 250, 0.10), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.ov-idx:hover::before { opacity: 1; }
+.ov-idx:hover {
+  border-color: var(--info);
+  filter: brightness(1.12);
+}
+/* hover 提亮边框的 !important hack 已删（任务卡095 禁 !important）：
+   旧呼吸 keyframes 动画 border-color 与 hover 抢属性，现由 refine095.css
+   的 rf-breathe（只动 box-shadow）接手，hover 不再需要压关键帧。 */
+.ov-idx > * { position: relative; z-index: 1; }
+/* 数字排版：名称 + 涨跌幅顶行两端对齐；大数字独占一行、小数缩半号调暗 */
+.ov-idx .index-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ov-idx .index-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.ov-idx .index-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+/* 【2026-10-20 巡检】数据日期标注：盘前 / 休市时，卡上的「今开 / 最高 / 最低 / 成交」
+   其实是**上一交易日**的收盘数（报价时间戳自带那一天），不标出来就是把昨天的数说成今天的。
+   只在「数据自带交易日 ≠ 今天」时渲染，挂在名称行右侧当副标，不抢 36px 大数字。 */
+.ov-idx-date {
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: var(--text-faint);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  align-self: baseline;
+}
+/* 【095】涨跌幅挂到大数字同一行右侧：不再自己定位，跟着 flex 基线走；
+   颜色继承 .index-big 的 up/down（同色），字号压到 14 当副标，不抢 36px 主体。 */
+.ov-idx .index-pct {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  margin-left: 2px;
+  border-radius: 0;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  align-self: center;
+}
+.ov-idx .index-big {
+  font-size: 20px;
+  font-weight: 800;
+  /* 字体链 = :root 的 --font-num（DIN Alternate → Bahnschrift → Segoe UI），
+     全站数字只有这一份定义 */
+  font-family: var(--font-num);
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  margin: 3px 0 4px;
+  font-variant-numeric: tabular-nums;
+  /* 【095】大数字与涨跌幅同一行：基线对齐，数字块仍是主角 */
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ov-idx .index-big em {
+  font-style: normal;
+  font-size: 20px;
+  opacity: 0.72;
+}
+/* 【095】底行层级：标签降灰一档，数值提亮一档（固定值从 --text-dim 提到 --text），
+   组间距 10 → 14；红绿数值本身不动色相。
+   【2026-10-24 甲方八色】原 #4a5364 比调色板最暗的 var(--text-faint) 还暗（不在八色内）→ 收进 var(--text-faint)。 */
+.ov-idx .index-detail {
+  font-size: 12px;
+  gap: 1px 14px;
+  color: var(--text-faint);
+}
+/* ⚠️ 只提亮「无涨跌语义」的数值（.flat / 无类）：红绿数字的颜色归 .up/.down，
+   这里若写成 .index-detail b 会把同权重规则压过去，红绿全变白。 */
+.ov-idx .index-detail b:not(.up):not(.down) {
+  color: var(--text);
+}
+/* 迷你走势：纯 SVG，视窗 100×32（卡面写死），颜色继承 .index-spark 的 .up/.down */
+.ov-idx .index-spark {
+  flex: 0 0 100px;
+  width: 100px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.ov-spark { display: block; overflow: visible; }
+/* 【卡101 第2项】分时的交易日标注：只在「数据所属日 ≠ 今天」（休市/盘前/隔夜）时出现。
+   定位挂到卡片右下角（.ov-idx 已是 relative），不挤压 100×32 的曲线视窗。 */
+.ov-spark-date {
+  position: absolute;
+  right: 12px;
+  bottom: 2px;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* 末端光点：r 2.6 ↔ 3.6，2s —— 与边框呼吸同频，看着像同一套心跳 */
+.ov-spark-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ovDotPulse 4s ease-in-out infinite;
+}
+.ov-idx .index-pct.flash-up { animation: ovFlashUp 1s ease-out 2; }
+.ov-idx .index-pct.flash-dn { animation: ovFlashDn 1s ease-out 2; }
+/* ── 3. 骨架屏：灰卡上扫流光（200% 宽，1.2s linear 循环）+ 就绪后 0.5s 淡出 ── */
+.ov-skel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+  background: #070d18;
+  animation: ovSkelOut 0.5s ease-out 0.08s both;
+}
+/* 流光带：200% 宽，从右往左扫一遍 1.2s，首尾相接即无缝 */
+.ov-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--white-a04) 42%,
+    rgba(255, 255, 255, 0.075) 50%,
+    var(--white-a04) 58%,
+    transparent 100%
+  );
+  animation: ovShimmer 1.2s linear infinite;
+}
+/* ── 4. 情绪胶囊（涨多跌少 / 涨跌参半 / 普跌）：灰底 + 小箭头 ──────────
+   刻意不用红绿：这句话本来就是「判断」，套方向色会让它看起来像结论。
+   灰底 + 箭头只交代方向，不加强「该买该卖」的暗示。 */
+.ov-page .breadth-state {
+  background: #26334f;
+  color: var(--text-dim);
+  border-color: rgba(168, 184, 216, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ov-page .breadth-state.up,
+.ov-page .breadth-state.down,
+.ov-page .breadth-state.flat {
+  color: var(--text-dim);
+}
+.ov-page .breadth-state::before {
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.85;
+}
+.ov-page .breadth-state.up::before { content: "↑"; }
+.ov-page .breadth-state.down::before { content: "↓"; }
+.ov-page .breadth-state.flat::before { content: "→"; }
+/* ── 5. 减少动态效果：本卡新增动画全关（终态必须仍然可读） ────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ov-idx,
+  .ov-idx::before,
+  .ov-idx::after,
+  .ov-idx .index-pct,
+  .ov-spark-dot,
+  .ov-skel::after,
+  .ov-tape-track {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* 骨架淡出层不做动画就必须直接消失，否则会一直盖在内容上 */
+  .ov-skel { display: none; }
+  .ov-idx:hover::before { opacity: 0; }
+}
+/* ── 6. 手机（≤620px）：壳层跟着收，别在 375 上破版 ────────────────── */
+@media (max-width: 767px) {
+  .ov-page {
+    /* 【092 修复卡 v5】恢复 26b71ed 原值：窄屏仍按条高让位（含 --ov-tape-h: 24px），
+       与 26b71ed 的首卡位置逐像素一致 —— 间距不自己拍数。 */
+    --ov-tape-h: 24px;
+    margin: -10px -10px 0;
+    padding: calc(10px + var(--ov-tape-h)) 10px 0;
+  }
+  /* 【094】窄屏行情条：字号跟着桌面一起提，12.5 不再往下减（卡面明写「不减」） */
+  .ov-tape-item { padding: 0 14px; font-size: 13px; }
+  .ov-idx {
+    padding: 8px 10px 14px;
+    gap: 8px;
+  }
+  /* 字号不缩：卡面写死 36px / 24px、视窗 100×32，375 下也照做（缩了就是自行调参） */
+  .ov-idx .index-spark { flex: 0 0 100px; width: 100px; }
+  .ov-idx .index-detail { font-size: 12px; gap: 1px 8px; }
+}
+.tb-tape .ov-tape {
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: height 0.16s ease;
+}
+.tb-tape.is-folded .ov-tape-track {
+  /* 【卡111 P0-4】动画改由 JS（WAAPI）驱动后，折叠只负责藏：opacity 0 即可，
+     停/播由 MarketTape 自己管（CSS animation:none 对 WAAPI 无效，留着是死规则）。 */
+  opacity: 0;
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   任务卡 100 · 状态板（三站合一）＋ 三块明细的紧凑态
+   ──────────────────────────────────────────────────────────────────────────
+   位置：行情总览页底部（.ov-page 最后一块）。上面是「今天的盘」，这里是「系统自己怎么样」。
+
+   灯色：照 096 惯例，用独立的 --sb-green/--sb-yellow/--sb-red，**不复用 --up/--down**
+        （本仓 --up 是红=涨，撞了会把「全绿」画成一片红）。
+   两列：≥1080px 时左健康 / 右游资并排；更窄自动堆叠成单列（375 不破版）。
+   ══════════════════════════════════════════════════════════════════════════ */
+.sb {
+  --sb-green: var(--down);
+  --sb-yellow: var(--warn);
+  --sb-red: var(--up);
+  margin: 14px 0 8px;
+  scroll-margin-top: 12px;
+  /* 卡097 刀2：状态板自己也不留 x 轴滚动余地（页级已 clip，这里是第二道）。
+     注意只裁 x：纵向高度由内容决定，不存在纵向溢出。 */
+  overflow-x: clip;
+}
+/* 【卡101 闭环版】游资明细通栏：挂在 .sb-split 的下一行，宽度＝整块状态板。
+   独立 tab 撤销后全量内容落在这里 —— 若跟着摘要卡挤在半列里，就又回到
+   「左列 90px、右列 2800px 歪成一根柱」的老毛病。 */
+.hm-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+  /* fixed 顶栏（卡100 实测 125px；卡103 状态条 +27px ⇒ 152px）：block:'start' 定位时别让明细标题钻到顶栏底下 */
+  scroll-margin-top: 160px;
+}
+.hm-full > .hm-panel { margin: 0; max-width: none; }
+/* 【卡097 刀1】明细通栏要**铺满**，不空半块：
+   ① 老规则 `.hm-panel{max-width:1000px}` 在 1140 通栏里右侧白留 140px；
+   ② 双列榜单按 340px 自适应时 1140 会碎成 3 列（一段段窄条），
+      这里把通栏内的最小列宽抬到 480/420 ⇒ 1440 下稳定两列、每列 ~550px，且横向铺满。 */
+.hm-full .hm-list-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+}
+.hm-full .hm-cols {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+/* ── 设计基线 v1.0 行情总览稿（2026-10-24 对齐）─────────────────────────
+   指数卡：弱色代码在上、名称、右上角涨跌徽章、大数字；十项明细收进卡内折叠。 */
+.index-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.index-code {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+.index-chip {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 8px;
+  border-radius: 999px;
+  line-height: 1.5;
+}
+.index-chip.up   { color: var(--c-up);   background: rgba(255, 93, 82, 0.12); }
+.index-chip.down { color: var(--c-down); background: rgba(46, 224, 138, 0.10); }
+.index-chip.flat { color: var(--text-dim); background: var(--panel-2); }
+.index-numrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.index-more {
+  margin-top: 2px;
+}
+.index-more > summary {
+  cursor: pointer;
+  font-size: var(--fs-12);
+  color: var(--text-faint);
+  user-select: none;
+  list-style: none;
+  width: fit-content;
+}
+.index-more > summary::-webkit-details-marker { display: none; }
+.index-more > summary::before { content: '▸ '; }
+.index-more[open] > summary::before { content: '▾ '; }
+.index-more > summary:hover { color: var(--text-dim); }
+.index-more .index-detail { margin-top: 4px; }
+
+/* 异动条：名称 + 涨跌 + 灰色原因标签（设计稿形态；仅真源标签出现） */
+.ov-tape-tag {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-faint);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 15px;
+}
+
+/* ═══ 设计基线 §3.3（2026-10-24）：行业全景涨跌条形 ═══
+   真源 = 行业当日涨跌幅（实时层），条宽只做视图比例（|pct|/视图最大值），数值口径零变动。 */
+.sector-panorama .sp-chg { position: relative; min-width: 84px; overflow: hidden; font-variant-numeric: tabular-nums; }
+/* 【2026-10-25 终端视觉重构】涨跌幅旁的柱状色块已从 DOM 移除（SectorPanorama.tsx），
+   样式一并删除：涨跌只用文字颜色表达，不再用渐变色块。 */
+.sector-panorama .sp-chg span { position: relative; }
+
+/* ═══ 设计基线版式硬指令（2026-10-24）：状态板结论行 ═══
+   全部真源拼装：多空词（涨跌家数对比）+ REGIME_ADVICE（档位纪律）+ 风险预算
+   （useRegime().budget），零新阈值。样式克制：一行浅字，不抢盘面。 */
+.sb-verdict {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+}
+
+/* ── 整改意见 #8（2026-10-24）：进场改逐卡级联，替代整页同时浮现 ──
+   曲线沿用 --ease-out；只动 transform/opacity；总时长压在 320ms 内。 */
+@keyframes ovCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ov-page > * { animation: ovCardIn 220ms var(--ease-out) both; }
+.ov-page > :nth-child(2) { animation-delay: 40ms; }
+.ov-page > :nth-child(3) { animation-delay: 80ms; }
+.ov-page > :nth-child(4) { animation-delay: 120ms; }
+.ov-page > :nth-child(5) { animation-delay: 160ms; }
+.ov-page > :nth-child(n+6) { animation-delay: 200ms; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   首屏重排（甲方 2026-10-24 工单改动）：三灯 / 情绪横条 / 昨日表
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 三灯（HealthBrief compact 改造）：一行三卡，长口径在下方折叠 ── */
+.hb-lights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hb-light {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+}
+.hb-light:hover { border-color: var(--accent); }
+.hb-light b { font-size: 13px; }
+.hb-light-hl { grid-column: 1 / -1; color: var(--text-dim); }
+.hb-light-kv { grid-column: 1 / -1; display: flex; gap: 10px; color: var(--text-faint); }
+.hb-light-kv em { font-style: normal; }
+.hb-light-more { font-style: normal; color: var(--accent); }
+.hb-chipline { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+
+/* ── 市场情绪合并行（2026-10-24 甲方拍板）：档位名 + 五档刻度 + 读数 + 时刻标 ──
+   🔥 亢奋期  ❄️──🌧️──⛅──☀️──🔥◀  上涨占比 x% · 涨停n/跌停n  （右端时刻标） */
+.ov-pulse-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.pulse-now { font-size: 13px; white-space: nowrap; }
+.pulse-regime {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+/* 【2026-11-02 甲方实抓】opacity 0.32 + grayscale(1) 把非当前档的图标压成暗灰贴在深底上，
+   肉眼等于「被删了」。改：非当前档 0.55 保留彩色可辨，当前档 1 全亮（高亮对比靠亮度差，不靠灰度）。 */
+.pulse-node { position: relative; opacity: 0.55; }
+.pulse-node.on { opacity: 1; }
+/* 相邻档之间的「──」连线（甲方合并行样例里的刻度横线） */
+.pulse-node + .pulse-node::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 1px;
+  background: var(--border);
+  margin: 0 5px;
+  vertical-align: middle;
+}
+.pulse-cur {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--accent);
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pulse-kv { color: var(--text-dim); white-space: nowrap; }
+.pulse-kv b { color: var(--text); }
+.pulse-tag { margin-left: auto; font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+/* 今日出票 0 只：让这个 0 显眼，别被当成排版占位（沿用原情绪卡 tv-zero 口径） */
+.pulse-zero { color: var(--warn); }
+@media (max-width: 767px) {
+  .pulse-tag { margin-left: 0; flex-basis: 100%; }
+}
+
+/* ── 昨日荐股结果表 ── */
+.ov-rectrack {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 10px 12px;
+}
+.ov-rt-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-size: 13px; }
+.ov-rt-meta { color: var(--text-dim); }
+.ov-rt-note { font-style: normal; font-size: 12px; color: var(--text-faint); margin-left: auto; }
+/* 【2026-11-02 甲方改版】汇总读数 + 紧凑行 + 展开收起 */
+.ov-rt-sum { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.ov-rt-sum b { font-weight: 600; }
+.ov-rt-code { margin-left: 6px; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ov-rt-arrow { color: var(--text-faint); font-size: 11px; }
+.ov-rt-toggle {
+  margin-top: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer;
+  background: transparent; color: var(--text-dim);
+  border: 1px solid var(--border-light); border-radius: 6px;
+}
+.ov-rt-toggle:hover { color: var(--text); border-color: var(--text-faint); }
+.ov-rt-empty { font-size: 13px; color: var(--text-faint); padding: 10px 0; }
+.ov-rt-table td, .ov-rt-table th { padding: 4px 10px; }
+/* 【2026-10-24 甲方拍板二轮】列宽固定 + 层级分色：以前 table 自动布局把名称列拉到
+   半屏宽、数字列悬在半空「高高低低」；表头/正文/破折号全一个色没层次。
+   规矩：代码窄列等宽字体、名称占余宽加粗、三个数字列等宽右对齐、状态做小徽章；
+   斑马纹分行，破折号淡一档（空值不许和真值一个色）。 */
+.ov-rt-table { table-layout: fixed; }
+.ov-rt-table th.c-code { width: 88px; }
+.ov-rt-table th.c-num { width: 110px; }
+.ov-rt-table th.c-state { width: 118px; }
+.ov-rt-table th { text-align: left; font-size: 12px; color: var(--text-faint); }
+.ov-rt-table th.c-num { text-align: right; }
+.ov-rt-table td { font-size: 13px; color: var(--text); }
+.ov-rt-table td.c-code { font-family: var(--font-num, monospace); color: var(--text-dim); }
+.ov-rt-table td.c-name { font-weight: 600; }
+.ov-rt-table td.c-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ov-rt-table td .dim { color: var(--text-faint); }
+/* 【2026-10-25 终端视觉重构】状态去边框胶囊 → 纯文字（数据暂缺=黄字）；
+   斑马纹底色一并去掉，行分隔只靠发丝线。 */
+.rt-state {
+  display: inline-block;
+  border: none;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.rt-state.ok { color: var(--c-down); }
+.rt-state.bad { color: var(--warn); }
+@media (max-width: 767px) {
+  /* 窄屏：固定布局下六列挤不下 → 给最小宽让 .fl-scroll 横滑，列形不塌 */
+  .ov-rt-table { min-width: 560px; }
+}
+/* 【2026-11-04 补上真正缺失的规则】`.fl-scroll` 这个 class **此前只在注释里出现过、
+   从没有过任何样式** ⇒ 注释说的「让 .fl-scroll 横滑」**从未实现**
+   ⇒ 窄屏下那张 min-width:560px 的表**被静默裁掉**（用户看不到后面的列，也没法横滑）。
+   实查：布局门禁 F2（无越界/静默裁切）在 390px 下报
+   「TABLE.lg-table ov-rt-table 被裁切 right=585」（F2 判据本来会放行 overflow:auto 的祖先，
+   正是因为这个容器没有 overflow 才判成「静默裁切」）。
+   ⇒ 这里补上：横向可滚 + 滚动条低调 + 桌面端不出现滚动条。 */
+.fl-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.fl-scroll::-webkit-scrollbar { height: 6px; }
+.fl-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.fl-scroll::-webkit-scrollbar-track { background: transparent; }
+/* 整行可点开个股详情（openStock 与风控页同通道） */
+.ov-rt-row { cursor: pointer; }
+.ov-rt-row:hover td { background: var(--bg-soft); }
+
+@media (max-width: 767px) {
+  .hb-lights { grid-template-columns: 1fr; }
+  .ov-rt-note { margin-left: 0; }
+}
+
+/* 【2026-11-03 甲方实抓两处】① td 通用文字色压掉 .up/.down ⇒ 涨跌全一个颜色；
+   ② table-layout:fixed 下名称列独吞余宽 ⇒ 中间大片空白。 */
+.ov-rt-table td.up   { color: var(--up); }
+.ov-rt-table td.down { color: var(--down); }
+/* 【2026-11-03 甲方：跟全市场表一个密度】六列：名称24% + 四个数字列各19% */
+.ov-rt-table th.c-name { width: 24%; }
+.ov-rt-table th.c-num  { width: 19%; }

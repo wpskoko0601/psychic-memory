@@ -1,0 +1,60 @@
+{
+  "version": "regime-budget/1",
+  "note": "情绪五档 -> 风险预算参数表（任务卡 103 活1）。数值逐字搬运自终端 regimeConfig.ts / sentimentCurve.ts（只读对接，出处见 source 字段）；本文件是引擎组合层消费的唯一真源，改数值必须先改终端原仓再同步这里。",
+  "source": {
+    "regime_map": "终端源 ui/src/lib/regimeConfig.ts L176-187 (REGIME_MAP)",
+    "thresholds": "终端源 ui/src/lib/regimeConfig.ts L116-122 (regimeOfUpRatio)",
+    "confirm_days": "终端源 ui/src/lib/regimeConfig.ts L195/L201 (CONFIRM_DAYS / CONFIRM_DAYS_COOLING)",
+    "curve": "终端源 ui/src/lib/sentimentCurve.ts L60-137 (SENT_WEIGHTS / PCTL_WINDOW / CURVE_* / SUPPRESS_*)",
+    "min_sample": "终端源 ui/src/lib/regimeConfig.ts L324 (MIN_REGIME_SAMPLE)"
+  },
+  "thresholds": {
+    "metric": "upRatio",
+    "metric_desc": "上涨占比（%，全市场上涨家数 / 存续家数）；样本不足传 NaN 按发酵期（warm）",
+    "chain": [
+      {"regime": "freeze", "lt": 30},
+      {"regime": "repair", "lt": 45},
+      {"regime": "warm", "lt": 60},
+      {"regime": "hot", "lt": 75},
+      {"regime": "froth", "lt": null}
+    ],
+    "fallback": "warm"
+  },
+  "regime_order": ["freeze", "repair", "warm", "hot", "froth"],
+  "regime_cn": {
+    "freeze": "冰点期",
+    "repair": "修复期",
+    "warm": "发酵期",
+    "hot": "高潮期",
+    "froth": "亢奋期"
+  },
+  "budget": {
+    "freeze": {"max_per_stock": 0.20, "max_positions": 10, "max_total_risk": 0.08},
+    "repair": {"max_per_stock": 0.18, "max_positions": 9, "max_total_risk": 0.065},
+    "warm": {"max_per_stock": 0.15, "max_positions": 8, "max_total_risk": 0.05},
+    "hot": {"max_per_stock": 0.12, "max_positions": 6, "max_total_risk": 0.035},
+    "froth": {"max_per_stock": 0.10, "max_positions": 5, "max_total_risk": 0.025}
+  },
+  "budget_field_note": "max_per_stock=单只上限（占总资金）；max_positions=最多同时持有只数；max_total_risk=总风险预算（占总资金）。warm 档锚点 = 终端 DEFAULT_RISK_RULES 现值（0.15/8/0.05）。",
+  "debounce": {
+    "confirm_days": 2,
+    "confirm_days_cooling": 3,
+    "note": "连续满足新档条件 2 天才生效；转冷（档位序号变小）是风险信号，多要求 1 天不必反过来放松——早确认一天代价小。同一天重复调用不推进计数。"
+  },
+  "curve": {
+    "note": "情绪分位连续化（卡2）：上涨占比 -> 对自身滚动历史取分位 p(0~100) -> 预算走分段线性坡道；看板仍按五档显示。未启用（无 pctl）时走上面查档表，行为逐字不变。",
+    "sent_weights": {"upRatio": 1.0},
+    "pctl_window": 756,
+    "nodes": [10, 30, 50, 70, 90],
+    "max_total_risk": [0.08, 0.065, 0.05, 0.035, 0.025],
+    "max_per_stock": [0.20, 0.18, 0.15, 0.12, 0.10],
+    "max_positions": [10, 9, 8, 6, 5]
+  },
+  "min_regime_sample": 20,
+  "liquidation": {
+    "note": "判定日清算流程归引擎账本（2026-10-20 P3 复核拍板，本卡落实登记）。",
+    "verdict_date": "2027-01-14",
+    "owner": "引擎 simulation / audit 账本",
+    "action": "判定日当天由引擎账本出清算快照（持仓终值、逐笔 realized、replay 六项），终端侧只展示不记账。"
+  }
+}

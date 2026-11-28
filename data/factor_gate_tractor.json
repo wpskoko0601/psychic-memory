@@ -1,0 +1,89 @@
+{
+  "version": "factor-gate/1",
+  "source_csv": "D:/QuantTrader/reports\\factor_research_icir_2024-01-01_2026-10-16.csv",
+  "source_csv_mtime": "2026-10-18T15:22:22",
+  "design": [
+    "2024-01-01",
+    "2025-12-31"
+  ],
+  "holdout": [
+    "2026-01-01",
+    "2026-10-16"
+  ],
+  "k": 20,
+  "note": "研究线 scripts/factor_research.py 产出，门禁判据同本仓 factor_catalog.GATE_MIN_ABS_ICIR",
+  "factors": [
+    {
+      "name": "momentum_12_1",
+      "design_icir": 0.173,
+      "holdout_icir": -0.231,
+      "full_icir": 0.069,
+      "gate": "不通过",
+      "reason": "设计段与留出段反号"
+    },
+    {
+      "name": "momentum_6_1",
+      "design_icir": -0.085,
+      "holdout_icir": 0.128,
+      "full_icir": 0.023,
+      "gate": "不通过",
+      "reason": "设计段与留出段反号"
+    },
+    {
+      "name": "reversal_5d",
+      "design_icir": -0.097,
+      "holdout_icir": -0.014,
+      "full_icir": -0.073,
+      "gate": "不通过",
+      "reason": "同号但 max|ICIR|=0.097 < 0.3"
+    },
+    {
+      "name": "low_vol_60d",
+      "design_icir": 0.133,
+      "holdout_icir": 0.646,
+      "full_icir": 0.271,
+      "gate": "通过",
+      "reason": "同号且强 max|ICIR|=0.646"
+    },
+    {
+      "name": "low_drawdown_120d",
+      "design_icir": 0.128,
+      "holdout_icir": 0.466,
+      "full_icir": 0.25,
+      "gate": "通过",
+      "reason": "同号且强 max|ICIR|=0.466"
+    },
+    {
+      "name": "liquidity_20d",
+      "design_icir": 0.127,
+      "holdout_icir": -0.291,
+      "full_icir": -0.093,
+      "gate": "不通过",
+      "reason": "设计段与留出段反号"
+    },
+    {
+      "name": "illiq_amihud_20d",
+      "design_icir": -0.472,
+      "holdout_icir": -0.213,
+      "full_icir": -0.337,
+      "gate": "通过",
+      "reason": "同号且强 max|ICIR|=0.472"
+    },
+    {
+      "name": "trend_50_200",
+      "design_icir": 0.007,
+      "holdout_icir": 0.068,
+      "full_icir": 0.063,
+      "gate": "不通过",
+      "reason": "同号但 max|ICIR|=0.068 < 0.3"
+    },
+    {
+      "name": "rel52_high_252",
+      "design_icir": 0.206,
+      "holdout_icir": 0.246,
+      "full_icir": 0.216,
+      "gate": "不通过",
+      "reason": "同号但 max|ICIR|=0.246 < 0.3"
+    }
+  ]
+}

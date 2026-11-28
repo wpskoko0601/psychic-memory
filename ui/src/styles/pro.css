@@ -1,0 +1,2050 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   2026-10-27 · 专业版视觉层（pro.css）
+   ──────────────────────────────────────────────────────────────────────────
+   只做“壳”的统一：背景 / 卡片 / 字号 / 间距 / 侧栏 / 顶栏 / 表格 / 动效。
+   业务逻辑、数据口径、文案与 DOM 语义一律不动；本文件最后加载，覆盖旧外观。
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #070c16;
+  --bg-soft: #0b1220;
+  --panel: #111a2b;
+  --panel-2: #162238;
+  --border: rgba(148, 170, 210, 0.13);
+  --border-light: rgba(180, 200, 235, 0.24);
+  --text: #eef3ff;
+  --text-dim: #a9b8d4;
+  --text-faint: #7d8ba6;
+  --accent: #69a7ff;
+  --gold: #e6b95c;
+  --warn: #e6b95c;
+  --radius: 12px;
+  --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+    "PingFang SC", "HarmonyOS Sans SC", sans-serif;
+  --font-num: "DIN Alternate", Bahnschrift, "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  --pro-shadow: 0 18px 40px rgba(0, 0, 0, 0.26);
+  --pro-shadow-hi: 0 22px 48px rgba(0, 0, 0, 0.34);
+}
+
+html,
+body {
+  background: #070c16;
+}
+body {
+  background:
+    radial-gradient(1100px 600px at 8% -8%, rgba(105, 167, 255, 0.10), transparent 60%),
+    radial-gradient(900px 520px at 96% 0%, rgba(230, 185, 92, 0.055), transparent 55%),
+    #070c16;
+  color: var(--text);
+  font-family: var(--font-main);
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+
+/* ── 壳：侧栏 / 顶栏 / 内容 ───────────────────────────────────────────── */
+html[data-rf095] .content {
+  margin-left: max(208px, calc((100% - 1680px) / 2));
+  padding: calc(var(--topbar-h, 88px) + 18px) 28px 48px;
+}
+html[data-rf095] .app-topbar {
+  background: rgba(7, 12, 22, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+html[data-rf095] .app-header {
+  padding: 10px 24px;
+}
+html[data-rf095] .brand h1 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+html[data-rf095] .brand-logo {
+  box-shadow: 0 0 0 1px rgba(230, 185, 92, 0.22), 0 6px 18px var(--black-a25);
+}
+html[data-rf095] .app-topbar .btn-sm {
+  background: var(--white-a04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 8px;
+}
+html[data-rf095] .app-topbar .btn-sm:hover {
+  color: var(--text);
+  border-color: var(--border-light);
+  background: rgba(255, 255, 255, 0.07);
+}
+/* 调试开关不抢主视觉：保留可点，但降为次级文字。 */
+html[data-rf095] .app-topbar .btn-sm:last-child {
+  opacity: 0.55;
+  background: transparent;
+  border-color: transparent;
+}
+html[data-rf095] .app-topbar .btn-sm:last-child:hover {
+  opacity: 1;
+}
+html[data-rf095] .data-stamp,
+html[data-rf095] .app-topbar .stamp-lbl {
+  color: var(--text-faint);
+}
+html[data-rf095] .sidenav {
+  width: 208px;
+  padding: 16px 10px 24px;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.98), rgba(7, 12, 22, 0.99));
+  border-right: 1px solid var(--border);
+}
+html[data-rf095] .nav-group {
+  gap: 3px;
+}
+html[data-rf095] .nav-group-title {
+  display: block;
+  padding: var(--space-2, 8px) var(--space-3, 12px) var(--space-1, 4px);
+  font-size: var(--fs-meta, 12px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  opacity: 0.72;
+  user-select: none;
+}
+html[data-rf095] .nav-item {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  border-radius: 10px;
+  border-left: 2px solid transparent;
+  transition: color 0.16s var(--ease-out), background 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+html[data-rf095] .nav-item:hover {
+  color: var(--text);
+  background: var(--white-a05);
+  transform: translateX(2px);
+}
+html[data-rf095] .nav-item.active {
+  color: var(--white);
+  background: linear-gradient(90deg, rgba(230, 185, 92, 0.17), rgba(230, 185, 92, 0.02));
+  border-left-color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(230, 185, 92, 0.16);
+  font-weight: 600;
+}
+html[data-rf095] .app-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+  padding: 14px 24px;
+  text-align: center;
+}
+
+/* ── 卡片 / 按钮 / 标签 ───────────────────────────────────────────────── */
+html[data-rf095] .panel {
+  background: linear-gradient(180deg, var(--white-a04), rgba(255, 255, 255, 0.012)),
+    var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--pro-shadow);
+  transition: border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+html[data-rf095] .panel:hover {
+  border-color: rgba(180, 200, 235, 0.22);
+}
+html[data-rf095] .panel-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+html[data-rf095] .panel-title .bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold), rgba(230, 185, 92, 0.3));
+}
+html[data-rf095] .panel-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+html[data-rf095] .btn {
+  border-radius: 9px;
+  border: 1px solid rgba(105, 167, 255, 0.32);
+  background: linear-gradient(180deg, rgba(105, 167, 255, 0.22), rgba(105, 167, 255, 0.10));
+  color: #dce9ff;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out), background 0.16s var(--ease-out);
+}
+html[data-rf095] .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(105, 167, 255, 0.62);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+}
+html[data-rf095] .btn:disabled {
+  opacity: 0.45;
+  transform: none;
+}
+html[data-rf095] .btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+html[data-rf095] .chip {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--white-a03);
+  color: var(--text-dim);
+}
+html[data-rf095] .chip.active {
+  border-color: rgba(230, 185, 92, 0.5);
+  background: rgba(230, 185, 92, 0.12);
+  color: var(--gold);
+}
+html[data-rf095] *:focus-visible {
+  outline: 2px solid rgba(105, 167, 255, 0.65);
+  outline-offset: 2px;
+}
+
+/* ── 行情总览：12 列栅格 + 决策条 + 指数卡 ─────────────────────────────── */
+html[data-rf095] .ov-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 4px 8px;
+  align-items: start;
+}
+html[data-rf095] .ov-page > * {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  animation: proIn 0.32s var(--ease-out) both;
+}
+html[data-rf095] .ov-page > :nth-child(2) { animation-delay: 40ms; }
+html[data-rf095] .ov-page > :nth-child(3) { animation-delay: 80ms; }
+html[data-rf095] .ov-page > :nth-child(4) { animation-delay: 120ms; }
+html[data-rf095] .ov-page > :nth-child(5) { animation-delay: 160ms; }
+html[data-rf095] .ov-page > :nth-child(n + 6) { animation-delay: 200ms; }
+/* IA 顺序（2026-10-31 甲方拍板；2026-11-01 甲方：时间轴紧贴行情滚动条之下）：
+   异动滚动栏 → 时间轴 → 情绪行 → 数据管道 → 竞价 → 昨日复盘 → 系统探头 → 游资。
+   ⚠️ 本节用 flex `order` 决定视觉顺序 —— 改 JSX 里的先后**没用**，
+   位置只认这里（2026-11-01 实抓：把 <TradingTimeline/> 挪到 DataPipeline 之前，
+   页面纹丝不动，因为 .tl-wrap 的 order:3 压着 .dp-wrap 的 order:2）。
+   新增顶层块必须在此登记 order，否则落默认 order:10 垫底（v1.1.64 数据管道垫底就是这个坑）。 */
+html[data-rf095] .ov-page > * { order: 10; }
+html[data-rf095] .ov-page > .ov-skel { order: 0; }
+html[data-rf095] .ov-page > .ov-tape-row { order: 0; }   /* ① 异动滚动栏：最顶 */
+html[data-rf095] .ov-page > .tl-wrap { order: 1; }       /* ② 交易时间轴：紧贴滚动条之下 */
+html[data-rf095] .ov-page > .data-flow { order: 1; }
+html[data-rf095] .ov-page > .ov-pulse-row { order: 2; }  /* ③ 情绪行：冰点期/上涨占比 */
+html[data-rf095] .ov-page > .dp-wrap { order: 3; }       /* ④ 数据管道：圆环主视觉 */
+html[data-rf095] .ov-page > .home-picks { order: 4; }
+html[data-rf095] .ov-page > .cards-row { order: 5; }
+html[data-rf095] .ov-page > .call-auction { order: 6; }
+html[data-rf095] .ov-page > .ov-rectrack { order: 7; }
+html[data-rf095] .ov-page > .ov-rectrack,
+html[data-rf095] .ov-page > .hb-panel {
+  grid-column: 1 / -1;
+}
+html[data-rf095] .ov-page > .hm-panel { order: 8; }
+html[data-rf095] .ov-page > .hb-panel { order: 9; }
+html[data-rf095] .ov-idx .index-big {
+  gap: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+html[data-rf095] .ov-idx .index-big em {
+  margin-left: 1px;
+  opacity: 0.72;
+}
+html[data-rf095] .index-trend {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+html[data-rf095] .index-trend b {
+  font-family: var(--font-num);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+html[data-rf095] .index-trend .up,
+html[data-rf095] .index-trend .down {
+  font-size: 11px;
+  font-weight: 600;
+}
+/* 今日引擎名单：第一屏的“买什么”摘要 */
+html[data-rf095] .home-picks {
+  padding: 14px 18px;
+}
+html[data-rf095] .home-picks-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+html[data-rf095] .home-picks-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+html[data-rf095] .home-picks-head .btn {
+  margin-left: auto;
+}
+html[data-rf095] .home-picks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+html[data-rf095] .home-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.022);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s var(--ease-out),
+    background 0.16s var(--ease-out);
+}
+html[data-rf095] .home-pick:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 185, 92, 0.42);
+  background: rgba(230, 185, 92, 0.055);
+}
+html[data-rf095] .hp-rank {
+  flex: 0 0 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(230, 185, 92, 0.12);
+  color: var(--gold);
+  font-family: var(--font-num);
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-rf095] .hp-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-rf095] .hp-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-rf095] .hp-code {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .hp-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+html[data-rf095] .hp-close {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+html[data-rf095] .hp-pct {
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-rf095] .hp-score {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .home-picks-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+html[data-rf095] .home-picks-empty .btn {
+  margin-left: auto;
+}
+html[data-rf095] .ov-tape {
+  height: 30px;
+}
+html[data-rf095] .ov-tape-item {
+  line-height: 18px;
+}
+html[data-rf095] .ov-tape-row {
+  border-radius: 12px;
+  background: rgba(17, 26, 43, 0.66);
+  border-color: var(--border);
+  padding: 8px 14px;
+}
+html[data-rf095] .breadth-panel.ov-pulse-row {
+  padding: 16px 20px;
+  border-radius: 14px;
+  border-color: rgba(230, 185, 92, 0.22);
+  background: linear-gradient(110deg, rgba(230, 185, 92, 0.10), rgba(105, 167, 255, 0.045) 48%, transparent),
+    var(--panel);
+  box-shadow: var(--pro-shadow);
+}
+html[data-rf095] .pulse-now {
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+html[data-rf095] .pulse-kv {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+html[data-rf095] .pulse-kv b {
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 600;
+}
+html[data-rf095] .pulse-node {
+  font-size: 15px;
+  opacity: 0.55;
+  transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}
+html[data-rf095] .pulse-node.on {
+  opacity: 1;
+  transform: scale(1.08);
+  animation: proGlow 2.6s ease-in-out infinite;
+}
+html[data-rf095] .cards-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+html[data-rf095] .index-card {
+  min-height: 138px;
+  padding: 16px 18px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--white-a05), rgba(255, 255, 255, 0.01)),
+    var(--panel);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+html[data-rf095] .index-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-light);
+  box-shadow: var(--pro-shadow-hi);
+}
+html[data-rf095] .index-name {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+html[data-rf095] .index-price {
+  font-family: var(--font-num);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+html[data-rf095] .index-pct {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 600;
+}
+html[data-rf095] .call-auction {
+  padding: 18px 20px;
+}
+html[data-rf095] .ca-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+html[data-rf095] .ca-cell {
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.022);
+}
+html[data-rf095] .ca-cell b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+}
+html[data-rf095] .ca-regime-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-rf095] .ov-rectrack {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--white-a03), transparent), var(--panel);
+  box-shadow: var(--pro-shadow);
+}
+html[data-rf095] .hb-panel {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--white-a03), transparent), var(--panel);
+  box-shadow: var(--pro-shadow);
+}
+html[data-rf095] .hb-lights {
+  gap: 10px;
+}
+html[data-rf095] .hb-light {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.022);
+  transition: transform 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+}
+html[data-rf095] .hb-light:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-light);
+}
+
+/* ── AI 荐股：卡片化 + 结论优先 ───────────────────────────────────────── */
+html[data-rf095] .rec-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 4px 8px;
+}
+html[data-rf095] .rec-page > * {
+  animation: proIn 0.32s var(--ease-out) both;
+}
+html[data-rf095] .rec-page > * + * {
+  margin-top: 0;
+}
+html[data-rf095] .rec-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  padding: 2px 4px 0;
+}
+html[data-rf095] .rec-loading {
+  padding: 22px 24px;
+  min-height: 112px;
+}
+html[data-rf095] .rec-loading-head {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+html[data-rf095] .rec-loading-desc {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+html[data-rf095] .rec-page .panel {
+  margin: 0;
+  padding: 20px 22px;
+}
+html[data-rf095] .rec-page .panel-title {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+html[data-rf095] .rec-page .rec-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+html[data-rf095] .rec-page .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 2px 0 12px;
+}
+html[data-rf095] .rec-page .kpi-grid .verify-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.022);
+}
+html[data-rf095] .rec-page .kpi-grid .verify-row span {
+  font-size: 12px;
+  color: var(--text-faint);
+  line-height: 1.4;
+}
+html[data-rf095] .rec-page .kpi-grid .verify-row b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+html[data-rf095] .rec-page .rec-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--white-a04), rgba(255, 255, 255, 0.01)),
+    var(--panel);
+  padding: 14px 16px;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out);
+}
+html[data-rf095] .rec-page .rec-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-light);
+  box-shadow: 0 12px 28px var(--black-a25);
+}
+html[data-rf095] .rec-page .empty {
+  padding: 18px 12px;
+}
+html[data-rf095] .rec-fold {
+  margin-top: 12px;
+}
+html[data-rf095] .rec-fold > summary {
+  padding: 6px 0;
+}
+
+/* ── 选股库：工具栏 + 表格行高/斑马纹/悬停 ─────────────────────────────── */
+html[data-rf095] .stock-lib {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 4px 8px;
+}
+html[data-rf095] .stock-lib .st-toolbar {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(17, 26, 43, 0.72);
+}
+html[data-rf095] .stock-lib .table-wrap {
+  border-radius: 12px;
+  border-color: var(--border);
+  box-shadow: var(--pro-shadow);
+}
+html[data-rf095] .stock-table th {
+  background: var(--panel);
+  padding: 11px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+html[data-rf095] .stock-table td {
+  padding: 11px 10px;
+  font-size: 13px;
+  border-top: 1px solid var(--white-a05);
+}
+html[data-rf095] .stock-table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.012);
+}
+html[data-rf095] .stock-table tbody tr:nth-child(even) td.st-pin {
+  background: var(--panel);
+}
+html[data-rf095] .stock-table tbody tr:hover td {
+  background: rgba(105, 167, 255, 0.06);
+}
+html[data-rf095] .stock-table th.st-pin {
+  background: var(--panel-2);
+}
+html[data-rf095] .stock-table .td-name {
+  font-weight: 500;
+}
+html[data-rf095] .pager {
+  padding: 10px 2px 2px;
+  color: var(--text-faint);
+}
+
+/* ── 持仓：面板/表单/核对卡 ─────────────────────────────────────────────── */
+html[data-rf095] .position-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 4px 8px;
+  align-items: start;
+}
+html[data-rf095] .position-page > * {
+  animation: proIn 0.32s var(--ease-out) both;
+}
+html[data-rf095] .position-page .panel {
+  margin: 0;
+  padding: 20px 22px;
+}
+html[data-rf095] .position-page > .panel:nth-child(1) {
+  grid-column: 1 / -1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 2px 4px;
+}
+html[data-rf095] .position-page > .panel:nth-child(1) .panel-title {
+  font-size: 20px;
+}
+html[data-rf095] .position-page > .panel:nth-child(2) {
+  grid-column: span 7;
+}
+html[data-rf095] .position-page > .panel:nth-child(3) {
+  grid-column: span 5;
+}
+html[data-rf095] .position-page > .panel:nth-child(4) {
+  grid-column: 1 / -1;
+}
+html[data-rf095] .pos-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+html[data-rf095] .pos-form > * {
+  min-width: 0;
+}
+html[data-rf095] .pos-form > :nth-child(1),
+html[data-rf095] .pos-form > :nth-child(2),
+html[data-rf095] .pos-form > .btn,
+html[data-rf095] .pos-form > .btn-primary {
+  grid-column: 1 / -1;
+}
+html[data-rf095] .pos-form > .btn,
+html[data-rf095] .pos-form > .btn-primary {
+  justify-self: start;
+}
+html[data-rf095] .pos-form label,
+html[data-rf095] .pos-form input {
+  width: 100%;
+}
+html[data-rf095] .position-page .panel-title {
+  font-size: 15px;
+}
+html[data-rf095] .position-page .verify-grid {
+  gap: 14px;
+}
+html[data-rf095] .position-page .verify-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  padding: 14px 16px;
+}
+html[data-rf095] .position-page .verify-title {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+html[data-rf095] .position-page .verify-row {
+  font-size: 13px;
+  padding: 5px 0;
+}
+html[data-rf095] .position-page input,
+html[data-rf095] .position-page select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--white-a03);
+  color: var(--text);
+}
+html[data-rf095] .position-page input:focus,
+html[data-rf095] .position-page select:focus {
+  border-color: rgba(105, 167, 255, 0.6);
+}
+
+/* ── 动效（克制：只动 transform / opacity） ───────────────────────────── */
+@keyframes proIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes proDotPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.7; }
+  50% { transform: scale(1.5); opacity: 1; }
+}
+@keyframes proSparkGlint {
+  0% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: -1; }
+}
+@keyframes proNode {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(230, 185, 92, 0)); }
+  50% { transform: scale(1.16); filter: drop-shadow(0 0 6px rgba(230, 185, 92, 0.55)); }
+}
+@keyframes proNumber {
+  0%, 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+  50% { text-shadow: 0 0 12px rgba(105, 167, 255, 0.2); }
+}
+@keyframes proBgDrift {
+  from { background-position: 0% 0%, 100% 0%, 0 0; }
+  to { background-position: 12% 8%, 88% 6%, 0 0; }
+}
+@keyframes proCardBreath {
+  0%, 100% { border-color: var(--border); box-shadow: var(--pro-shadow); }
+  50% { border-color: rgba(105, 167, 255, 0.3); box-shadow: 0 0 0 1px rgba(105, 167, 255, 0.06), var(--pro-shadow); }
+}
+@keyframes proSweep {
+  0%, 55% { left: -45%; }
+  100% { left: 120%; }
+}
+@keyframes proGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 185, 92, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(230, 185, 92, 0.07); }
+}
+/* ── 实时动效：重新打开被 refine095 全局收口的首页动画，并加持续微动 ── */
+html[data-rf095] .ov-idx .ov-spark-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: proDotPulse 2.6s ease-in-out infinite;
+}
+html[data-rf095] .ov-idx .ov-spark-glow {
+  stroke-dasharray: 0.08 0.92;
+  opacity: 0.55;
+  animation: proSparkGlint 5.2s linear infinite;
+}
+html[data-rf095] .ov-idx .index-pct.flash-up {
+  animation: ovFlashUp 1s ease-out 2;
+}
+html[data-rf095] .ov-idx .index-pct.flash-dn {
+  animation: ovFlashDn 1s ease-out 2;
+}
+html[data-rf095] .tl-head::after {
+  animation: tl-breath 3.2s ease-in-out infinite;
+}
+html[data-rf095] .pulse-node.on {
+  animation: proNode 2.6s ease-in-out infinite;
+}
+html[data-rf095] .pulse-upratio b {
+  animation: proNumber 4.2s ease-in-out infinite;
+}
+/* 竞价历史：左侧标签、右侧档位，填满原来右侧的大片空白。 */
+html[data-rf095] .ca-hist {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html[data-rf095] .ca-hist::before {
+  content: "历史档位";
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+html[data-rf095] .ca-hist-strip {
+  margin-left: auto;
+  max-width: calc(100% - 74px);
+}
+
+/* ── 视觉冲击层：数字滚动、整卡脉冲、霓虹线、彗星头 ───────────────── */
+@keyframes proPriceUp {
+  0% { transform: perspective(700px) rotateX(58deg) translateY(-8px); opacity: 0.2; filter: blur(2px); }
+  55% { transform: perspective(700px) rotateX(-5deg) translateY(0); opacity: 1; filter: blur(0); }
+  100% { transform: perspective(700px) rotateX(0); opacity: 1; text-shadow: 0 0 0 transparent; }
+}
+@keyframes proPriceDown {
+  0% { transform: perspective(700px) rotateX(58deg) translateY(-8px); opacity: 0.2; filter: blur(2px); }
+  55% { transform: perspective(700px) rotateX(-5deg) translateY(0); opacity: 1; filter: blur(0); }
+  100% { transform: perspective(700px) rotateX(0); opacity: 1; text-shadow: 0 0 0 transparent; }
+}
+@keyframes proCardFlashUp {
+  0% { box-shadow: inset 0 0 80px rgba(255, 82, 82, 0.22), 0 0 0 1px rgba(255, 82, 82, 0.55); }
+  100% { box-shadow: var(--pro-shadow); }
+}
+@keyframes proCardFlashDown {
+  0% { box-shadow: inset 0 0 80px rgba(46, 224, 138, 0.18), 0 0 0 1px rgba(46, 224, 138, 0.5); }
+  100% { box-shadow: var(--pro-shadow); }
+}
+@keyframes proShine {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+html[data-rf095] .pulse-upratio b {
+  background: linear-gradient(100deg, #eef3ff 14%, #e6b95c 42%, #69a7ff 58%, #eef3ff 86%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: proShine 4.8s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(105, 167, 255, 0.18));
+}
+html[data-rf095] .ov-idx .index-big.flash-up {
+  animation: proPriceUp 0.9s ease-out 1;
+}
+html[data-rf095] .ov-idx .index-big.flash-dn {
+  animation: proPriceDown 0.9s ease-out 1;
+}
+html[data-rf095] .ov-idx.flash-up {
+  animation: proCardFlashUp 0.95s ease-out 1;
+}
+html[data-rf095] .ov-idx.flash-dn {
+  animation: proCardFlashDown 0.95s ease-out 1;
+}
+html[data-rf095] .ov-idx {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--lift, 0px));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+html[data-rf095] .ov-idx:hover {
+  --lift: -4px;
+  border-color: rgba(105, 167, 255, 0.45);
+}
+html[data-rf095] .idx-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+html[data-rf095] .idx-burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  box-shadow: 0 0 8px currentColor;
+  animation: proBurst 0.8s ease-out forwards;
+}
+html[data-rf095] .idx-burst.flash-up { color: #ff5252; }
+html[data-rf095] .idx-burst.flash-dn { color: var(--down); }
+@keyframes proBurst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-52px) scale(0.35); }
+}
+html[data-rf095] .ov-idx .ov-spark-line {
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+html[data-rf095] .ov-idx .ov-spark-glow {
+  stroke-width: 2.4;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+html[data-rf095] .tl-head {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  box-shadow: 0 0 0 3px var(--white-a06), 0 0 18px 4px var(--tl-live-soft);
+}
+html[data-rf095] .tl-head::before {
+  content: "";
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  width: 54px;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--tl-live));
+  opacity: 0.55;
+}
+html[data-rf095] .home-pick:hover {
+  transform: translateY(-3px) scale(1.01);
+}
+html[data-rf095] .ov-tape-row {
+  box-shadow: inset 0 0 28px rgba(105, 167, 255, 0.05);
+}
+html[data-rf095] .ov-page > * {
+  animation-duration: 0.45s;
+}
+/* 全屏扫描线已撤：用户反馈太突兀，保留局部动效即可。 */
+/* 决策条：每 8 秒扫过一道很淡的横向高光，提示“这行是活的”。 */
+html[data-rf095] .breadth-panel.ov-pulse-row {
+  position: relative;
+  overflow: hidden;
+}
+html[data-rf095] .breadth-panel.ov-pulse-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  left: -45%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  animation: proSweep 8s ease-in-out infinite;
+}
+/* 指数卡：极轻的边框呼吸，三张按 --i 错拍。 */
+html[data-rf095] .ov-idx:not(.main-card) {
+  animation: proCardBreath 6.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.45s);
+}
+html[data-rf095] body {
+  background-size: 140% 140%, 120% 120%, auto;
+  animation: proBgDrift 28s ease-in-out infinite alternate;
+}
+
+/* ── 数据链路带：行情池 → 权威池 → 今日名单，持续有光点在传 ─────────── */
+html[data-rf095] .data-flow {
+  padding: 12px 16px;
+  overflow: hidden;
+  border-color: rgba(105, 167, 255, 0.22);
+  background: linear-gradient(100deg, rgba(105, 167, 255, 0.075), transparent 46%, rgba(230, 185, 92, 0.05)),
+    var(--panel);
+}
+html[data-rf095] .df-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+html[data-rf095] .df-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(46, 224, 138, 0.32);
+  border-radius: 999px;
+  color: var(--down);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+html[data-rf095] .df-live i,
+html[data-rf095] .df-end i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--down);
+  box-shadow: 0 0 0 0 rgba(46, 224, 138, 0.55);
+  animation: dfLive 1.7s ease-out infinite;
+}
+html[data-rf095] .df-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+html[data-rf095] .df-sub {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+html[data-rf095] .df-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+html[data-rf095] .df-node {
+  flex: 0 0 auto;
+  min-width: 104px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+html[data-rf095] .df-node::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 9px;
+  border: 1px solid rgba(105, 167, 255, 0.28);
+  animation: dfRing 3.4s ease-out infinite;
+  pointer-events: none;
+}
+html[data-rf095] .df-node b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text);
+}
+html[data-rf095] .df-node em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-pipe {
+  flex: 1 1 auto;
+  min-width: 54px;
+  height: 2px;
+  position: relative;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(105, 167, 255, 0.1), rgba(105, 167, 255, 0.38), rgba(105, 167, 255, 0.1));
+}
+html[data-rf095] .df-pipe::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -34%;
+  width: 34%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.95), transparent);
+  animation: dfBeam 2.6s linear infinite;
+}
+html[data-rf095] .df-pipe span {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #8bc0ff;
+  box-shadow: 0 0 9px #69a7ff;
+  animation: dfFlow 2.6s linear infinite;
+}
+html[data-rf095] .df-pipe span:nth-child(2) { animation-delay: 0.86s; }
+html[data-rf095] .df-pipe span:nth-child(3) { animation-delay: 1.72s; }
+html[data-rf095] .df-end {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+@keyframes dfFlow {
+  0% { left: -6px; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: calc(100% + 6px); opacity: 0; }
+}
+@keyframes dfBeam {
+  0% { left: -34%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes dfRing {
+  0%, 65% { opacity: 0.5; transform: scale(0.985); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+@keyframes dfLive {
+  0% { box-shadow: 0 0 0 0 rgba(46, 224, 138, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(46, 224, 138, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 224, 138, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-rf095] *,
+  html[data-rf095] *::before,
+  html[data-rf095] *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ── 窄屏：侧栏变横条，12 列退回单列 ───────────────────────────────────── */
+@media (max-width: 1023px) {
+  html[data-rf095] .content {
+    margin-left: 0;
+    padding: 12px 12px 32px;
+  }
+  html[data-rf095] .sidenav {
+    width: auto;
+    padding: 6px 10px;
+    gap: 2px 10px;
+  }
+  html[data-rf095] .nav-group-title {
+    display: none;
+  }
+  html[data-rf095] .ov-page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+  }
+  html[data-rf095] .ov-page > * {
+    margin-top: 0;
+  }
+  html[data-rf095] .ov-page > .ov-rectrack,
+  html[data-rf095] .ov-page > .hb-panel {
+    grid-column: auto;
+  }
+  html[data-rf095] .cards-row {
+    grid-template-columns: 1fr;
+  }
+  html[data-rf095] .rec-page,
+  html[data-rf095] .stock-lib,
+  html[data-rf095] .position-page {
+    padding: 0;
+  }
+  html[data-rf095] .position-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  html[data-rf095] .position-page > .panel {
+    grid-column: auto;
+  }
+  html[data-rf095] .home-picks-grid {
+    grid-template-columns: 1fr;
+  }
+  html[data-rf095] .rec-page .rec-grid {
+    grid-template-columns: 1fr;
+  }
+  html[data-rf095] .rec-page .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-rf095] .ca-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  html[data-rf095] .app-header {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  html[data-rf095] .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  html[data-rf095] .brand h1 {
+    font-size: 13px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  html[data-rf095] .header-right {
+    gap: 6px;
+  }
+  /* 窄屏不显示“实时行情”徽章与调试开关，优先给 Logo + 数据时间 + 刷新。 */
+  html[data-rf095] .app-topbar .mode-badge {
+    display: none;
+  }
+  html[data-rf095] .app-topbar .btn-sm:last-child {
+    display: none;
+  }
+}
+
+/* ── 个股详情：从右侧半屏抽屉改为居中大面板 ─────────────────────────── */
+html[data-rf095] .drawer-mask {
+  background: rgba(4, 7, 13, 0.74);
+  backdrop-filter: blur(3px);
+}
+html[data-rf095] .drawer {
+  top: 3vh;
+  bottom: 3vh;
+  left: 50%;
+  right: auto;
+  width: min(1440px, 94vw);
+  max-width: 94vw;
+  border: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: 16px;
+  transform: translateX(-50%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.58);
+  animation: proDrawerIn 0.26s var(--ease-out) both;
+}
+@keyframes proDrawerIn {
+  from { opacity: 0; transform: translate(-50%, 14px) scale(0.985); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+html[data-rf095] .drawer-head {
+  padding: 16px 24px;
+  gap: 14px;
+}
+html[data-rf095] .drawer-head .dh-name {
+  font-size: 20px;
+}
+html[data-rf095] .drawer-head .dh-price {
+  font-size: 28px;
+}
+html[data-rf095] .drawer-head .dh-code,
+html[data-rf095] .drawer-head .dh-industry {
+  font-size: 12px;
+}
+html[data-rf095] .drawer-body {
+  padding: 16px 24px 24px;
+}
+html[data-rf095] .drawer .detail-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-rf095] .drawer .detail-item {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+html[data-rf095] .drawer .detail-value {
+  font-size: 15px;
+}
+html[data-rf095] .drawer-body .panel {
+  padding: 14px 18px;
+}
+html[data-rf095] .drawer .chart-tabs {
+  margin: 14px 0 8px;
+}
+@media (max-width: 1023px) {
+  html[data-rf095] .drawer {
+    width: 96vw;
+    max-width: 96vw;
+  }
+  html[data-rf095] .drawer .detail-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  html[data-rf095] .drawer {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    border: none;
+    border-radius: 0;
+    transform: none;
+    animation: none;
+  }
+  html[data-rf095] .drawer-head {
+    padding: 12px 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  html[data-rf095] .drawer-head .dh-price {
+    font-size: 20px;
+  }
+  html[data-rf095] .drawer-body {
+    padding: 12px 14px 20px;
+  }
+  html[data-rf095] .drawer .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 数据链路增强：节点标签 / 等待态 / 吞吐波形 */
+html[data-rf095] .df-node-tag {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+html[data-rf095] .df-node {
+  min-width: 118px;
+  padding: 8px 14px 7px;
+}
+html[data-rf095] .df-node b {
+  font-size: 20px;
+}
+html[data-rf095] .df-node.is-wait {
+  border-style: dashed;
+  border-color: rgba(230, 185, 92, 0.28);
+}
+html[data-rf095] .df-node.is-wait b {
+  color: var(--text-faint);
+}
+html[data-rf095] .df-node.is-wait em {
+  color: var(--gold);
+}
+html[data-rf095] .df-time.is-wait {
+  color: var(--gold);
+  animation: dfWait 1.8s ease-in-out infinite;
+}
+html[data-rf095] .df-pipe span:nth-child(4) { animation-delay: 2.15s; }
+html[data-rf095] .df-pipe span:nth-child(5) { animation-delay: 1.35s; }
+html[data-rf095] .df-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  margin-top: 3px;
+  opacity: 0.72;
+  pointer-events: none;
+}
+html[data-rf095] .df-wave i {
+  flex: 1 1 0;
+  height: 4px;
+  min-width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #8bc0ff, rgba(105, 167, 255, 0.12));
+  animation: dfWave 1.8s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes dfWave {
+  0%, 100% { height: 3px; opacity: 0.3; }
+  50% { height: 18px; opacity: 0.85; }
+}
+@keyframes dfWait {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* 数据流：节点分色 + 流动波形线（替代灰色等宽柱） */
+html[data-rf095] .df-node--quote {
+  border-color: rgba(105, 167, 255, 0.3);
+}
+html[data-rf095] .df-node--quote b {
+  color: #8bc0ff;
+}
+html[data-rf095] .df-node--engine {
+  border-color: rgba(230, 185, 92, 0.3);
+}
+html[data-rf095] .df-node--engine b {
+  color: var(--gold);
+}
+html[data-rf095] .df-node--out {
+  border-color: rgba(46, 224, 138, 0.3);
+}
+html[data-rf095] .df-node--out b {
+  color: var(--down);
+}
+html[data-rf095] .df-wave {
+  height: 30px;
+  margin-top: 2px;
+  opacity: 0.95;
+}
+html[data-rf095] .df-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-rf095] .df-wave-area {
+  fill: url(#dfWaveArea);
+}
+html[data-rf095] .df-wave-line {
+  fill: none;
+  stroke: url(#dfWaveGrad);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 14 9;
+  filter: drop-shadow(0 0 4px rgba(105, 167, 255, 0.45));
+  animation: dfDash 2.8s linear infinite;
+}
+@keyframes dfDash {
+  to { stroke-dashoffset: -46; }
+}
+
+/* ── 三车道：行情源 → 三条指数车道 → 信号引擎/名单 ───────────────── */
+html[data-rf095] .df-body {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 138px;
+  gap: 12px;
+  margin-top: 10px;
+  align-items: stretch;
+}
+html[data-rf095] .df-source {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(105, 167, 255, 0.3);
+  border-radius: 9px;
+  background: rgba(105, 167, 255, 0.045);
+}
+html[data-rf095] .df-source b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  line-height: 1.1;
+  color: #8bc0ff;
+}
+html[data-rf095] .df-source em,
+html[data-rf095] .df-sink em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+html[data-rf095] .df-lane {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 1.5fr 106px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.018);
+  transition: background 0.16s var(--ease-out), transform 0.16s var(--ease-out);
+}
+html[data-rf095] .df-lane:hover {
+  background: var(--white-a04);
+  transform: translateX(2px);
+}
+html[data-rf095] .df-lane.up { border-left-color: rgba(255, 82, 82, 0.7); }
+html[data-rf095] .df-lane.down { border-left-color: rgba(46, 224, 138, 0.65); }
+html[data-rf095] .df-lane.flat { border-left-color: rgba(148, 170, 210, 0.3); }
+html[data-rf095] .df-lane-id {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+html[data-rf095] .df-lane-code {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-lane-id b {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-rf095] .df-lane-status {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-lane-num {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+html[data-rf095] .df-lane-num b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+}
+html[data-rf095] .df-lane-num span {
+  font-size: 11px;
+  font-weight: 600;
+}
+html[data-rf095] .df-lane-trend {
+  min-width: 0;
+}
+html[data-rf095] .df-lane-trend > span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-rf095] .df-lane-trend em {
+  font-style: normal;
+  font-weight: 600;
+}
+html[data-rf095] .df-devbar {
+  position: relative;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--white-a06);
+  overflow: hidden;
+}
+html[data-rf095] .df-devbar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 1px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.22);
+}
+html[data-rf095] .df-devbar i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+}
+html[data-rf095] .df-devbar i.up { background: #ff5252; }
+html[data-rf095] .df-devbar i.down { background: var(--down); }
+html[data-rf095] .df-devbar i.flat { background: var(--text-faint); }
+html[data-rf095] .df-lane-spark {
+  width: 106px;
+  height: 30px;
+  color: inherit;
+  opacity: 0.9;
+}
+html[data-rf095] .df-lane-spark svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+}
+html[data-rf095] .df-sink {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(230, 185, 92, 0.25);
+  border-radius: 9px;
+  background: rgba(230, 185, 92, 0.035);
+}
+html[data-rf095] .df-sink > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+html[data-rf095] .df-sink b {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-rf095] .df-sink > div:first-child b { color: var(--gold); }
+html[data-rf095] .df-sink > div:last-child b { color: var(--down); }
+@media (max-width: 1023px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 1fr;
+  }
+  html[data-rf095] .df-source,
+  html[data-rf095] .df-sink {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+  }
+  html[data-rf095] .df-source b,
+  html[data-rf095] .df-sink b {
+    font-size: 20px;
+  }
+}
+@media (max-width: 767px) {
+  html[data-rf095] .df-lane {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+  html[data-rf095] .df-lane-trend {
+    grid-column: 1 / -1;
+  }
+  html[data-rf095] .df-lane-spark {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 28px;
+  }
+}
+
+/* 方案 A：数据源小节点 + 车道内真实流动数据包 */
+html[data-rf095] .df-body {
+  grid-template-columns: 88px minmax(0, 1fr) 116px;
+  gap: 10px;
+}
+html[data-rf095] .df-source {
+  min-height: 100%;
+  padding: 10px 8px;
+  border-radius: 12px;
+  gap: 3px;
+}
+html[data-rf095] .df-source > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8bc0ff;
+  box-shadow: 0 0 10px 2px rgba(105, 167, 255, 0.6);
+  animation: dfLive 1.7s ease-out infinite;
+}
+html[data-rf095] .df-source b {
+  font-size: 20px;
+}
+html[data-rf095] .df-source .df-node-tag {
+  color: #8bc0ff;
+  opacity: 0.85;
+}
+html[data-rf095] .df-sink {
+  padding: 8px 10px;
+}
+html[data-rf095] .df-sink em {
+  color: var(--text-faint);
+}
+html[data-rf095] .df-lane {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+html[data-rf095] .df-lane > *:not(.df-lane-flow) {
+  position: relative;
+  z-index: 1;
+}
+html[data-rf095] .df-lane-flow {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  z-index: 0;
+}
+html[data-rf095] .df-lane-flow span {
+  position: absolute;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  animation: dfLaneFlow 2.8s linear infinite;
+}
+html[data-rf095] .df-lane.up .df-lane-flow span {
+  background: #ff5252;
+  box-shadow: 0 0 8px rgba(255, 82, 82, 0.8);
+}
+html[data-rf095] .df-lane.down .df-lane-flow span {
+  background: var(--down);
+  box-shadow: 0 0 8px rgba(46, 224, 138, 0.75);
+}
+html[data-rf095] .df-lane.flat .df-lane-flow span {
+  background: var(--text-faint);
+  box-shadow: 0 0 6px rgba(138, 148, 168, 0.5);
+}
+html[data-rf095] .df-lane-flow span:nth-child(2) { animation-delay: 0.9s; }
+html[data-rf095] .df-lane-flow span:nth-child(3) { animation-delay: 1.8s; }
+@keyframes dfLaneFlow {
+  0% { left: -8px; opacity: 0; }
+  12% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { left: calc(100% + 8px); opacity: 0; }
+}
+@media (max-width: 767px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 72px minmax(0, 1fr) 100px;
+  }
+  html[data-rf095] .df-source b {
+    font-size: 15px;
+  }
+}
+
+/* 方案 A 连接层：数据源分叉 → 三条车道 → 引擎汇聚 */
+html[data-rf095] .df-body {
+  position: relative;
+}
+html[data-rf095] .df-connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+html[data-rf095] .df-connectors svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-rf095] .df-connectors path {
+  fill: none;
+  stroke: url(#dfRail);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 4 8;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 4px rgba(105, 167, 255, 0.55));
+  animation: dfRailFlow 1.8s linear infinite;
+}
+html[data-rf095] .df-source,
+html[data-rf095] .df-lanes,
+html[data-rf095] .df-sink {
+  position: relative;
+  z-index: 1;
+}
+@keyframes dfRailFlow {
+  to { stroke-dashoffset: -24; }
+}
+/* 车道内的长条流光，替代小圆点 */
+html[data-rf095] .df-lane-flow {
+  bottom: 1px;
+  height: 2px;
+}
+html[data-rf095] .df-lane-flow span {
+  top: 0;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+html[data-rf095] .df-lane.up .df-lane-flow span {
+  color: #ff5252;
+  background: linear-gradient(90deg, transparent, #ff5252);
+  box-shadow: 0 0 8px rgba(255, 82, 82, 0.65);
+}
+html[data-rf095] .df-lane.down .df-lane-flow span {
+  color: var(--down);
+  background: linear-gradient(90deg, transparent, var(--down));
+  box-shadow: 0 0 8px rgba(46, 224, 138, 0.65);
+}
+html[data-rf095] .df-lane.flat .df-lane-flow span {
+  color: var(--text-faint);
+  background: linear-gradient(90deg, transparent, var(--text-faint));
+}
+html[data-rf095] .df-lane-flow span:nth-child(4) { animation-delay: 2.1s; }
+html[data-rf095] .df-lane-flow span:nth-child(5) { animation-delay: 2.6s; }
+
+/* Canvas 粒子层：跨三条车道的持续数据流 */
+html[data-rf095] .df-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.95;
+}
+html[data-rf095] .df-lane {
+  background: rgba(9, 15, 27, 0.42);
+}
+
+/* 拉开三条车道，并给每条车道两条独立数据流 */
+html[data-rf095] .df-lanes {
+  gap: 12px;
+}
+html[data-rf095] .df-lane {
+  min-height: 64px;
+  padding: 9px 12px 12px;
+}
+html[data-rf095] .df-lane-flow {
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 9px;
+  background: none;
+}
+html[data-rf095] .df-lane-flow::before,
+html[data-rf095] .df-lane-flow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+html[data-rf095] .df-lane-flow::before { top: 0; }
+html[data-rf095] .df-lane-flow::after { bottom: 0; }
+html[data-rf095] .df-lane-flow span:nth-child(even) {
+  top: 5px;
+}
+html[data-rf095] .df-lane-flow span:nth-child(5) { animation-delay: 2.2s; }
+html[data-rf095] .df-lane-flow span:nth-child(6) { animation-delay: 0.45s; }
+
+/* 横向拉开：数据源 ←→ 中间三条车道 ←→ 引擎/名单 */
+html[data-rf095] .df-body {
+  grid-template-columns: 88px minmax(0, 1fr) 116px;
+  gap: 28px;
+}
+html[data-rf095] .df-lanes {
+  gap: 5px;
+}
+html[data-rf095] .df-lane {
+  min-height: 0;
+  padding: 6px 10px 8px;
+}
+@media (max-width: 767px) {
+  html[data-rf095] .df-body {
+    gap: 10px;
+  }
+}
+
+/* 样图 v2 落位：行情池 | 弯曲虚线 | 三条车道 | 弯曲虚线 | 引擎/名单 */
+html[data-rf095] .df-body {
+  display: grid;
+  grid-template-columns: 104px 62px minmax(0, 1fr) 62px 124px;
+  gap: 0;
+  align-items: stretch;
+}
+html[data-rf095] .df-wire {
+  position: relative;
+  min-height: 200px;
+  overflow: visible;
+}
+html[data-rf095] .df-wire svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-rf095] .df-wire path {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 6;
+  vector-effect: non-scaling-stroke;
+  animation: dfDashFlow 1.9s linear infinite;
+}
+html[data-rf095] .df-wire .w1 { stroke: rgba(105, 167, 255, 0.65); }
+html[data-rf095] .df-wire .w2 { stroke: rgba(230, 185, 92, 0.55); }
+html[data-rf095] .df-wire .w3 { stroke: rgba(46, 224, 138, 0.55); }
+@keyframes dfDashFlow {
+  to { stroke-dashoffset: -44; }
+}
+html[data-rf095] button.df-source {
+  appearance: none;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  border: 1px solid rgba(105, 167, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(105, 167, 255, 0.045);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 8px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+html[data-rf095] button.df-source:hover {
+  border-color: rgba(105, 167, 255, 0.6);
+  background: rgba(105, 167, 255, 0.08);
+  transform: translateY(-2px);
+}
+html[data-rf095] .df-source .df-go,
+html[data-rf095] .df-sink .df-go {
+  font-size: 11px;
+  color: var(--faint);
+}
+html[data-rf095] .df-sink button {
+  appearance: none;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  transition: background 0.16s ease;
+}
+html[data-rf095] .df-sink button:hover {
+  background: rgba(230, 185, 92, 0.08);
+}
+html[data-rf095] .df-sink button em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+html[data-rf095] .df-sink button b {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-rf095] .df-sink button:first-child b { color: var(--gold); }
+html[data-rf095] .df-sink button:last-child b { color: var(--down); }
+@media (max-width: 1023px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  html[data-rf095] .df-wire {
+    display: none;
+  }
+}
+
+/* 左右再拉开、中间三条车道松开；只保留轻量局部动效 */
+html[data-rf095] .df-body {
+  grid-template-columns: 140px 90px minmax(0, 1fr) 90px 160px;
+}
+html[data-rf095] .df-lanes {
+  gap: 10px;
+}
+html[data-rf095] .df-lane {
+  min-height: 62px;
+  padding: 9px 12px;
+}
+html[data-rf095] .df-source {
+  min-height: 0;
+}
+html[data-rf095] .df-lane-spark .ov-spark-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: proDotPulse 2.6s ease-in-out infinite;
+}
+html[data-rf095] .df-lane-spark .ov-spark-glow {
+  stroke-dasharray: 0.08 0.92;
+  opacity: 0.7;
+  animation: proSparkGlint 5.2s linear infinite;
+}
+html[data-rf095] .df-devbar i {
+  transition: left 0.45s var(--ease-out), width 0.45s var(--ease-out);
+}
+@media (max-width: 1023px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* 左中右再拉开：两侧各留 150px 传输区 */
+html[data-rf095] .df-body {
+  grid-template-columns: 132px 150px minmax(0, 1fr) 150px 160px;
+}
+@media (max-width: 1023px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 保持左右 150px 传输区，同时给指数名称足够宽度 */
+html[data-rf095] .df-lane {
+  grid-template-columns: 1.35fr 0.7fr 1.2fr 96px;
+}
+html[data-rf095] .df-lane-spark {
+  width: 96px;
+}
+html[data-rf095] .df-lane-id b {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* 去掉三条偏离条后，左中右继续拉到 180px */
+html[data-rf095] .df-body {
+  grid-template-columns: 124px 180px minmax(0, 1fr) 180px 160px;
+}
+@media (max-width: 1023px) {
+  html[data-rf095] .df-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 180px 间距下，车道改为两行，避免名称/价格挤压 */
+html[data-rf095] .df-lane {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+html[data-rf095] .df-lane-id {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+html[data-rf095] .df-lane-id b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-rf095] .df-lane-num {
+  grid-column: 2;
+  grid-row: 1;
+}
+html[data-rf095] .df-lane-trend {
+  grid-column: 1;
+  grid-row: 2;
+}
+html[data-rf095] .df-lane-spark {
+  grid-column: 2;
+  grid-row: 2;
+  width: 96px;
+  height: 26px;
+}
+html[data-rf095] .df-lane-spark svg {
+  height: 26px;
+}
+
+/* 总线分叉：主干一条，三条分支不再互相交叉 */
+html[data-rf095] .df-wire .w0 {
+  stroke: rgba(105, 167, 255, 0.32);
+  stroke-width: 1;
+}

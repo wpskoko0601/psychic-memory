@@ -1,0 +1,34 @@
+{
+  "seededAt": "2026-10-20",
+  "updatedAt": "2026-11-04",
+  "note": "核心在册键：体检只看「在不在」，不读也不改内容（红线：localStorage 结构不动）",
+  "changeLog": [
+    {
+      "at": "2026-11-04",
+      "what": "登记 ss_capital_base_reset_20261102",
+      "why": "本金基准重置的**版本化标记键**（src/lib/humanize.ts 的 CAPITAL_RESET_KEY）。写这一条是为了让「本金改动过一次」这个事实可查 —— 它不是野键，也不是缓存，删了会让历史收益率基准重新漂回旧本金。体检此前一直把它报成「新键（未登记）」，属登记簿没跟上代码。"
+    },
+    {
+      "at": "2026-10-26",
+      "what": "登记 ss_table_cols / ss_table_pin",
+      "why": "股票表格的列显示配置与固定列设置（src/components/pick/stockTableConfig.ts 的 LS_COLS / LS_PIN）。体检连续多日把它俩报成「新键（未登记）」，但它们不是野键 —— 是表格配置模块的正式落点。未登记不等于有问题，只说明登记簿该跟上。"
+    }
+  ],
+  "required": [
+    "ss_breadth_hist_v1",
+    "ss_capital_base_reset_20261102",
+    "ss_forward_pool",
+    "ss_paper_account",
+    "ss_positions",
+    "ss_recommend_logs",
+    "ss_recommend_logs_bak",
+    "ss_regime_hist_v1",
+    "ss_risk_list",
+    "ss_risk_rules",
+    "ss_table_cols",
+    "ss_table_pin",
+    "ss_watch_meta",
+    "stock-scanner-watchlist",
+    "stock-scanner-watchlist-bak"
+  ]
+}

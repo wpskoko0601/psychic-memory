@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合纵量化 · 系统蓝图（2026-10-26 同步版）</title>
+<meta name="description" content="合纵量化的中文系统蓝图：六层结构、各层真实状态、数据流向、当前未决项与下一步。">
+<style>
+  :root{
+    --ink:#1c2430; --ink-soft:#48566a; --line:#e2e7ee; --bg:#f4f6f9; --card:#ffffff;
+    --blue:#1f5fa8; --blue-soft:#eaf2fb; --green:#0f7a5a; --green-soft:#e8f6f0;
+    --amber:#a55b06; --amber-soft:#fdf3e3; --red:#a32020; --red-soft:#fdecec; --grey:#7a8798;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:0 16px 72px; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+    line-height:1.75; font-size:16px;}
+  .wrap{max-width:1000px; margin:0 auto}
+  header.top{margin:0 -16px 26px; padding:34px 16px 30px;
+    background:linear-gradient(135deg,#173b63 0%,#1f5fa8 55%,#2b7fa8 100%); color:#fff;}
+  header.top .inner{max-width:1000px; margin:0 auto}
+  header.top h1{margin:0 0 6px; font-size:31px; letter-spacing:.5px}
+  header.top p.sub{margin:0; font-size:17px; opacity:.92}
+  header.top p.meta{margin:14px 0 0; font-size:13.5px; opacity:.78}
+  section{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 24px; margin:0 0 20px}
+  h2{font-size:21px; margin:0 0 4px; padding-bottom:10px; border-bottom:2px solid var(--line)}
+  h2 .num{display:inline-block; min-width:30px; color:var(--blue); font-weight:700}
+  h3{font-size:17px; margin:18px 0 8px; color:#123a63}
+  p{margin:9px 0}
+  ul,ol{margin:8px 0 8px 4px; padding-left:22px}
+  li{margin:5px 0}
+  small{color:var(--ink-soft); font-size:13.5px}
+  code{background:#f1f4f8; border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:13.5px;
+    font-family:Consolas,"Courier New",monospace}
+  .scope{border-left:6px solid var(--blue); background:#f7fafd; border-radius:8px; padding:16px 18px; margin:14px 0 4px}
+  .pill{display:inline-block; font-size:12.5px; font-weight:700; border-radius:999px; padding:2px 10px; margin-left:8px;
+    vertical-align:2px; white-space:nowrap}
+  .pill.done{background:var(--green-soft); color:var(--green); border:1px solid #bfe3d4}
+  .pill.part{background:var(--amber-soft); color:var(--amber); border:1px solid #f0d9ae}
+  .pill.todo{background:#eef1f5; color:var(--grey); border:1px solid #dde2e9}
+  .pill.hold{background:var(--red-soft); color:var(--red); border:1px solid #f0c9c9}
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14.5px}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:#f7f9fc; font-weight:700; color:#123a63}
+  tbody tr:nth-child(even) td{background:#fbfcfe}
+  .layer{border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:12px 0; background:#fcfdff}
+  .layer h3{margin:0 0 6px}
+  .layer p{margin:6px 0; font-size:14.8px}
+  .flow{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:16px 0 6px}
+  .node{background:var(--blue-soft); border:1px solid #cfe0f4; border-radius:9px; padding:10px 8px; text-align:center; font-size:13.5px}
+  .node b{display:block; font-size:14.5px; color:#123a63; margin-bottom:2px}
+  .node.off{background:#eef1f5; border-color:#dde2e9; color:var(--grey)}
+  .node.off b{color:var(--grey)}
+  .arrow{text-align:center; color:var(--grey); font-size:13px; margin:2px 0 0}
+  .note{background:var(--amber-soft); border-left:5px solid var(--amber); border-radius:8px; padding:12px 16px; margin:12px 0}
+  .ok{background:var(--green-soft); border-left:5px solid var(--green); border-radius:8px; padding:12px 16px; margin:12px 0}
+  footer{color:var(--ink-soft); font-size:13.5px; text-align:center; margin-top:26px}
+  @media (max-width:760px){ .flow{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <h1>合纵量化 · 系统蓝图</h1>
+    <p class="sub">把「选股的想法」变成「可重复、可核对的一串动作」的个人量化工作台</p>
+    <p class="meta">2026-10-26 同步版 ｜ 状态口径以代码与自检结果为准，不以文档口径为准</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="num">〇</span>一句话与边界</h2>
+  <p>三步走：<b>研究系统 → 纸上模拟 → 小资金实盘</b>。本阶段只做前两步。</p>
+  <div class="scope">
+    <p><b>本阶段做</b>：数据层 → 信号层 → 组合与风控 → 监控与对账 → 纸上前向模拟，另加第六层审计账本。</p>
+    <p><b>本阶段不做</b>：不接入券商、不写执行层实现、不碰真钱。所有「成交」都是纸面记录，不存在真实报单。</p>
+    <p><b>唯一系统名</b>：合纵量化。目录名、计划任务名、接口路径等机器标识沿用原字面量，改名只发生在文案层。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">一</span>六层结构（当前真实状态）</h2>
+
+  <div class="flow">
+    <div class="node"><b>① 数据</b>日历·快照·PIT</div>
+    <div class="node"><b>② 信号</b>因子打分·候选</div>
+    <div class="node"><b>③ 组合风控</b>持仓·下单清单</div>
+    <div class="node off"><b>④ 执行</b>空位</div>
+    <div class="node"><b>⑤ 监控对账</b>三方核对</div>
+    <div class="node"><b>⑥ 审计</b>事件流·重放</div>
+  </div>
+  <p class="arrow">①→②→③→⑤ 逐日流转；④ 本阶段恒空；⑥ 旁路记录每一步，可独立重建账户</p>
+
+  <div class="layer">
+    <h3>① 数据层<span class="pill done">已完成</span></h3>
+    <p>把交易日历、股票名单、行情收进来，存成「有版本号的一版」。<code>trade_calendar.py</code> 1271 行 +
+      <code>daily_snapshot.py</code> 769 行，17 条自检全过。快照带版本号、as-of 契约、只增不改。</p>
+    <p><small>降级说明：akshare 已装进项目内 <code>.venv</code>（实测 0.2s 拉到 1990–2026 共 8797 个交易日）；取不到时退到内置节假日规则兜底（2023–2026）。</small></p>
+  </div>
+
+  <div class="layer">
+    <h3>② 信号层<span class="pill done">已完成</span></h3>
+    <p>把选股/择时想法变成每天固定、可重复的候选名单。4 因子（动量 / 均线位置 / 量能比 / 年化波动率）加权综合分，
+      沪深300 池（原始 300 只、过滤后 283 只）+ 可成交标记 + 入选理由 + 历史回测。12 条自检全过，参数受 <code>param_guard</code> 管控。</p>
+  </div>
+
+  <div class="layer">
+    <h3>③ 组合与风控<span class="pill done">已完成</span></h3>
+    <p>决定买哪些、买多少、什么情况必须卖。目标持仓 + 下单清单 + 风控触发 + 回撤减仓演练（<code>cut</code>）+ 订单状态机。8 条自检全过。</p>
+  </div>
+
+  <div class="layer">
+    <h3>④ 执行层<span class="pill todo">仅留空位</span></h3>
+    <p>目录、子命令登记位（<code>help</code> 里显示「预留」）、<code>src/quant/execution/接口位置说明.md</code> 已就位。
+      <b>本阶段不实现</b>，配置里 <code>运行.模式</code> 保持 <code>paper</code>。</p>
+  </div>
+
+  <div class="layer">
+    <h3>⑤ 监控与对账<span class="pill done">已完成</span></h3>
+    <p>每天核对三者是否一致：模拟成交 / 信号名单 / 数据快照版本。每日对账表 + 差异清单 + 心跳，11 条自检全过。「去狼来了」降级规则已上线。</p>
+  </div>
+
+  <div class="layer">
+    <h3>⑥ 审计账本<span class="pill done">已完成</span></h3>
+    <p>append-only 事件流 + 独立重放重建账户 + 六项账实一致校验（含订单状态机、时序 as-of、指标独立复算）。
+      另配 <code>timing-guard</code>（决策只能用 ≤T 日数据）、<code>metrics_check</code>（另一份实现重算九项）。</p>
+  </div>
+
+  <div class="layer">
+    <h3>纸上模拟（挂在监控层下）<span class="pill part">自然观察期</span></h3>
+    <p><code>simulation_core.py</code> 880 行 + 滑点建模 + 独立指标复核，15 条自检全过。<code>qs.py simulation</code>
+      把下单清单重放为纸面账户（成交/持仓/净值曲线），只记录、不下单、不碰钱。</p>
+    <p>主库现状：<code>simulation_daily</code> 22 笔 / <code>trade</code> 27 笔 / <code>position</code> 27 笔 / <code>run</code> 3 个。
+      净值小幅回跌约 3.6%——<b>需跨过 1–2 个完整换仓周期结论才成立，现阶段不作涨跌判断</b>。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">二</span>研究线当前结论（不夸大版）</h2>
+  <p>选股四步管线已落地并冻结：<b>数据去偏差</b>（PIT 历史成分 / 市值 / 行业 / 除权调整因子全量回填 377 只）→
+    <b>因子按 Rank IC 中性化筛选</b> → <b>3 个低相关因子稳健合成</b> → <b>冻结后前向验证</b>。</p>
+  <div class="ok">
+    <p><b>结论（2026-10-25 定稿）：状态依赖型选股，观察中。</b>熊/震荡市正 alpha、牛市负 alpha；
+      正 alpha 幅度 +13.48pp 疑似被单一熊市放大，<b>t = +2.38 才是能带走的数</b>。</p>
+  </div>
+  <p>前向观察 = 纸面/影子，<b>不驱动真实决策</b>。冻结模型 <code>regime_flip</code> 恒关，「熊/震荡市开关」启用前须达
+    <b>预注册写死</b>的门槛：≥2 熊/震荡 + ≥2 牛共 ≥4 个独立段、每段 ≥120 干净前向交易日、|t| ≥ 2.0、幅度 ≥ 5pp、方向零例外。
+    当前未达、恒关。干净前向段自 <b>2026-10-26</b> 起算，满 120 交易日（约 <b>2027-04</b>）做唯一终审。</p>
+  <p><small>依据：<code>src/quant/signals/regime_switch_gate.py</code>、<code>docs/regime_switch_prereg.md</code>。</small></p>
+</section>
+
+<section>
+  <h2><span class="num">三</span>三个未决项（别当成已完成）</h2>
+  <table>
+    <thead><tr><th style="width:22%">事项</th><th style="width:16%">现状</th><th>缺什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>滑点标定</td>
+        <td><span class="pill part">不可标定</span></td>
+        <td>执行成本参数 <code>calibrated:false, bps:0</code>。现有成交逐笔 = T+1 开盘、残差恒 0（<code>no_observation</code>）。
+          标定需真实「委托价 vs 成交价」观测，约 97–385 笔。机制就位，样本够了改一个参数即可。</td>
+      </tr>
+      <tr>
+        <td>历史回测样本</td>
+        <td><span class="pill part">偏短</span></td>
+        <td><code>signal-backtest</code> 已实现（<code>backtest_core.py</code> 945 行），但样本量小，预测力尚未被证明能稳定跑赢。</td>
+      </tr>
+      <tr>
+        <td>部分票当日缺新报价</td>
+        <td><span class="pill part">已知缺口</span></td>
+        <td>会让净值曲线用到旧价（沿用前价只用于盯市估值、逐日注明；监控层另会标记「当天取不到真实行情」）。
+          根治靠数据源更稳，而非改模拟代码。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">四</span>东西放在哪（目录地图）</h2>
+  <table>
+    <thead><tr><th style="width:20%">位置</th><th>放什么</th></tr></thead>
+    <tbody>
+      <tr><td><code>qs.py</code></td><td>命令行总入口：15 条可跑 + 2 条预留子命令</td></tr>
+      <tr><td><code>src/quant/</code></td><td>全部代码，按六层分目录；新增子命令只改 <code>cli/registry.py</code> 一处</td></tr>
+      <tr><td><code>data/</code></td><td>主库 <code>quant_data.db</code>、股票池、因子目录/筛选、回测结果、中性化与 PIT 数据</td></tr>
+      <tr><td><code>engine-data/</code></td><td>运行时<b>外来真源</b>：canonical 回测引擎 + 因子本尊 + 红线规则集。逐字节迁入、<code>MANIFEST.sha1</code> 钉指纹，<b>只许用不许改</b></td></tr>
+      <tr><td><code>ui/</code></td><td>决策终端（React + Vite）源码与 <code>dist/合纵量化终端-单文件版.html</code> 成品</td></tr>
+      <tr><td><code>dashboard*.html/js</code></td><td>引擎看板：<code>dashboard_export.py</code> 读主库生成单文件页</td></tr>
+      <tr><td><code>docs/</code></td><td>给人看的文档（本页、接手说明、预注册、交付记录、报告）</td></tr>
+      <tr><td><code>logs/</code></td><td>运行日志、每日流水线日志、告警追加记录</td></tr>
+      <tr><td><code>_archive/</code></td><td>归档与清理备份（只供人工取证，运行时不读）</td></tr>
+    </tbody>
+  </table>
+  <p><small>每日 17:00 由 <code>scripts/system_guard.py</code>（登录自启动，无需 UAC）驱动
+    <code>auto_daily.bat</code>：signals → shadow → portfolio → monitor → simulation → dashboard → 导出 → 新鲜度 → verify → 构建闸门。</small></p>
+</section>
+
+<section>
+  <h2><span class="num">五</span>现在下一步该做什么</h2>
+  <ol>
+    <li><b>等前向段走满</b>：2026-10-26 起算的 120 个干净前向交易日（约 2027-04）才做 regime 开关的唯一终审，期间不做参数调整。</li>
+    <li><b>攒滑点观测</b>：记录真实「委托价 vs 成交价」，攒到 97–385 笔后把 <code>calibrated</code> 从 false 改成有效值。</li>
+    <li><b>补历史样本</b>：在不偷看后段的前提下延长回测区间，让「能不能稳定跑赢」有个像样的答案。</li>
+    <li><b>守住红线</b>：交易日一律查表（禁自然日 +1）；执行层保持空位；不往项目根目录以外写东西。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="num">六</span>版本与变更记录</h2>
+  <ul>
+    <li><b>v2 · 2026-10-26</b>：按代码现实重写状态口径。五层 + 审计账本 + 纸上模拟均已实现；新增研究线结论、
+      三个未决项、目录地图与下一步。更正 v1 中 11 处「未开始」的过时标注。</li>
+    <li><b>v1 · 2026-10-01</b>：骨架期版本（v0.1.0），描述「五层未开始、只留空位」的状态，已归档到
+      <code>_archive/docs-superseded-20261026/系统蓝图_v1_20261001.html</code>。</li>
+  </ul>
+  <p><small>状态以 <code>python qs.py verify</code> 与各层 <code>-selfcheck</code> 的实际输出为准；本页如与代码冲突，以代码为准。</small></p>
+</section>
+
+<footer>合纵量化 · 系统蓝图（2026-10-26 同步版）· 本页不联网，双击即可打开</footer>
+</div>
+</body>
+</html>

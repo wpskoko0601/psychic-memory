@@ -1,0 +1,280 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/sector.css —— 行业全景（W2 第三屏，2026-10-28）
+
+   【作用域】`html[data-v2] .sector-panorama`
+   【这一屏的三个真问题（上一轮实测）】
+     ① 124 行 × 63px 滚到一半就看不到列名 —— 表头不吸顶；
+     ② PE/PB/股息「分位」用涨跌红绿（`pctClass`），91% 被画成"涨"，与左侧"涨跌"列语义打架；
+     ③ 单位说明（万元/亿元）混在筛选行末端，看起来像一枚可点的筛选 chip。
+   对应改法：吸顶 34px 表头；分位改「中性数字 + 右侧强度底条」；单位进页脚与列头注释。
+   【刻意不做】不改 `sp-*` 组件结构、不改排序逻辑、不动数据口径。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 卡面与节奏 ───────────────────────────────────────────────────── */
+html[data-v2] .sector-panorama {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .sector-panorama > .panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+}
+html[data-v2] .sector-panorama > .panel-title .bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--info);
+}
+
+/* ── 2. 数据来源横幅：三段时间/口径并成一行，各段之间用发丝线分隔 ─────── */
+html[data-v2] .sector-panorama .sp-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  line-height: 1.5;
+}
+html[data-v2] .sector-panorama .sp-banner b {
+  color: var(--t2);
+  font-weight: 500;
+}
+html[data-v2] .sector-panorama .sp-banner-note {
+  color: var(--t3);
+}
+html[data-v2] .sector-panorama .sp-banner-note b {
+  color: var(--t1);
+  font-weight: 600;
+}
+
+/* ── 3. 四枚概览数字：等宽四格，数字 20px ───────────────────────────── */
+html[data-v2] .sector-panorama .sp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+html[data-v2] .sector-panorama .sp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+html[data-v2] .sector-panorama .sp-stat .k {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  line-height: 1.4;
+}
+html[data-v2] .sector-panorama .sp-stat b {
+  font-family: var(--font-num);
+  font-size: var(--fs-sec);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 4. 排序行 ───────────────────────────────────────────────────────── */
+html[data-v2] .sector-panorama .sp-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: 2px 0;
+}
+html[data-v2] .sector-panorama .sp-sort-label {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .sector-panorama .sp-sort .seg button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  cursor: pointer;
+}
+html[data-v2] .sector-panorama .sp-sort .seg button.active {
+  color: var(--t1);
+  font-weight: 600;
+}
+html[data-v2] .sector-panorama .sp-sort-hint {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+}
+
+/* ── 5. 表格：吸顶表头 + 40px 行 + 数值同轴 ─────────────────────────── */
+html[data-v2] .sector-panorama .table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  max-height: calc(100vh - 420px);
+  min-height: 240px;
+}
+html[data-v2] .sector-panorama .sp-table {
+  color: var(--t2);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-data);
+}
+html[data-v2] .sector-panorama .sp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+  white-space: nowrap;
+}
+html[data-v2] .sector-panorama .sp-table tbody td {
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+html[data-v2] .sector-panorama .sp-table tbody tr:hover td {
+  background: var(--info-a05);
+}
+/* 数值列：右对齐 + 等宽（表头一并右对齐，同一条边） */
+html[data-v2] .sector-panorama .sp-table th:not(.left),
+html[data-v2] .sector-panorama .sp-table td:not(.left) {
+  text-align: right;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .sector-panorama .sp-table th:not(.left) {
+  font-family: var(--font-ui);
+}
+/* 行业名 / 龙头股：左对齐，龙头股弱化并可截断（原来它把列撑到 250px） */
+html[data-v2] .sector-panorama .sp-table td.td-name {
+  color: var(--t1);
+  font-weight: 500;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-v2] .sector-panorama .sp-table td.td-leader {
+  color: var(--t3);
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 6. 分位：中性数字 + 右侧强度底条（不再用涨跌红绿）──────────────── */
+html[data-v2] .sector-panorama .sp-table td.sp-pct {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .sector-panorama .sp-table td.sp-pct[style*='--pct'] {
+  /* 不要把整格涂色：11 列 × 124 行一起染色，表格会变成色块墙，数字反而读不出来。
+     改成单元格底部一条 2px 的计量线（左起、长度=分位），数字仍在右对齐位置。 */
+  background-image: linear-gradient(
+    to right,
+    var(--info-a60) var(--pct, 0%),
+    transparent var(--pct, 0%)
+  );
+  background-size: 100% 2px;
+  background-position: left bottom 3px;
+  background-repeat: no-repeat;
+}
+
+/* ── 7. 页脚：口径与免责，12px、行高 1.6，不抢主表 ──────────────────── */
+html[data-v2] .sector-panorama .sp-foot {
+  font-size: var(--fs-meta);
+  line-height: 1.7;
+  color: var(--t3);
+}
+html[data-v2] .sector-panorama .sp-foot b {
+  color: var(--t2);
+  font-weight: 600;
+}
+
+/* ── 8. 响应式：窄屏先砍"低决策价值"的列，而不是横向压 11 列 ─────────── */
+@media (max-width: 1023px) {
+  html[data-v2] .sector-panorama .sp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .sector-panorama .sp-table {
+    min-width: 720px;
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .sector-panorama {
+    padding: var(--space-3);
+  }
+  /* 390px 只留「行业 / 涨跌 / 当日净流入 / PE分位」四列：
+     其余（5日、20日、换手、PB、股息、龙头、上涨家数）在手机上决策价值低，
+     硬塞会把表头挤成竖排。 */
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(4),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(5),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(6),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(8),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(9),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(10),
+  html[data-v2] .sector-panorama .sp-table thead th:nth-child(11),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(4),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(5),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(6),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(8),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(9),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(10),
+  html[data-v2] .sector-panorama .sp-table tbody td:nth-child(11) {
+    display: none;
+  }
+  /* 排序条：横向可滑，别把 8 个排序项折成三行 */
+  html[data-v2] .sector-panorama .sp-sort {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html[data-v2] .sector-panorama .sp-sort::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-v2] .sector-panorama .sp-sort-label,
+  html[data-v2] .sector-panorama .sp-sort-hint {
+    display: none;
+  }
+  html[data-v2] .sector-panorama .sp-sort .seg {
+    flex: 0 0 auto;
+    /* .seg 默认 overflow:hidden，会把超出的排序项裁掉（门禁 F2 抓到 right=426/502/554）。
+       排序条本身已可横滑，这里放开裁切，让内容交给滚动容器处理。 */
+    overflow: visible;
+    border: 0;
+  }
+  html[data-v2] .sector-panorama .sp-table {
+    min-width: 0;
+  }
+  html[data-v2] .sector-panorama .sp-table tbody td,
+  html[data-v2] .sector-panorama .sp-table thead th {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+  html[data-v2] .sector-panorama .sp-sort-hint {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  html[data-v2] .sector-panorama .table-wrap {
+    max-height: none;
+  }
+}

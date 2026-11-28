@@ -1,0 +1,68 @@
+{
+  "params": {
+    "xgb": {
+      "n_estimators": 300,
+      "max_depth": 7,
+      "learning_rate": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.7,
+      "min_child_weight": 1,
+      "reg_alpha": 0.5,
+      "reg_lambda": 1.0
+    },
+    "lgb": {
+      "n_estimators": 300,
+      "max_depth": 5,
+      "learning_rate": 0.01,
+      "num_leaves": 100,
+      "subsample": 0.7,
+      "colsample_bytree": 0.8,
+      "min_child_samples": 10,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0
+    },
+    "lgb_excess10d": {
+      "n_estimators": 300,
+      "learning_rate": 0.01,
+      "num_leaves": 100,
+      "max_depth": 5,
+      "min_child_samples": 10,
+      "subsample": 0.7,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 1.0,
+      "min_gain_to_split": 0.0,
+      "random_state": 42,
+      "n_jobs": -1,
+      "verbosity": -1,
+      "force_col_wise": true
+    },
+    "xgb_excess10d": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "max_depth": 7,
+      "min_child_weight": 1,
+      "subsample": 0.9,
+      "colsample_bytree": 0.7,
+      "reg_alpha": 0.5,
+      "reg_lambda": 1.0,
+      "gamma": 0.0,
+      "random_state": 42,
+      "n_jobs": -1,
+      "verbosity": 0
+    }
+  },
+  "metrics": {
+    "xgb": {
+      "cv_rmse": 0.06278815753202889,
+      "holdout_rmse": 0.06766778392329341,
+      "holdout_ic": 0.2548369167504071
+    },
+    "lgb": {
+      "cv_rmse": 0.06341450901052091,
+      "holdout_rmse": 0.06623700288636691,
+      "holdout_ic": 0.28338523136627547
+    }
+  },
+  "created_at": "2026-11-23T14:51:20.125142"
+}

@@ -1,0 +1,260 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/risk.css —— 风控（W2 第六屏，2026-10-28）
+
+   【作用域】`html[data-v2] .risk-page`
+   【这一屏的四个真问题】
+     ① 同一句诊断一屏印两遍（参数区 + 持仓集中度），像在报两个不同问题
+        ⇒ JSX 侧改成集中度只报"有几条"，原因回到参数区（紧挨出问题的输入框）；
+     ② 「恢复默认」按钮与输入框基线差 5px —— 参数行是 `align-items:flex-end`，
+        而 NumField 底部是单位文字，按钮跟着单位对齐就低了一截
+        ⇒ 按钮改为与输入框顶部对齐（label 行高 18 + 2px）；
+     ③ 仪表在 0% 时 `stroke-linecap:round` 会在弧线起点留一个圆点，看着像"已用了一点"
+        ⇒ dasharray 以 `0 ` 开头时把弧线隐藏；
+     ④ 面板与卡片各用一套边框/内距 ⇒ 统一成 v2 卡面与 16px 节奏。
+   【不改】任何风控算法、默认值、档位映射、警告文案本身（只改重复展示）。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-v2] .risk-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+html[data-v2] .risk-page > .panel {
+  margin-top: 0;
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .risk-page .panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+}
+html[data-v2] .risk-page .panel-title .bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--info);
+}
+html[data-v2] .risk-page .panel-desc {
+  font-size: var(--fs-meta);
+  line-height: 1.7;
+  color: var(--t3);
+  max-width: 42em;
+}
+
+/* ── 参数行：按钮与输入框同一基线 ─────────────────────────────────────── */
+html[data-v2] .risk-page .risk-params {
+  margin-top: var(--space-3);
+}
+html[data-v2] .risk-page .risk-params > .btn {
+  /* NumField = label(12px/18) + input(≈30)；flex-end 会让按钮贴到单位文字上。
+     与 input 顶部对齐：抬到 label 下方 2px。 */
+  align-self: flex-start;
+  margin-top: 20px;
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+html[data-v2] .risk-page .risk-params > .btn:hover {
+  border-color: var(--line-hover);
+  color: var(--t1);
+}
+
+/* 参数区下方那条警告：12px / 1.7，左侧用警示条而不是整段黄字 */
+html[data-v2] .risk-page .risk-params + div {
+  line-height: 1.75;
+}
+
+/* ── 总账两栏 ─────────────────────────────────────────────────────────── */
+html[data-v2] .risk-page .verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+html[data-v2] .risk-page .verify-card {
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+html[data-v2] .risk-page .verify-title {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--t1);
+}
+
+/* ── 仪表 ─────────────────────────────────────────────────────────────── */
+html[data-v2] .risk-page .risk-gauge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-soft);
+}
+html[data-v2] .risk-page .risk-gauge {
+  width: 200px;
+  flex: 0 0 auto;
+}
+html[data-v2] .risk-page .risk-gauge-num {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .risk-page .risk-gauge-label {
+  font-size: 12px;
+  fill: var(--t3);
+}
+html[data-v2] .risk-page .risk-gauge-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+html[data-v2] .risk-page .risk-gauge-arc {
+  fill: none;
+  stroke: var(--info);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--d-ui) var(--ease);
+}
+html[data-v2] .risk-page .risk-gauge-arc.hot {
+  stroke: var(--up);
+}
+/* 0% 时 round 端帽会画出一个"像已用了一点"的圆点 —— 直接隐藏弧线 */
+html[data-v2] .risk-page .risk-gauge-arc[stroke-dasharray^='0 '] {
+  stroke: transparent;
+}
+html[data-v2] .risk-page .risk-gauge-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  flex: 1 1 320px;
+}
+html[data-v2] .risk-page .risk-gauge-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+html[data-v2] .risk-page .risk-gauge-facts span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .risk-page .risk-gauge-facts b {
+  font-family: var(--font-num);
+  font-size: var(--fs-data);
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 持仓集中度：只剩一句"有几条"，不再复读整段 ──────────────────────── */
+html[data-v2] .risk-page .risk-conc {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+html[data-v2] .risk-page .risk-conc.is-ok,
+html[data-v2] .risk-page .risk-conc:not(.warn) {
+  border-left-color: var(--ok);
+}
+html[data-v2] .risk-page .risk-conc-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+html[data-v2] .risk-page .risk-conc-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-v2] .risk-page .risk-conc-facts span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .risk-page .risk-conc-facts b {
+  font-family: var(--font-num);
+  font-size: var(--fs-sub);
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .risk-page .risk-conc-msg {
+  margin-top: var(--space-2);
+  font-size: var(--fs-meta);
+  color: var(--warn);
+}
+
+/* ── 名单表（PlanTable）：与选股库同一套表头/行高语言 ─────────────────── */
+/* 表体基础色放在 table 上（继承），不写在 td 上 —— td 上的 color 会压掉 .up/.down 语义色 */
+html[data-v2] .risk-page .stock-table {
+  color: var(--t2);
+}
+html[data-v2] .risk-page .stock-table th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+  border-bottom: 1px solid var(--line);
+}
+html[data-v2] .risk-page .stock-table td {
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  }
+html[data-v2] .risk-page .stock-table td:not(.left),
+html[data-v2] .risk-page .stock-table th:not(.left) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 响应式 ───────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  html[data-v2] .risk-page .verify-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-v2] .risk-page .risk-conc-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .risk-page .risk-params > .btn {
+    margin-top: 0;
+    align-self: stretch;
+    height: 34px;
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .risk-page > .panel {
+    padding: var(--space-3);
+  }
+  html[data-v2] .risk-page .risk-gauge-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .risk-page .risk-gauge {
+    width: 168px;
+  }
+}

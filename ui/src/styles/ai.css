@@ -1,0 +1,285 @@
+/* 流式打字光标：让"正在生成"这件事看得见（否则首字未到前面板是空的，像坏了） */
+.ai-caret {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--accent);
+  animation: ai-blink 1s steps(1) infinite;
+}
+/* 错误条：**两处共用同一个类名**（助手抽屉、个股解读面板）——
+ * 这里只放"长什么样"，不放"摆在哪"。
+ * 【2026-10-09 巡视员察出】上一版把 flex / margin 直接写在 .ai-err 上，
+ * 那是给抽屉的纵向 flex 布局写的；个股解读面板（AiAnalysis）不是 flex 容器，
+ * 复用同一个类会被那对左右 12px 的 margin 顶歪对齐。所以布局拆到下面那条作用域规则里。 */
+.ai-err {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(220, 140, 60, 0.1);
+  border: 1px solid rgba(220, 140, 60, 0.35);
+  color: var(--warn);
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* 助手抽屉里：它是纵向 flex 的一个固定条，夹在消息区与输入框之间，**永远可见**。
+ * 原来它渲染在 .ai-thread（可滚动容器）内部，报错一多就被顶上去 —— 用户不往上滚看不到，
+ * 表现就是"点了没反应"（2026-10-08 用户投诉）。移出来之后需要这条作用域样式接管布局。 */
+.ai-drawer .ai-err {
+  flex: 0 0 auto;
+  margin: 0 12px 6px;
+}
+.ai-foot {
+  color: var(--text-faint);
+  font-size: 12px;
+  margin-top: 8px;
+}
+/* ---------------- 全局 AI 助手（2026-10-08 加） ----------------
+   与「个股解读」是两个东西：这里是一个随时叫得出来的对话抽屉。
+   层次：详情抽屉 100/101 < 助手入口 128 < 助手抽屉 130/131 < 账号弹层 300
+   （账号弹层必须压在最上面，否则在助手里点"去登录"会把登录框盖住）。 */
+.ai-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  z-index: 128;
+  box-shadow: 0 2px 8px var(--black-a25);
+}
+.ai-fab:hover {
+  filter: brightness(1.08);
+}
+.ai-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.55);
+  z-index: 130;
+}
+.ai-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 460px;
+  max-width: 96vw;
+  background: var(--bg-soft);
+  border-left: 1px solid var(--border);
+  z-index: 131;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -18px 0 40px var(--black-a45);
+  animation: slideIn 0.22s ease;
+}
+.ai-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ai-drawer-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ai-drawer-title b {
+  font-size: 13px;
+  color: var(--text);
+}
+.ai-drawer-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.ai-drawer-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.ai-x {
+  /* 【2026-10-08】28px 的关闭键在手机上按不准（iOS 建议触控目标 ≥44px）。
+   * 视觉上仍是个小叉，但命中区放大到 36px + 内边距。 */
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ai-x:hover {
+  color: var(--text);
+  border-color: var(--border-light);
+}
+.ai-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-note {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.ai-empty {
+  margin: auto 0;
+  padding: 6px 2px;
+}
+.ai-empty-hi {
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.ai-empty-sub {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+.ai-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-sample {
+  border: 1px solid var(--border-light);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ai-sample:hover {
+  border-color: var(--accent);
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+}
+.ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+.ai-msg-user {
+  align-items: flex-end;
+}
+.ai-msg-user .ai-bubble {
+  background: #1d4ed8;
+  /* 【2026-10-24 甲方八色令】var(--white) → var(--text) */
+  color: var(--text);
+  border-radius: 12px 12px 4px 12px;
+}
+.ai-msg-assistant .ai-bubble {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 4px;
+  color: var(--text);
+}
+.ai-bubble {
+  padding: 9px 13px;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 92%;
+}
+.ai-traces {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ai-trace {
+  font-size: 12px;
+  line-height: 1.6;
+  border-radius: 6px;
+  padding: 5px 9px;
+  border: 1px dashed var(--border-light);
+  color: var(--text-dim);
+}
+.ai-trace.ok {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--c-down) 50%, transparent);
+  color: var(--down);
+}
+.ai-trace.bad {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--c-up) 50%, transparent);
+  color: var(--up);
+}
+.ai-trace.busy {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ai-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px 6px;
+  border-top: 1px solid var(--border);
+}
+.ai-input {
+  flex: 1;
+  resize: none;
+  min-height: 38px;
+  max-height: 120px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.6;
+  padding: 9px 11px;
+  outline: none;
+}
+.ai-input:focus {
+  border-color: var(--accent);
+}
+.ai-input:disabled {
+  opacity: 0.55;
+}
+.ai-foot-note {
+  padding: 0 14px 10px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+@media (max-width: 767px) {
+  .ai-drawer {
+    width: 100vw;
+    max-width: 100vw;
+    border-left: none;
+  }
+  .ai-fab {
+    right: 14px;
+    bottom: 18px;
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+  }
+}

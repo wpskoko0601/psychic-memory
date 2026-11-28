@@ -1,0 +1,318 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/overview.css —— 行情总览页（W2 第一屏，2026-10-28）
+
+   【作用域】`html[data-v2] .ov-page` —— 只影响总览页；摘掉 data-v2 或换页即失效。
+   【与旧样式的关系】旧规则（market.css 的 .ov-page/.breadth-panel、pro.css 的
+     .data-flow 系列）一律不改、不删；本文件后加载且选择器多一层 `.ov-page`，
+     在相同属性上直接覆盖，因此**零 !important**（css-guard 会盯着这条）。
+   【这一页改了什么】
+     ① 情绪行 → 市场状态卡（v2-hero）：一个 34px 主指标 + 宽度条 + 五段阶梯（去 emoji）+ 事实行；
+     ② 各区块统一成 v2 卡面（表面 / 发丝线 / 10px 圆角 / 16px 内距），不再一页四种边框；
+     ③ 区块间距 12 → 16，与 tokens 的 7 档对齐；
+     ④ 窄屏：状态卡改单列，阶梯压成 5 等分小格，事实行换行不折字。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 页面节奏 ─────────────────────────────────────────────────────── */
+html[data-v2] .ov-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* 旧页是 12 列 grid + `align-items:start`（为让各卡片按 span 自动宽度）。
+     改成 flex 列之后，这个 align-items 会变成"横向不拉伸"⇒ 每张卡缩成内容宽
+     （实测：竞价卡 377px、荐股卡 548px，一页四种宽度）。这里显式拉伸。 */
+  align-items: stretch;
+}
+html[data-v2] .ov-page > * {
+  min-width: 0; /* 长数字/表格不得把列撑破 */
+}
+html[data-v2] .ov-page > * + * {
+  margin-top: 0; /* 旧规则用 margin-top:12px 堆间距，这里改由 gap 统一管 */
+}
+
+/* ── 2. 市场状态卡 ───────────────────────────────────────────────────── */
+html[data-v2] .ov-page .v2-hero {
+  /* 旧页用 `order` 排区块（pro.css:228-243），新卡没有 order 就落到最后一位。
+     抢占旧情绪行的槽位（order:2 = 紧跟时间轴、在数据链路带之前）。 */
+  order: 2;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-5);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--info-a07), transparent 52%),
+    var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .ov-page .v2-hero__label {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  letter-spacing: 0.3px;
+}
+html[data-v2] .ov-page .v2-hero__value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 2px;
+}
+/* 全站唯一主指标：34px，等宽数字，负字距收紧一点让"72.1"更整 */
+html[data-v2] .ov-page .v2-hero__value b {
+  font-family: var(--font-num);
+  font-size: var(--fs-hero);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .ov-page .v2-hero__value span {
+  font-family: var(--font-num);
+  font-size: var(--fs-sub);
+  color: var(--t3);
+}
+
+/* 市场宽度条：涨/平/跌 三段，直读结构而不是三个裸数字 */
+html[data-v2] .ov-page .v2-breadth {
+  margin-top: var(--space-3);
+}
+html[data-v2] .ov-page .v2-breadth__bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--s0);
+}
+html[data-v2] .ov-page .v2-breadth__bar i {
+  display: block;
+  height: 100%;
+}
+html[data-v2] .ov-page .v2-breadth__bar .is-up {
+  background: var(--up);
+}
+html[data-v2] .ov-page .v2-breadth__bar .is-flat {
+  background: var(--s1);
+}
+html[data-v2] .ov-page .v2-breadth__bar .is-down {
+  background: var(--down);
+}
+html[data-v2] .ov-page .v2-breadth__legend {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .ov-page .v2-breadth__legend b {
+  font-family: var(--font-num);
+  color: var(--t2);
+  font-weight: 600;
+}
+
+/* 档位 + 阶梯 */
+html[data-v2] .ov-page .v2-hero__regime {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+html[data-v2] .ov-page .v2-regime__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+html[data-v2] .ov-page .v2-regime__head b {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--warn);
+  white-space: nowrap;
+}
+html[data-v2] .ov-page .v2-regime__head span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-v2] .ov-page .v2-regime__head span b {
+  font-size: var(--fs-meta);
+  color: var(--t1);
+  font-weight: 600;
+}
+html[data-v2] .ov-page .v2-regime__steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+html[data-v2] .ov-page .v2-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 34px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  transition: border-color var(--d-ui) var(--ease), background var(--d-ui) var(--ease);
+}
+html[data-v2] .ov-page .v2-step span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  line-height: 1.1;
+}
+html[data-v2] .ov-page .v2-step em {
+  font-style: normal;
+  font-family: var(--font-num);
+  /* 阈值里含 < ≥ – 这类符号，按"纯拉丁/数字才可 11px"的判据不算合法 11px ⇒ 统一 12 */
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  line-height: 1;
+}
+html[data-v2] .ov-page .v2-step.is-on {
+  border-color: var(--warn-a50);
+  background: linear-gradient(180deg, var(--warn-a16), var(--warn-a03));
+}
+html[data-v2] .ov-page .v2-step.is-on span {
+  color: var(--on-up-bg);
+  font-weight: 600;
+}
+html[data-v2] .ov-page .v2-step.is-on em {
+  color: var(--warn);
+}
+html[data-v2] .ov-page .v2-step.is-on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--warn);
+}
+
+/* 事实行：涨停/跌停/出票/持有 + 时刻标 */
+html[data-v2] .ov-page .v2-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .ov-page .v2-hero__facts b {
+  font-family: var(--font-num);
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .ov-page .v2-hero__facts b.is-up {
+  color: var(--up);
+}
+html[data-v2] .ov-page .v2-hero__facts b.is-down {
+  color: var(--down);
+}
+html[data-v2] .ov-page .v2-hero__stamp {
+  margin-left: auto;
+  color: var(--t3);
+  white-space: nowrap;
+}
+html[data-v2] .ov-page .v2-hero__cta {
+  display: flex;
+  align-items: center;
+  align-self: center; /* grid 子项默认 stretch，会让按钮贴到卡片顶端 */
+  justify-content: flex-end;
+}
+html[data-v2] .ov-page .v2-hero__main,
+html[data-v2] .ov-page .v2-hero__regime {
+  align-self: center;
+  min-width: 0;
+}
+html[data-v2] .ov-page .v2-hero__cta .v2-btn {
+  height: 30px;
+  padding: 0 var(--space-3);
+}
+
+/* ── 3. 其余区块：统一卡面（不再一页四种边框）───────────────────────── */
+html[data-v2] .ov-page :is(.data-flow, .call-auction, .ov-rectrack, .hb-panel, .hm-panel) {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+html[data-v2] .ov-page :is(.call-auction, .ov-rectrack, .hb-panel, .hm-panel) {
+  margin-top: 0;
+}
+/* 区块标题：13/600，右侧 meta 12/三级色；旧的 h4 默认字号偏大且各行不一致 */
+html[data-v2] .ov-page .panel-title {
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+}
+
+/* 数据链路带：端点与车道跟卡面同色系（旧版用半透明深色压暗，和卡面不是一套） */
+html[data-v2] .ov-page .df-node,
+html[data-v2] .ov-page .df-lane {
+  background: var(--surface-2);
+  border-color: var(--line);
+  border-radius: var(--radius-md);
+}
+html[data-v2] .ov-page .df-go {
+  color: var(--t3);
+}
+
+/* ── 4. 响应式 ───────────────────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  html[data-v2] .ov-page .v2-hero {
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  html[data-v2] .ov-page .v2-hero__cta {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+  html[data-v2] .ov-page .v2-hero__cta .v2-btn {
+    width: 100%;
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .ov-page .v2-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+  html[data-v2] .ov-page .v2-regime__head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  html[data-v2] .ov-page .v2-step {
+    height: 30px;
+  }
+  html[data-v2] .ov-page .v2-step span {
+    font-size: var(--fs-meta);
+  }
+  html[data-v2] .ov-page .v2-step em {
+    display: none; /* 手机上只留档位名，阈值留到桌面 */
+  }
+  /* 竞价卡片底部那行「今日 · 未抓取（09:26 起…）· 暂无历史快照」：
+     390px 下 `.ca-hist-strip` 是 250px 宽 + overflow:auto hidden，而里头的 chip 要 275px
+     ⇒ 半句话被裁掉，且用户根本看不出这里能横滑。窄屏改成"允许换行 + 不横向滚动"。 */
+  html[data-v2] .ov-page .ca-hist-strip {
+    overflow: visible;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  html[data-v2] .ov-page .ca-hist-chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+  html[data-v2] .ov-page .v2-hero__stamp {
+    margin-left: 0;
+  }
+  html[data-v2] .ov-page :is(.data-flow, .call-auction, .ov-rectrack, .hb-panel, .hm-panel) {
+    padding: var(--space-3);
+  }
+}

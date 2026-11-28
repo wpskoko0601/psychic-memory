@@ -1,0 +1,47 @@
+/* 汇总条里的图例（不带方向语义，中性灰） */
+.an-badge.an-swing-legend { color: var(--text-dim); border-color: var(--text-faint); }
+/* ---------- 龙虎榜游资围观页（2026-10-18 任务卡088）----------
+   只看不判的公开事实转述页。色值全部沿用本仓变量（零新增色值）：
+   净买=up 红 / 净卖=down 绿（A 股口径，与全站一致）。
+   ⚠️ 移动端 375 不破版的关键：**不写宽表**。上榜原因动辄 20 字，
+      横滚表在手机上等于看不了 ⇒ 每行「名称+净额」两列，原因换行占满整行。 */
+.hm-panel { max-width: 1000px; }
+.hm-chip {
+  font-size: 12px; font-weight: 500; line-height: 1.7;
+  padding: 0 6px; border-radius: 8px; white-space: nowrap;
+  color: var(--text-dim); border: 1px solid var(--border); background: var(--panel-2);
+}
+.hm-chip-quiet { color: var(--text-faint); }
+.hm-count { font-size: 12px; font-weight: 400; color: var(--text-faint); margin-left: 2px; }
+/* 区间 + 图例 */
+.sys-ctrl { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sys-win { display: flex; gap: 6px; flex-wrap: wrap; }
+.sys-btn {
+  cursor: pointer; font-size: 12px; padding: 3px 9px; border-radius: 6px;
+  color: var(--text-dim); background: var(--panel-2); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.sys-btn:hover { color: var(--text); border-color: var(--border-light); }
+.sys-btn.on { color: var(--text); border-color: var(--accent); background: rgba(94, 167, 242, 0.12); }
+.sys-lg {
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; padding: 3px 9px; border-radius: 6px;
+  color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.sys-lg i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid; display: inline-block; }
+.sys-lg.off { color: var(--text-faint); }
+.sys-lg.off i { border-style: dashed; }
+.sys-lg.empty { opacity: 0.75; }
+.sys-lg-tag {
+  font-size: 12px; color: var(--text-faint);
+  border: 1px solid var(--border); border-radius: 6px; padding: 0 4px;
+}
+/* 【卡114】预测K线承载层：窄屏字体别缩成 5px —— 让图保持最小宽度、内部横滑看全 */
+.kr-chart-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.kr-chart-wrap::-webkit-scrollbar { height: 6px; }

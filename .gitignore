@@ -1,0 +1,180 @@
+# =============================================================================
+# 哪些文件不要提交（保留在本地即可）
+# 说明：本文件是给 git 用的。就算你不用 git，留着也没坏处。
+# =============================================================================
+
+# --- Python 运行产生的临时文件 ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# --- 私人配置：里面有你的路径和资金设置，不要传出去 ---
+config.yaml
+
+# --- 数据与日志：体积大、且每天在变，不进版本库 ---
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal
+data/*.csv
+data/*.json
+data/*.log
+logs/*
+!logs/.gitkeep
+
+# --- 运行产物（每次跑都会重新生成）---
+verify_report.txt
+verify_*_report.txt
+check_report.txt
+slippage_report.txt
+*.log
+
+# dashboard.html 是前端构建产物：由 dashboard_src.html + dashboard_app.js 拼出来，
+# 每次预览都会重写，于是永久显示为「已修改」——那个 diff 没有任何信息量。
+# 2026-10-16 起不再追踪（文件仍留在本地，构建流程一字未改）。
+# 想改前端请改源文件：dashboard_src.html / dashboard_app.js / _cloud/。
+dashboard.html
+
+# --- 编辑器 / 系统自动生成的文件 ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# --- 一次性验证工作区 / 备份 / 行情缓存（2026-10-16 加，建版本库时补）---
+# 理由：这些都是「跑一次就重建」的中间产物，体积大（data/cache 约 50MB、
+# 各层 _verify_work 约 14MB），进版本库只会把 diff 淹掉。
+# 与它们对应的事实：各层自检每次运行都会自己重建工作区，删掉不影响任何功能。
+_verify_work/
+**/_verify_work/
+**/_verify_work_*/
+_tmp_slip/
+data/cache/
+data/backup/
+data/neutralize/
+*.zip
+*.tgz
+*.bak
+
+# 发布目录（产物，独立于 dashboard.html 的导出产物）
+_site/
+_audit2/
+_shot/
+# 前端导出 / 云预览生成物（卡113：生成物不入版本库）
+_publish/
+_cloud/
+_a2/
+
+# --- 例外：因子注册表的真源快照（不是每日行情数据，必须进版本库）---
+!data/factor_catalog_redradish.csv
+!data/factor_catalog.json
+!data/factor_gate_caiyuan.json
+!data/factor_gate_tractor.json
+!data/regime_budget.json
+# 冻结模型（前向验证的唯一参考基准，必须进版本库；进度文件 alpha_forward_progress.json 仍忽略）
+!data/alpha_forward_model.json
+
+# --- 回测产物 / 临时工作区（产物不是真源，不进版本库）---
+data/backtest_runs/
+/_cache/
+
+# 卡104旧仓归档死档案（zip 含 .git，不进库）
+_archive/
+
+# --- 卡111 后卫生：agent 工具目录 / 会话绑定 / 审计产物（都不是仓内资产）---
+.impeccable/
+.workbuddy/
+.wbapp_*.genie*
+ui/reports/
+
+# --- 未跟踪的数据物（不入库：可重建或属运行时状态）---
+data/kronos/
+data/online_export/
+data/shadow/
+data/*.bak-*
+
+# --- UI 发布产物目录（先例：产物不入版本库，构建戳/md5 由 ready 链守门）---
+ui/publish/
+ui/deploy-src/
+
+# --- 卡103 引擎运行时（build-core.mjs 打包产物 / 每日 job 落盘，都可重建）---
+# 注：build-core.mjs 头注早就写着「.gitignore 已登记」，实际一直没登记 —— 一跑引擎
+#     就会多出上千行未跟踪 JSON，把 build_gate「源码已入库」判红。2026-10-23 补上。
+ui/engine-runtime/
+ui/engine-data/
+
+# --- 卡112①：Kronos 吸收位（D:/量化系统/kronos/，原仓逐字节迁移）---
+# 大文件/可重建数据在盘不入库（MANIFEST.sha1 仍登记它们的 sha1）
+/kronos/.venv/
+/kronos/_cache/models/
+/kronos/_cache/hist_cache/
+/kronos/_cache/any_hist/
+/kronos/_cache/any_run/
+/kronos/_cache/k8_server.log
+/kronos/_cache/k9_server.pid
+/kronos/_cache/k8_server.pid
+/kronos/_cache/k8_stop_result.txt
+/kronos/finetune_csv/
+/kronos/webui/prediction_results/
+/kronos/**/__pycache__/
+data/freshness_report.json
+
+# 大模型密钥（服务端托管，2026-10-26 #38）—— 绝不入库
+/data/llm_keys.json
+
+# =============================================================================
+# 2026-10-26 巡检 #42 / #43：清掉"生成物 + 一次性脚本"的追踪
+# =============================================================================
+# #42 kronos/_cache：134MB 的模型缓存与预测产物（k*_run/pred_*.csv 等），
+#   全部可重建；以前只忽略了几个子目录，833 个文件仍被追踪（占入库文件 58%）。
+#   已 git rm -r --cached 移出索引（磁盘文件保留），这里整目录忽略。
+/kronos/_cache/
+
+# #43 根目录一次性脚本（临时读库/生成文档用，跑完就该扔，不该入库）
+/_db*.py
+/_gen_*.py
+/_read_docx.py
+/_mk*.py
+# #43 自检/验证的临时工作区
+_verify_work/
+src/**/_verify_work/
+data/_repro_test/
+_cloud/
+*.tmp
+
+# =============================================================================
+# 2026-10-26 版本机制：机器相关状态不入库
+# =============================================================================
+# .version-state.json 记的是「上次步进时的源码指纹 + 时间」，
+# 每台机器/每次构建都会变，入库只会让每次 pull 都产生无意义冲突。
+# ⚠️ ui/VERSION 与 ui/CHANGELOG.md **必须入库** —— 那是版本号真源与变更记录。
+ui/.version-state.json
+# 回退暂存区（本机备份目录里，防止有人把备份目录指到项目内）
+_rollback_stash/
+
+# 巡检报告的 .docx 是给人看的导出物，源在 reports/*.md —— 只留 md 入库
+reports/*.docx
+
+# 待确认区（要删的/要确认的暂存于此，不入库）
+_待确认/
+# --- 2026-11-23 体检修复：此前以 UTF-16 写入的两条规则已重建 ---
+ui/_live2.html
+data/weekly_*.md
+
+# --- 2026-11-23 体检新增：可重建产物不入库 ---
+data/predictions/
+data/processed_data/
+src/models/
+ui/genie_tmp/
+
+# 虚拟环境与临时沙箱（显式目录规则，此前 .tmp 仅被 *.tmp 间接命中、.venv 无规则）
+.venv/
+.tmp/
+
+# 数据救援备份（rescue：污染数据/旧模型/旧清单的留底，本地可回溯，不入库）
+data/rescue/
+
+# 私人配置备份（含时间戳后缀，*.bak 规则覆盖不到）
+config.yaml.bak*

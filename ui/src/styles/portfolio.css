@@ -1,0 +1,60 @@
+/* 三个数字：买入价/目标价/止损价 */
+/* ── 终端视觉重构（2026-10-25）/ 任务卡095 禁 !important ─────────────────
+   冲突源 .btn 基类已从组件 DOM 上摘掉（PositionPanel.tsx 改用纯 .pos-op），
+   这里不再需要任何 !important 压制。 */
+.pos-op {
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  padding: 2px 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pos-op:hover {
+  color: var(--accent);
+  background: transparent;
+}
+.pos-op.pos-del:hover { color: var(--up); }
+.trade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.trade-grid > div {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  text-align: center;
+}
+.trade-grid i { display: block; font-style: normal; font-size: 12px; color: var(--text-dim); margin-bottom: 3px; }
+.trade-grid b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trade-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 767px) { .trade-grid { grid-template-columns: 1fr; } }
+/* ---------- 交易日志（2026-10-18 任务卡081）：「你 vs 系统」偏差账 ----------
+   挂持仓页·纸上模拟账户面板内；样式沿用本仓变量（零新色值，对照徽章用 up/down 同源色）。 */
+.trade-journal .tj-form {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px;
+}
+.trade-journal .tj-form input,
+.trade-journal .tj-form select {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-size: 13px; padding: 5px 8px;
+}
+.trade-journal .tj-form input:focus,
+.trade-journal .tj-form select:focus { outline: none; border-color: var(--text-faint); }
+.tj-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tj-table th {
+  color: var(--text-dim); font-size: 12px; font-weight: 500;
+  padding: 6px 8px; white-space: nowrap;
+}
+.tj-table td { padding: 8px 8px; border-top: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+/* 对照徽章：同向=涨红 / 逆向=跌绿（A 股口径，与 .up/.down 同源）/ 系统无动作=淡灰 */
+.tj-v {
+  display: inline-block; font-size: 12px; padding: 0 4px; border-radius: 0;
+  border: none; white-space: nowrap;
+}
+.tj-v-same { color: var(--up); }
+.tj-v-opp { color: var(--down); }
+.tj-v-none { color: var(--text-faint); background: transparent; }
+/* 窄屏：录入行换行照常（flex-wrap），表格横向滑动由外层 overflow-x 承担 */
+@media (max-width: 767px) {
+  .tj-table th, .tj-table td { padding: 6px 5px; font-size: 12px; }
+  .trade-journal .tj-form input, .trade-journal .tj-form select { font-size: 12px; padding: 5px 6px; }
+}

@@ -1,0 +1,211 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/position.css —— 持仓（W2 第七屏，2026-10-28）
+
+   【作用域】`html[data-v2] .position-page`
+   【这一屏的问题（上一轮实测）】
+     ① 三条线只有 1 条有数据时，仍画出 500px 高、15 条网格线的完整坐标系 ——
+        看着像数据坏了（已在 JSX 改成"样本不足，暂不画曲线"）；
+     ② 同一句"模拟仓，非投资建议"出现三处（体系块声明 / 模拟仓折叠条 / 账户总账标题）
+        ⇒ 只保留折叠条那一处（已在 JSX 去掉后两处）；
+     ③ 左右两张卡的键值列各写一套对齐（左卡数值居中悬浮、右卡右对齐贴边）；
+     ④ 面板里再套卡片、卡片里再套子卡，四层边框叠在一起。
+   【改法】页面 16px 节奏；两层容器（panel / card）；键值统一 `dt` 左 `dd` 右；
+   图表空态给固定 160px 的说明块，不再占一屏。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-v2] .position-page {
+  /* 本页是 12 列 grid（`pro.css` 里各块用 grid-column 占位：总览 4 列 + 记一笔 8 列）。
+     不要改成 flex —— 一改，grid-column 全部失效、两块从并排变上下，还被 align-items:start
+     压成内容宽（实测"持仓总览"卡只剩 430px）。只调 gap 与卡面。 */
+  gap: var(--space-4);
+  min-width: 0;
+}
+html[data-v2] .position-page > .panel {
+  margin-top: 0;
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .position-page .panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+}
+html[data-v2] .position-page .panel-title .bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--info);
+}
+html[data-v2] .position-page .panel-desc {
+  font-size: var(--fs-meta);
+  line-height: 1.7;
+  color: var(--t3);
+  max-width: 46em;
+}
+
+/* ── 图表空态：不画坐标系，只说明为什么 ───────────────────────────────── */
+/* 2026-10-29 甲方令「一屏看不全」：原 160px 居中文字块把三张卡顶出首屏。
+   改一行横条（~40px）：标题 + 一句说明 + 按钮同行，信息一条不删，占地减八成。
+   ⚠️ 只降这一块的占位，不动卡片/网格间距等其它布局。 */
+html[data-v2] .position-page .sys-chart-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 0;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+}
+html[data-v2] .position-page .sys-chart-empty__t {
+  flex-shrink: 0;
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t2);
+}
+html[data-v2] .position-page .sys-chart-empty__d {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--t3);
+}
+html[data-v2] .position-page .sys-chart-empty .sys-tip-btn {
+  flex-shrink: 0;
+}
+html[data-v2] .position-page .sys-chart-empty b {
+  color: var(--t1);
+}
+
+/* 图例三行（影子仓 / 研究线 / 回测基准）与表格相同语言 */
+html[data-v2] .position-page .sys-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+html[data-v2] .position-page .sys-card {
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+/* ── 键值行：左标签 / 右数值，同一右边缘 ─────────────────────────────── */
+html[data-v2] .position-page .verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+html[data-v2] .position-page .verify-card {
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+html[data-v2] .position-page .verify-title {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--t1);
+  margin-bottom: var(--space-2);
+}
+html[data-v2] .position-page .verify-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-meta);
+}
+html[data-v2] .position-page .verify-row:first-of-type {
+  border-top: 0;
+}
+html[data-v2] .position-page .verify-row span:first-child {
+  color: var(--t3);
+}
+html[data-v2] .position-page .verify-row b,
+html[data-v2] .position-page .verify-row span:last-child {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--t1);
+  text-align: right;
+}
+
+/* ── 持仓表：与选股库同一套表头/行高 ─────────────────────────────────── */
+/* 表体基础色放在 table 上（继承），不写在 td 上 —— td 上的 color 会压掉 .up/.down 语义色 */
+html[data-v2] .position-page .stock-table {
+  color: var(--t2);
+}
+html[data-v2] .position-page .stock-table th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+  border-bottom: 1px solid var(--line);
+}
+html[data-v2] .position-page .stock-table td {
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  }
+html[data-v2] .position-page .stock-table td:not(.left),
+html[data-v2] .position-page .stock-table th:not(.left) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 记一笔持仓的表单 ★不要改它的布局 ──────────────────────────────────
+   Field 是行内样式的 label（label + input 96px），`.pos-form` 的列排布由 portfolio.css
+   的 grid 决定。W2 第一次改这里把 display 换成 flex，结果每个字段被拉成整行、
+   原来并排的「买入价 / 股数」变成上下两行 —— 已回退，只保留按钮样式。 */
+html[data-v2] .position-page .pos-op {
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+html[data-v2] .position-page .pos-op:hover {
+  border-color: var(--line-hover);
+  color: var(--t1);
+}
+html[data-v2] .position-page .pos-op.pos-del:hover {
+  border-color: var(--info-a45);
+  color: var(--up);
+}
+
+/* ── 响应式 ───────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  html[data-v2] .position-page .verify-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-v2] .position-page .sys-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .position-page > .panel {
+    padding: var(--space-3);
+  }
+  html[data-v2] .position-page .verify-card {
+    padding: var(--space-3);
+  }
+}

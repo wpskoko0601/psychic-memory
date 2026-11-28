@@ -1,0 +1,290 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/library.css —— 选股库（W2 第二屏，2026-10-28）
+
+   【作用域】`html[data-v2] .stock-lib` —— 只影响本页；其它页面的 .stock-table
+   （如行业全景抽屉里的复用）不受影响。
+   【与旧样式的关系】旧规则不动；本文件后加载 + 多一层 `.stock-lib`，在相同属性上覆盖。
+   注意：`pro.css:623` 用 `background: var(--panel) !important` 钉死了表头底色，
+   这条**不跟它抢**（不写 !important）；表头底色沿用旧值，其它属性全部按 v2 走。
+
+   【这一屏改了什么】
+     ① 页签 / 工具条 / 表格 / 分页统一成 v2 卡面与节奏（16px gap）；
+     ② 数值列统一右对齐 + 等宽数字（`th` 与 `td` 共用同一条右边缘，表头也右对齐）；
+     ③ 表头吸顶、行高 36、只有横向发丝线（去掉斑马纹与竖线）；
+     ④ 首列代码用弱化色，名称用主色 —— 一眼分清"标识 / 内容 / 数值"三类列；
+     ⑤ 窄屏：表格保持可横滑，最小宽 760px，不把 21 列压成 40px。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 页面节奏 ─────────────────────────────────────────────────────── */
+html[data-v2] :is(.stock-lib, .watch-page) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* 页签：24px 高、选中用信息蓝而不是金（金在本站只留给"风险/选中导航"） */
+html[data-v2] :is(.stock-lib, .watch-page) .sl-tabs {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .sl-tabs .chip {
+  height: 26px;
+  font-size: var(--fs-meta);
+  line-height: 24px;
+  cursor: pointer;
+}
+/* 选中态由 refine095 统一：白字 + 加粗 + 2px 金色下划线（与侧栏选中同色 var(--gold-text)）。
+   这里只确保它不被旧 box-shadow 再叠一层。 */
+html[data-v2] :is(.stock-lib, .watch-page) .chip.active,
+html[data-v2] :is(.stock-lib, .watch-page) .st-preset.active {
+  box-shadow: none;
+}
+
+/* ── 2. 工具条 ───────────────────────────────────────────────────────── */
+html[data-v2] :is(.stock-lib, .watch-page) .toolbar.st-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .input-search {
+  height: 28px;
+  min-width: 200px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--t1);
+  font-size: var(--fs-meta);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .input-search::placeholder {
+  color: var(--t4);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .input-search:focus {
+  outline: none;
+  border-color: var(--info-a55);
+}
+/* 标签体系：甲方定点为「纯文字 + 金色下划线」，`refine095.css` 用 !important 锁死了
+   background / border / padding。v2 **不恢复胶囊**（那是另一个方向，会与全站点定冲突），
+   只调密度与点击高度：高度 24 让可点区不至于只有一行字。 */
+html[data-v2] :is(.stock-lib, .watch-page) .chip {
+  height: 24px;
+  line-height: 22px;
+  cursor: pointer;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .chip.active {
+  border-color: var(--info-a50);
+  background: var(--info-a12);
+  color: var(--on-info-bg);
+}
+/* 「共 4,119 只 · 列 9/21」这串元信息：从工具条中部推到右侧，不与筛选 chip 混排 */
+html[data-v2] :is(.stock-lib, .watch-page) .st-count {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  white-space: nowrap;
+}
+/* 「· 主力/60日/估值 快照 2026-10-27」这截很长，允许它先截断，
+   否则会把「列 9/21」「导出CSV」两个按钮挤出工具条（实测右端按钮被压成一块）。 */
+html[data-v2] :is(.stock-lib, .watch-page) .st-count .st-src {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t4);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .toolbar.st-toolbar > * {
+  flex: 0 0 auto;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .toolbar.st-toolbar > .input-search {
+  flex: 1 1 200px;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .toolbar .btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .toolbar .btn:hover {
+  border-color: var(--line-hover);
+  color: var(--t1);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .st-count b {
+  font-family: var(--font-num);
+  color: var(--t1);
+  font-weight: 600;
+}
+
+/* 列设置弹层 */
+html[data-v2] :is(.stock-lib, .watch-page) .st-cols-pop {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+}
+
+/* ── 3. 表格 ─────────────────────────────────────────────────────────── */
+html[data-v2] :is(.stock-lib, .watch-page) .table-wrap {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table {
+  color: var(--t2);
+  width: 100%;
+  border-collapse: collapse;
+  /* 旧表是 table-layout:fixed + colgroup 固定列宽：只有 6 列时会把多余宽度平摊，
+     涨跌幅列被拉到 200px、中间大片空白。v2 改 auto：列按内容排，宽度由内容决定。 */
+  table-layout: auto;
+  font-size: var(--fs-data);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 34px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+/* 数值列：表头与数据同一条右边缘（旧规则本来就右对齐，这里把它显式化并统一内距） */
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table th:not(.left),
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td:not(.left) {
+  text-align: right;
+  padding-right: var(--space-3);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table th:not(.left) {
+  font-family: var(--font-ui);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td {
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td:not(.left) {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1px;
+}
+/* 三类列的视觉分工 */
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td.left:first-child {
+  color: var(--t4); /* 代码：标识，不是内容 */
+  font-family: var(--font-num);
+  font-size: var(--fs-meta);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td.td-name {
+  color: var(--t1);
+  font-weight: 500;
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table .sort-mark {
+  color: var(--info);
+  margin-left: 3px;
+}
+/* 行：只留发丝线，去掉斑马纹（pro.css 的 nth-child(even) 用 !important 压过，这里只调 hover） */
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table tbody tr {
+  transition: background var(--d-micro) var(--ease);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table tbody tr:hover td {
+  background: var(--info-a06);
+}
+/* 钉列（左侧固定）保持不透明，否则横滑时下面的字会透出来 */
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table td.st-pin {
+  background: var(--surface-1);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table tbody tr:hover td.st-pin {
+  background: var(--surface-hover);
+}
+/* 空态行 */
+html[data-v2] :is(.stock-lib, .watch-page) .stock-table .st-empty-row td {
+  height: 96px;
+  text-align: center;
+  color: var(--t3);
+  font-size: var(--fs-data);
+  white-space: normal;
+}
+
+/* ── 4. 分页条 ───────────────────────────────────────────────────────── */
+html[data-v2] :is(.stock-lib, .watch-page) .pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .pager button {
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .pager button:hover:not(:disabled) {
+  border-color: var(--line-hover);
+  color: var(--t1);
+}
+html[data-v2] :is(.stock-lib, .watch-page) .pager button:disabled {
+  color: var(--t4);
+  background: transparent;
+}
+
+/* ── 5. 响应式：不压列，只允许横滑 ──────────────────────────────────── */
+@media (max-width: 1023px) {
+  html[data-v2] :is(.stock-lib, .watch-page) .stock-table {
+    min-width: 760px;
+  }
+  html[data-v2] :is(.stock-lib, .watch-page) .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-v2] :is(.stock-lib, .watch-page) .input-search {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  html[data-v2] :is(.stock-lib, .watch-page) .st-count {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] :is(.stock-lib, .watch-page) .toolbar.st-toolbar {
+    padding: var(--space-2);
+  }
+  /* 390px 下 720px 只能露出 3 列（代码/名称/涨跌幅），价格要横滑才看得到。
+     560px 能让 4 列同屏，剩下的列仍可横滑；数字列本身不吃宽。 */
+  html[data-v2] :is(.stock-lib, .watch-page) .stock-table {
+    min-width: 560px;
+  }
+  html[data-v2] :is(.stock-lib, .watch-page) .stock-table thead th,
+  html[data-v2] :is(.stock-lib, .watch-page) .stock-table tbody td {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+  html[data-v2] :is(.stock-lib, .watch-page) .pager {
+    padding: var(--space-2) var(--space-3);
+  }
+}

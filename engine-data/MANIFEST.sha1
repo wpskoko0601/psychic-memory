@@ -1,0 +1,15 @@
+# engine-data 逐文件 sha1（任务卡 110，2026-10-22）
+# 校验：cd engine-data && sha1sum -c MANIFEST.sha1
+# 只列迁入文件；README.md / MANIFEST.sha1 自身不列。
+32fe17fd8e16ab069bc46dbf95d7e3e302c0babe  py/quant_trader/__init__.py
+e01c5aca0d0b2811143163407a963f52ff8d5bd4  py/quant_trader/backtest/__init__.py
+7248b1b559c42dfa2803858d8b7ebba9f0397943  py/quant_trader/backtest/costs.py
+2c8b10dde39ee3326bf872ff8a968f725ce1fc5c  py/quant_trader/backtest/engine.py
+a1ff4359ed790fd076afb84452cc7e990f074255  py/quant_trader/backtest/metrics.py
+4f54fd19b35eead7f3979c21ce24389189d8e18d  py/quant_trader/factors/__init__.py
+bb65600c0f23b2f33cefa4bb3cf131ce149e75de  py/quant_trader/factors/base.py
+ed3163e82cca77ec31c4e1e405c03a657825af27  py/quant_trader/factors/builtin.py
+2384be3d05017fe04092b4d6b0e0b5dc05d0349e  py/quant_trader/factors/builtin_ext.py
+824b0aa1dfd077f6da3cafae0e394b9f04abdb85  py/quant_trader/strategy/__init__.py
+d4bb2ba55ddada9cde1906cd27bc0d0f6a41763a  py/quant_trader/strategy/base.py
+dda67d2be300714efdddfd6af7b5268d1b4a76b8  redline/scan_public_redline.py

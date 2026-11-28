@@ -1,0 +1,25 @@
+{
+  "validated": false,
+  "holdout_ic": 0.0018047666427729245,
+  "ic_std": 0.2408383562312517,
+  "min_ic_for_validated": 0.03,
+  "ic_kind": "daily_rank_ic_purged",
+  "checked_at": "2026-11-27T11:26:31",
+  "research_expand": {
+    "built_at": "2026-11-27T20:00:00",
+    "rows": 3020900,
+    "days": 698,
+    "stocks": 4721,
+    "train": "2024-01-02 ~ 2025-12-31（purge 10 日）",
+    "test": "2026-01-02 ~ 2026-11-26（208 日）",
+    "holdout_ic": 0.0314,
+    "holdout_ic_t": 3.86,
+    "tradable_5d_gross": 0.0107,
+    "tradable_5d_net": 0.0087,
+    "tradable_5d_t": 2.12,
+    "tradable_10d_gross": -0.0106,
+    "verdict": "tradable_pool_weak_edge",
+    "note": "修正：上午的 0.0014 系脚本口径错误（留出段内先剔科创再排名，低估约 7 倍）；复算为 +1.07%（t=2.1），并用独立脚本两次训练交叉验证。弱超额、边际显著、10 日转负、2026-10~11 连续失效。"
+  },
+  "note": "validated=false：模型只通过「口径一致性」，未通过「预测力」；可交易池仅弱超额（t=2.1）"
+}

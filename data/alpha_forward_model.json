@@ -1,0 +1,39 @@
+{
+  "version": "alpha-forward-model-0.1.0",
+  "frozen_at": "2026-10-25 16:54:41",
+  "factors": [
+    {
+      "name": "momentum_6_1",
+      "higher_is_better": false,
+      "weight": 0.33333333,
+      "neutral_ic_mean": -0.02359
+    },
+    {
+      "name": "volatility_20",
+      "higher_is_better": false,
+      "weight": 0.33333333,
+      "neutral_ic_mean": -0.01942
+    },
+    {
+      "name": "reversal_5d",
+      "higher_is_better": true,
+      "weight": 0.33333333,
+      "neutral_ic_mean": 0.017275
+    }
+  ],
+  "combine": "freeze",
+  "top_n": 10,
+  "hold_days": 5,
+  "round_trip_cost": 0.0016,
+  "regime_flip": false,
+  "shadow_only": true,
+  "drives_real_decisions": false,
+  "purpose": "前向观察：新方向恒在纸面/影子，不驱动任何真实决策，唯一目的是攒出更多 regime 样本",
+  "regime_flip_policy": "熊/震荡市开关（regime_flip）启用前须达预注册门槛（docs/regime_switch_prereg.md）：至少 2 熊/震荡+2 牛共≥4 独立段、每段≥120 干净前向交易日、|t|≥2.0、幅度≥5pp、方向零例外。当前未达，恒关。",
+  "forward_start": "2026-01-01",
+  "explore_end": "2025-12-31",
+  "source_screen": "data\\alpha_screen.json",
+  "source_combine": "data\\alpha_combine.json",
+  "note": "模型冻结清单。★ 任何一项改动都会改指纹 ⇒ 前向段作废需重起起点。hold_days=5 表示按未来 5 日可执行收益标签评估，不是实际持仓周期。",
+  "fingerprint": "04118fb4474b74af1e6ba72ed0d08a6e09cf930d"
+}

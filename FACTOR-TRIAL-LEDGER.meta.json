@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-11-05T03:40:20.448Z",
+  "registryAsOf": "2026-11-04",
+  "m": 133,
+  "byFactor": [
+    {
+      "key": "accrual",
+      "label": "accrual（应计）",
+      "m": 3
+    },
+    {
+      "key": "holder",
+      "label": "股东户数",
+      "m": 3
+    },
+    {
+      "key": "lockup",
+      "label": "限售解禁",
+      "m": 3
+    },
+    {
+      "key": "accrualImp",
+      "label": "accrual（改进版）",
+      "m": 9
+    },
+    {
+      "key": "sidecarR1311",
+      "label": "R13/R11（旁挂工具规则）",
+      "m": 1
+    },
+    {
+      "key": "mainCrit",
+      "label": "主判据修正（技术分复检）",
+      "m": 2
+    },
+    {
+      "key": "attrConflict",
+      "label": "符号冲突拆解（分层取样偏移）",
+      "m": 1
+    },
+    {
+      "key": "overlap",
+      "label": "持有窗口重叠校正（标准5残留）",
+      "m": 3
+    },
+    {
+      "key": "freezeTicket",
+      "label": "冰点出票裁决（任务5）",
+      "m": 4
+    },
+    {
+      "key": "pbThreshold",
+      "label": "PB 阈值标定（任务6）",
+      "m": 7
+    },
+    {
+      "key": "barParity",
+      "label": "门槛口径统一（§二十四）",
+      "m": 2
+    },
+    {
+      "key": "psPcf",
+      "label": "PS/PCF 重验（任务8）",
+      "m": 4
+    },
+    {
+      "key": "eventTrace",
+      "label": "公告事件痕迹（任务E·业绩预告）",
+      "m": 22
+    },
+    {
+      "key": "eventConfirm",
+      "label": "公告事件确认段复验（任务E 阶段2）",
+      "m": 22
+    },
+    {
+      "key": "orgSurvey",
+      "label": "机构调研痕迹（任务F·探索段）",
+      "m": 2
+    },
+    {
+      "key": "orgSurveyConfirm",
+      "label": "机构调研确认段复验（任务F·确认段）",
+      "m": 2
+    },
+    {
+      "key": "lockupEvent",
+      "label": "限售解禁事件研究（第二刀·探索段）",
+      "m": 4
+    },
+    {
+      "key": "lockupEventConfirm",
+      "label": "限售解禁确认段复验（第二刀·确认段）",
+      "m": 4
+    },
+    {
+      "key": "regimeContinuous",
+      "label": "情绪分位连续预算挑战者（攻擂）",
+      "m": 2
+    },
+    {
+      "key": "accrualAvoid",
+      "label": "应计避雷线（第一刀·探索段）",
+      "m": 3
+    },
+    {
+      "key": "accrualAvoidConfirm",
+      "label": "应计避雷线确认段（第一刀·确认段）",
+      "m": 3
+    },
+    {
+      "key": "divAvoid",
+      "label": "股息率避雷线（第二刀·探索段）",
+      "m": 3
+    },
+    {
+      "key": "divAvoidConfirm",
+      "label": "股息率避雷确认段（第二刀·确认段）",
+      "m": 3
+    },
+    {
+      "key": "goodwillAvoid",
+      "label": "商誉避雷线（第七枪·探索段）",
+      "m": 3
+    },
+    {
+      "key": "hotMoneyExplore",
+      "label": "游资席位上榜事件（第八枪·探索段）",
+      "m": 3
+    },
+    {
+      "key": "orgSurveyPopulation",
+      "label": "机构调研人口级重测（任务卡·排除规则重放）",
+      "m": 14
+    },
+    {
+      "key": "f09Recalib",
+      "label": "F09 重标（2026-11-05）",
+      "m": 1
+    }
+  ],
+  "passedCount": 4,
+  "passedAllFilters": true,
+  "importedCount": 7,
+  "falsifiedCount": 15,
+  "note": "「试过几次」的唯一真源；audit C29 读本文件，不自己解析注册表（避免两套口径打架）",
+  "recalib20261105": {
+    "factor": "F09 技术分<50 剔除",
+    "status": "not_significant_after_m133",
+    "tDayLevel": -3.07,
+    "naivePooledT": -10.201,
+    "mForThreshold": 133,
+    "tCrit": 3.556,
+    "p": 0.003106,
+    "holmP": 0.413,
+    "nDays": 67,
+    "nStockDays": 18615,
+    "sample": "信号日 2026-07-13~2026-10-21；T+1 开盘买入 -> T+5 收盘卖出，最晚出场 2026-10-28",
+    "universe": "quotes_20261104.json 的 278 只当前权威池（存在幸存者偏差）",
+    "oldLedger": {
+      "diffPP": 0.526,
+      "t": -7.5,
+      "n": 6405,
+      "dropRatePct": 3.43,
+      "src": "reports/calib-mintech-20261011190134.md（仓库与 git 历史中均不存在）"
+    },
+    "new": {
+      "diffPPGross": -0.7997,
+      "diffPPNetTwoLegs": -1.1197,
+      "dropRatePct": 36.22
+    },
+    "note": "重标 2026-11-05，因原标定报告 calib-mintech-20261011174406.md（ledger 另记为 calib-mintech-20261011190134.md）与配套脚本在仓库及 git 历史中均不存在，无法复现"
+  },
+  "effectiveFilters": {
+    "count": 3,
+    "list": [
+      "技术分<50",
+      "当日涨幅≥7%",
+      "涨停/接近涨停"
+    ],
+    "inactive": {
+      "PB>8": "no_data_source"
+    }
+  }
+}

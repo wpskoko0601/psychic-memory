@@ -1,0 +1,146 @@
+/* ═══════════════════════════════════════════════════════════════════
+   pro-enhance.css —— 美感与动态增强（不动排版版）
+   接在 pro.css 之后加载，只覆盖视觉属性，不动 layout/position/display/width/height
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --card-glow: rgba(105, 167, 255, 0.10);
+  --card-glow-hover: rgba(105, 167, 255, 0.22);
+  --num-glow-up: rgba(255, 93, 82, 0.35);
+  --num-glow-down: rgba(46, 224, 138, 0.25);
+  --nav-active-glow: rgba(230, 185, 92, 0.12);
+}
+
+/* ── 背景：叠加底层光晕，避免纯色大黑块 ── */
+html[data-rf095] body {
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(105, 167, 255, 0.07), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(230, 185, 92, 0.04), transparent 50%),
+    radial-gradient(700px 400px at 50% 100%, rgba(77, 163, 255, 0.03), transparent 45%),
+    #070c16;
+}
+
+/* ── 卡片：微立体感 + hover 轻微发光（不动位置） ── */
+html[data-rf095] .card,
+html[data-rf095] .panel,
+html[data-rf095] [class*="-card"],
+html[data-rf095] .ov-card,
+html[data-rf095] .wv-row {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 8px 24px var(--black-a35);
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-rf095] .card:hover,
+html[data-rf095] .panel:hover,
+html[data-rf095] [class*="-card"]:hover,
+html[data-rf095] .ov-card:hover,
+html[data-rf095] .wv-row:hover {
+  box-shadow: 0 12px 36px var(--black-a45);
+  border-color: var(--border-light);
+}
+
+/* ── 左侧导航：选中态金线微光，hover 微位移（transform 不触发重排） ── */
+html[data-rf095] .nav-item {
+  position: relative;
+  overflow: hidden;
+}
+html[data-rf095] .nav-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0; width: 0;
+  background: linear-gradient(180deg, var(--gold), transparent);
+  border-radius: 10px 0 0 10px;
+  opacity: 0;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-rf095] .nav-item:hover {
+  transform: translateX(2px);
+  color: var(--text);
+  background: var(--white-a02);
+}
+html[data-rf095] .nav-item.active {
+  color: var(--text);
+  background: var(--nav-active-glow);
+  border-left: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(230, 185, 92, 0.35);
+}
+html[data-rf095] .nav-item.active:hover {
+  transform: translateX(2px);
+}
+
+/* ── 行情数字：涨跌微光晕 ── */
+html[data-rf095] .t-up,
+html[data-rf095] .t-down,
+html[data-rf095] [class*="pct"] strong,
+html[data-rf095] .stock-table td.pct-change {
+  text-shadow: 0 0 6px var(--black-a45);
+}
+html[data-rf095] .t-up { text-shadow: 0 0 10px var(--num-glow-up); }
+html[data-rf095] .t-down { text-shadow: 0 0 10px var(--num-glow-down); }
+
+/* ── 顶栏：玻璃质感加强 ── */
+html[data-rf095] .app-topbar {
+  background: rgba(7, 12, 22, 0.78);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  border-bottom: 1px solid rgba(148, 170, 210, 0.18);
+  transition: background 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 表格：行高亮微动 ── */
+html[data-rf095] table.stock-table tbody tr {
+  transition: background 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-rf095] table.stock-table tbody tr:hover {
+  background: rgba(105, 167, 255, 0.03);
+}
+
+/* ── 按钮：按下微缩放，给物理反馈 ── */
+html[data-rf095] button.nav-item,
+html[data-rf095] .btn-sm,
+html[data-rf095] button[type="button"] {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-rf095] button.nav-item:active,
+html[data-rf095] .btn-sm:active,
+html[data-rf095] button[type="button"]:active {
+  transform: scale(0.985);
+}
+
+/* ── 页签切换：更丝滑（200ms → 280ms，位移 6px → 8px） ── */
+@keyframes tabIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+main.content > div {
+  animation: tabIn 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* ── 状态指示灯：引擎点/风控芯片呼吸灯 ── */
+@keyframes pip-breath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(105, 167, 255, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(105, 167, 255, 0); transform: scale(1.05); }
+}
+html[data-rf095] .eng-pip.on::after,
+html[data-rf095] .pip-live::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  animation: pip-breath 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── 减少动态模式：不播放位移与呼吸 ── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-rf095] .nav-item:hover { transform: none; }
+  main.content > div { animation: none; }
+  html[data-rf095] .eng-pip.on::after,
+  html[data-rf095] .pip-live::after { animation: none; box-shadow: none; }
+  html[data-rf095] button.nav-item:active { transform: none; }
+}

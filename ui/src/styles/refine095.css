@@ -1,0 +1,459 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   最终版 CSS 重构（甲方 2026-10-25 亲笔规则，逐字复制粘贴，禁止发挥）
+   ──────────────────────────────────────────────────────────────────────────
+   执行纪律：
+     · 甲方给的 CSS 块 = 原样抄进本文件，值一个不改（含他指定的 !important）。
+     · 唯一加的东西是开关前缀 html[data-rf095]（老规矩：展示类改动必须能一键回退）
+       和「落地选择器」—— 本站 DOM 里没有 .num/.price/.main-card 这类甲方示例类名时，
+       用本站真实类名把同一条规则接上，否则规则挂空、页面没变化等于没做。
+     · 甲方原话里 `@//keyframes/ breathe` 是复制时带进来的乱码，正确写法是
+       `@keyframes breathe`（CSS 没有 // 注释，写了整条规则会被浏览器丢掉）。
+   回退：2026-10-27 起页面开关已撤，data-rf095 恒存在；退回旧版视觉走版本机制
+   （node scripts/rollback.mjs --list）。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第一步 1 · 数字对齐（甲方原话，逐字复制）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] table td.num,
+html[data-rf095] table td.price,
+html[data-rf095] table td.pct,
+html[data-rf095] table td.amt,
+html[data-rf095] .number {
+  font-family: "DIN Alternate", "SF Mono", "Roboto Mono", monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: right !important;
+}
+
+/* 落地：本站表格是配置化生成，单元格没带 .num/.price 类，甲方上面那条会挂空。
+   补等价规则 —— 全站表格单元格一律等宽数字 + 右对齐；文字列（首列/代码/名称/
+   行业/带 .left 的）左对齐豁免，否则「名称」也被推到右边。 */
+html[data-rf095] body {
+  font-variant-numeric: tabular-nums;
+}
+html[data-rf095] table td,
+html[data-rf095] table th {
+  font-family: "DIN Alternate", "SF Mono", "Roboto Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+html[data-rf095] table th:first-child,
+html[data-rf095] table td:first-child,
+html[data-rf095] table th.left,
+html[data-rf095] table td.left,
+html[data-rf095] table td.td-name,
+html[data-rf095] table td.td-code,
+html[data-rf095] table td.td-text {
+  text-align: left !important;
+  font-family: var(--font-main);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第一步 2 · 标签去底色（甲方原话，逐字复制）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .tag,
+html[data-rf095] .badge,
+html[data-rf095] .chip,
+html[data-rf095] [class*="badge"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+}
+
+/* 落地：甲方要求「只保留文字颜色和前面的小圆点」—— 圆点本站 DOM 里没有，
+   用 ::before 补 3px 实心点，颜色跟文字走（currentColor），不额外引色。 */
+html[data-rf095] .chk-badge::before,
+html[data-rf095] .risk-conc-badge::before,
+html[data-rf095] .hb-badge::before,
+html[data-rf095] .lhb-badge::before,
+html[data-rf095] .entry-tag::before,
+html[data-rf095] .breadth-state::before,
+html[data-rf095] .hd-chip::before,
+html[data-rf095] .hd-badge::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 5px;
+  vertical-align: 2px;
+}
+/* 落地：甲方上面那条只认 .tag/.badge/.chip/[class*="badge"]，本站还有一批胶囊
+   叫 index-chip / hd-chip / entry-tag / ai-sample 等，不在命中范围内 ——
+   按甲方「全站所有带背景色的胶囊标签全部改成透明」口径，逐个点名去底色。 */
+html[data-rf095] .index-chip,
+html[data-rf095] .index-chip.up,
+html[data-rf095] .index-chip.down,
+html[data-rf095] .index-chip.flat,
+html[data-rf095] .lhb-badge,
+html[data-rf095] .hb-b-green,
+html[data-rf095] .hb-b-yellow,
+html[data-rf095] .hb-b-red,
+html[data-rf095] .breadth-state,
+html[data-rf095] .entry-tag,
+html[data-rf095] .entry-time,
+html[data-rf095] .rec-src-badge,
+html[data-rf095] .hd-chip,
+html[data-rf095] .hd-badge,
+html[data-rf095] .ca-hist-chip,
+html[data-rf095] .ai-sample,
+html[data-rf095] .lg-fbtn,
+html[data-rf095] .st-preset,
+html[data-rf095] .chip-cached,
+html[data-rf095] .hint,
+html[data-rf095] .hm-chip,
+html[data-rf095] .hm-chip-quiet,
+html[data-rf095] .sys-chip,
+html[data-rf095] .sys-stale {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px !important;
+}
+
+/* 第二步2 的代价修补（审查发现，必须报备）：
+   甲方第一步2 把 .chip 的边框与底色全去了之后，**筛选 chip 的「当前选中」在
+   AI 荐股页彻底看不出来**（选中态与普通态颜色/字重/边框全同，量出来一模一样）。
+   标签去底色 ≠ 选中态可以消失，否则用户点完不知道自己选了哪个。
+   修补方式走甲方允许的「纯文字」路线，不引边框、不引底色：
+   选中 = 白字 + 加粗 + 一条金色下划线（与导航选中金线同一语义色 var(--warn)）。 */
+html[data-rf095] .chip.active,
+html[data-rf095] .st-preset.active {
+  color: var(--text) !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--nav-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* padding 被甲方压到 0 4px 之后，chip 之间几乎贴死：补行高与间距，
+   不改甲方给的 padding 值本身，点击区也不至于缩成一条。 */
+html[data-rf095] .chip,
+html[data-rf095] .st-preset {
+  line-height: 22px;
+  margin-right: 8px;
+}
+
+/* 第二步3 的状态文字：符合买入=红字红点 / 高于买点=黄字黄点（点取 currentColor） */
+html[data-rf095] .chk-badge.entry-go,
+html[data-rf095] .chk-badge.is-buy,
+html[data-rf095] .entry-go {
+  color: var(--up) !important;
+  background: transparent !important;
+  border: none !important;
+}
+html[data-rf095] .chk-badge.entry-wait,
+html[data-rf095] .chk-badge.is-wait,
+html[data-rf095] .entry-wait {
+  color: var(--warn) !important;
+  background: transparent !important;
+  border: none !important;
+}
+html[data-rf095] .chk-badge.entry-hold,
+html[data-rf095] .entry-hold {
+  color: var(--text-dim) !important;
+  background: transparent !important;
+  border: none !important;
+}
+/* 「需检查」= 黄字黄点（甲方第二步5：只有这三个字用黄色） */
+html[data-rf095] .risk-conc-badge {
+  color: var(--warn) !important;
+}
+html[data-rf095] .risk-conc-badge.is-ok {
+  color: var(--text-dim) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第一步 3 · 表格线条（甲方原话，逐字复制）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] table th {
+  background: transparent !important;
+  border-bottom: 1px solid var(--white-a06) !important;
+  color: #5a6b85 !important;
+  font-weight: 400;
+  font-size: 12px;
+}
+/* 2026-10-27 P0：sticky 表头必须不透明。
+   新版视觉的全局 transparent 会让滚动行从表头字底下穿出（选股库表头与首行重叠）。
+   只修股票表；非 sticky 的小表仍保持透明。 */
+html[data-rf095] .stock-table th {
+  background: var(--panel) !important;
+}
+html[data-rf095] .stock-table th.st-pin {
+  background: var(--panel-2) !important;
+}
+html[data-rf095] table td {
+  border-bottom: 1px solid var(--white-a04) !important;
+  padding: 12px 8px !important;
+}
+
+/* 落地：卡片/面板的分割线一并对齐到同一根发丝线（甲方第4条口径） */
+html[data-rf095] .hd-row,
+html[data-rf095] .hd-hist-row,
+html[data-rf095] .panel-hd,
+html[data-rf095] .card-hd {
+  border-bottom: 1px solid var(--white-a06);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第二步 1 · 左侧导航（甲方原话，逐字复制）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .nav-item.active {
+  background: transparent !important;
+  color: var(--white) !important;
+  border-left: 2px solid var(--warn) !important;
+}
+/* 落地：hover 底色块一并撤掉（甲方要的是「透明」，只在 active 上留金线） */
+html[data-rf095] .nav-item:hover,
+html[data-rf095] .nav-item.active:hover {
+  background: transparent;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第二步 2 · 顶部判决行：上涨占比 36px 全页最大 / 亢奋期暗金 / 涨跌停缩小
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .ov-pulse-row {
+  align-items: baseline;
+  justify-content: flex-start;   /* 整体靠左，右侧留白 */
+  gap: 8px 18px;
+}
+html[data-rf095] .pulse-kv.pulse-upratio {
+  order: -3;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+html[data-rf095] .pulse-kv.pulse-upratio b {
+  font-family: var(--font-num);
+  font-size: 34px;               /* 全页最大字号 */
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  letter-spacing: -0.5px;
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-rf095] .pulse-now {
+  order: -2;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warn);                /* 暗金色标签 */
+  background: rgba(224, 182, 76, 0.08);
+  border: 1px solid rgba(224, 182, 76, 0.3);
+  border-radius: 4px;
+  padding: 2px 8px;
+  align-self: center;
+}
+html[data-rf095] .pulse-regime {
+  order: -1;
+  font-size: 12px;
+}
+html[data-rf095] .pulse-kv.pulse-limits {
+  font-size: 12px;               /* 涨停/跌停缩小 */
+}
+html[data-rf095] .pulse-kv.pulse-limits b {
+  font-size: 13px;
+}
+html[data-rf095] .pulse-tag {
+  margin-left: auto;             /* 时刻标钉最右，右端是留白边界 */
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第二步 4 · 行业全景：删掉涨跌幅旁的渐变色块（DOM 侧已整块移除，此处兜底）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .sp-chg-bar,
+html[data-rf095] .sp-bar,
+html[data-rf095] .sp-chg-bg,
+html[data-rf095] [class*="chg-bar"] {
+  display: none !important;
+}
+/* 强弱只用文字颜色深浅表示 */
+html[data-rf095] .sp-table td.sp-up,
+html[data-rf095] .sp-up {
+  background: transparent !important;
+  color: var(--up);
+}
+html[data-rf095] .sp-table td.sp-down,
+html[data-rf095] .sp-down {
+  background: transparent !important;
+  color: var(--down);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第二步 5 · 风控警告框（甲方原话，逐字复制；.alert-box 已挂到 RiskPanel 的黄框上）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .alert-box {
+  border: none !important;
+  border-left: 3px solid var(--warn) !important;
+  background: rgba(224, 182, 76, 0.05) !important;
+}
+/* 落地：同类黄框（历史遗留类名）一并对齐，避免两处黄框长得不一样 */
+html[data-rf095] .risk-conc.warn,
+html[data-rf095] .rk-warn,
+html[data-rf095] .warn-box,
+html[data-rf095] .sys-declare,
+html[data-rf095] .sys-tip.warn {
+  border: none !important;
+  border-left: 3px solid var(--warn) !important;
+  background: rgba(224, 182, 76, 0.05) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第二步 6 · 操作按钮：改/删 = 透明背景纯图标，灰字，悬停才变色
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .pos-op {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-faint) !important;
+  padding: 2px 6px !important;
+}
+html[data-rf095] .pos-op:hover {
+  color: var(--accent) !important;
+  background: transparent !important;
+}
+html[data-rf095] .pos-op.pos-del:hover {
+  color: var(--up) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第三步 1 · 呼吸感：主看指数卡 4s 极弱金光呼吸（甲方原话，逐字复制）
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .main-card {
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 182, 76, 0); }
+  50% { box-shadow: 0 0 20px -5px rgba(224, 182, 76, 0.15); }
+}
+/* 落地：主卡（深证成指）在 Bento 里占 2 列；卡片自身底色块撤掉 */
+html[data-rf095] .ov-page .cards-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+html[data-rf095] .ov-page .cards-row .main-card {
+  grid-column: span 2;
+}
+html[data-rf095] .ov-idx::before {
+  display: none;
+}
+html[data-rf095] .ov-idx {
+  background: var(--panel);
+  border-color: var(--white-a06);
+}
+html[data-rf095] .ov-idx:hover {
+  border-color: var(--border-light);
+  filter: none;
+}
+@media (max-width: 1023px) {
+  html[data-rf095] .ov-page .cards-row {
+    grid-template-columns: 1fr;
+  }
+  html[data-rf095] .ov-page .cards-row .main-card {
+    grid-column: auto;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第三步 2 · 落位感：分时图左→右画出 + 微小过冲弹回
+   ────────────────────────────────────────────────────────────────────────── */
+/* pathLength=1（IndexSparkSvg 已带）⇒ dasharray 1 = 整条线长，
+   dashoffset 1→0 即从左往右画出；画完 rf-settle 做 1.5px 横向过冲弹回。 */
+html[data-rf095] .ov-idx .index-spark .ov-spark-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rf-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             rf-settle 0.28s ease-out 1.1s 1;
+  transform-origin: left center;
+}
+html[data-rf095] .ov-idx .index-spark .ov-spark-area {
+  opacity: 0;
+  animation: rf-fadein 0.5s ease-out 0.9s forwards;
+}
+@keyframes rf-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rf-settle {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(1.5px); }
+  100% { transform: translateX(0); }
+}
+@keyframes rf-fadein {
+  to { opacity: 1; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   第三步 3 · 静默感：移开 0.6s 降到 90%，悬停 0.1s 回亮 100%
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-rf095] .stock-table tbody tr,
+html[data-rf095] .sp-table tbody tr,
+html[data-rf095] .settle-table tbody tr,
+html[data-rf095] .lg-table tbody tr,
+html[data-rf095] .tj-table tbody tr,
+html[data-rf095] .ov-idx {
+  opacity: 0.9;
+  transition: opacity 0.6s ease;
+}
+html[data-rf095] .stock-table tbody tr:hover,
+html[data-rf095] .sp-table tbody tr:hover,
+html[data-rf095] .settle-table tbody tr:hover,
+html[data-rf095] .lg-table tbody tr:hover,
+html[data-rf095] .tj-table tbody tr:hover,
+html[data-rf095] .ov-idx:hover {
+  opacity: 1;
+  transition: opacity 0.1s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   动效收口：只允许第三步这三处（甲方「别瞎加」+ 验收条款5）
+   以下既有装饰性动画全部熄灭；功能性动画（骨架退场 / 输入光标 / 加载圈）不在本列。
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-rf095] main.content > div,        /* tabIn 页签进场 */
+html[data-rf095] .tl-head::after,           /* 时间轴光点呼吸 */
+html[data-rf095] .sb-flash::after,          /* 跳转闪烁 */
+html[data-rf095] .drawer,                   /* 抽屉滑入 */
+html[data-rf095] .ai-drawer,
+html[data-rf095] .regime-cell--on,          /* 换挡闪底 */
+html[data-rf095] .regime-cell--on .regime-dot,
+/* 指数卡进场动画熄灭，但**不能**连主卡的 breathe 一起掐 —— 同一元素上
+   .main-card 与 .ov-idx 特异性相同，写在后面的赢；这里 :not(.main-card) 排除主卡。 */
+html[data-rf095] .ov-idx:not(.main-card),
+html[data-rf095] .ov-page > *,
+html[data-rf095] .ov-spark-dot,             /* 末端光点脉冲 */
+html[data-rf095] .ov-idx .index-pct.flash-up,
+html[data-rf095] .ov-idx .index-pct.flash-dn,
+html[data-rf095] .ov-skel::after,           /* 骨架流光 */
+html[data-rf095] .hm-loading-bar {          /* 游资加载流光 */
+  animation: none;
+}
+html[data-rf095] .ov-idx .index-pct.flash-up,
+html[data-rf095] .ov-idx .index-pct.flash-dn {
+  background: transparent;
+}
+
+/* ── 减少动态效果：三处动效同样全关，终态仍可读 ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-rf095] .main-card {
+    animation: none;
+    box-shadow: none;
+  }
+  html[data-rf095] .ov-idx .index-spark .ov-spark-line {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+  html[data-rf095] .ov-idx .index-spark .ov-spark-area {
+    animation: none;
+    opacity: 1;
+  }
+  html[data-rf095] .stock-table tbody tr,
+  html[data-rf095] .sp-table tbody tr,
+  html[data-rf095] .settle-table tbody tr,
+  html[data-rf095] .lg-table tbody tr,
+  html[data-rf095] .tj-table tbody tr,
+  html[data-rf095] .ov-idx {
+    transition: none;
+    opacity: 1;
+  }
+}

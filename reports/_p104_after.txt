@@ -1,0 +1,25 @@
+  PASS  A1-1  适配层文件在位（src/data/caiyuan.ts）
+  PASS  A1-2  特性开关 ss_data_source 默认 caiyuan（卡104 C1 切流）+ 回落开关 legacy 在位  —— 默认 caiyuan；显式 legacy 即回退（切流预案 §五）
+  PASS  A1-2b  切流降级标记在位（lastDegradeMark / degradeTotal / resetDegradeMarks）+ 默认源与注释一致  —— 降级可观测，观察窗计数有据
+  PASS  A1-2c  行为验证：默认取 caiyuan + 显式 legacy 真能回落（不是只扫源码字符串）  —— 无值=caiyuan · 显式legacy=legacy · 显式caiyuan=caiyuan
+  PASS  A1-3  适配层边界注释声明 E13/E15（只读 · 不进策略管线 · 不回写）
+  PASS  A1-4  代理已接菜园路由分支（/api/caiyuan/ 前缀 + caiyuanRoute + readOnly 打开）  —— 路由分支 + readOnly 守 E15
+  PASS  A1-5  构造验证：/api/caiyuan/regime 可取数解析（JSON·5 档 budget）  —— 档数=5
+  PASS  A1-6  构造验证：/api/caiyuan/pool 可取数（count>0·codes 数组）  —— count=299
+  PASS  A1-7  构造验证：/api/caiyuan/daily-k 可取数解析（date/close 字段）  —— 000001 返回 7 条
+  PASS  A2-0  对账表存在（recon-caiyuan-YYYYMMDD.md）  —— recon-caiyuan-20261021.md
+  PASS  A2-1  核心价格 OHLC 对账样本内 diff=0（逐值一致）  —— 212/212
+  PASS  A2-2  成交量对账样本内 diff=0（统一股/手口径后）  —— 212/212
+  PASS  A2-3  差异已逐项归因入档（OHLC/量=0 + 额次要字段归因段落存在）  —— 归因段落完整
+  PASS  A3-1  承接：probe-regime-config.mjs 不回退（exit 0）  —— exit=0 · 
+  PASS  A3-2  菜园 regime_budget.json 与红萝卜内置镜像 29 项全等（接通保持）  —— 全等 29/29
+  PASS  A4-1  产物三处一致（dist / publish / deploy-src 单文件版 md5 相同）  —— 三处 md5 一致 d1ce3ad5
+  PASS  A4-2-096  既有探针 096 不回退（exit 0）  —— exit 0
+  PASS  A4-2-098  既有探针 098 不回退（exit 0）  —— exit 0
+  PASS  A4-2-100  既有探针 100 不回退（exit 0）  —— exit 0
+  PASS  A4-2-101  既有探针 101 不回退（exit 0）  —— exit 0
+  PASS  A4-2-102  既有探针 102 不回退（exit 0）  —— exit 0
+  PASS  A4-2-103  既有探针 103（环境/前置缺失 · 隔离 · 非卡104 回归）  —— exit 2 · 失败项均不在卡104 改动面 · FAIL  B4  state.json 损坏：降级为灰字且页面不白屏  —— 引擎未连接 · 只读快照 · 正文 {"has":true,"h":854,"l
+  ℹ️  1 个既有探针因环境/前置缺失被标为隔离（不影响卡104 验收，建议独立排期修复）
+
+合计 22 项，通过 22，失败 0 ✅

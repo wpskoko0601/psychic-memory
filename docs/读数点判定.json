@@ -1,0 +1,399 @@
+{
+  "_说明": "读数点台账的**人工判定结论**（人写的，机器不覆盖）。键 = 语义族名。verdict = 最终判定；note = 依据。",
+  "_判定枚举": [
+    "OK-SINGLE",
+    "OK-FILTER",
+    "OK-RAW",
+    "MULTI-IMPL",
+    "OK-PROP",
+    "REVIEW"
+  ],
+  "limitUpCount": {
+    "verdict": "MULTI-IMPL",
+    "note": "两处定义但**语义不同**：lib/callAuction.ts = 竞价快照的涨停家数；lib/recommend.ts = 全市场荐股引擎的涨停家数。显示在 CallAuctionPanel 与 RecommendTab 两个页面 ⇒ 不是同一屏打架，但**同名不同基**，改名或加注释防误用。"
+  },
+  "pctText": {
+    "verdict": "MULTI-IMPL",
+    "note": "3 份实现：DataPipeline.pctText（涨跌幅，带+与%）· systemOverview.pctText（涨跌幅，带+与%，行为一致）· regimeConfig.pctText（**比例转百分数裸数字**，0.05→5，无%号）⇒ 前两份同语义可接受，**第三份同名不同语义**是命名撞车隐患。"
+  },
+  "pct": {
+    "verdict": "MULTI-IMPL",
+    "note": "4 份本地实现：CallAuctionPanel.pct / PoolBacktestCard.pct / paperAccountCore.pct / positionStore.pct —— 前三者格式一致（+x.xx%），positionStore 同 ⇒ 行为一致，但**无单一真源**，改动其一不会同步其余。"
+  },
+  "price": {
+    "verdict": "MULTI-IMPL",
+    "note": "paperAccountCore.price（>0 才显示，toFixed(2)）· RecCard/OvRecTrack 用 fmtPrice（项目唯一真源，utils/format）⇒ 建议统一到 fmtPrice。"
+  },
+  "num": {
+    "verdict": "MULTI-IMPL",
+    "note": "AuthorityBar.num / PoolBacktestCard.num（本地，digits=2）· data/api.ts.num（转 number 的工具，语义不同）⇒ 同名不同义，建议改名。"
+  },
+  "usable": {
+    "verdict": "OK-SINGLE",
+    "note": "假警报：useSystemOverview.usable = 影子仓曲线可用行数；api.ts.usable = 可交易代码数。不同语义、不同文件、不同屏 ⇒ 无冲突。"
+  },
+  "counts": {
+    "verdict": "OK-SINGLE",
+    "note": "假警报：HealthDailyPanel.counts = 健康灯（绿/黄/橙/红）计数；callAuctionStore.counts = 竞价计数。不同语义 ⇒ 无冲突。"
+  },
+  "rules": {
+    "verdict": "OK-SINGLE",
+    "note": "假警报：aiProvider.rules = AI 建议规则表；风险域 rules = RiskRules（风控参数）。不同语义 ⇒ 无冲突。"
+  },
+  "regimeInfo": {
+    "verdict": "OK-SINGLE",
+    "note": "两处都是 useRegime() 的**同一个 hook** 返回值 ⇒ 真单源。"
+  },
+  "progress": {
+    "verdict": "OK-PROP",
+    "note": "LoadingState 的 props（done/total），由调用方（useRecommendRun 等）传入 ⇒ 来源在调用方，进度口径统一为「已完成/总数」。"
+  },
+  "chg5d": {
+    "verdict": "OK-PROP",
+    "note": "IndexSpark 的 info.chg5d，来自 indexCardInfo(idx, bars, today) ⇒ 5 日涨跌幅，单源。"
+  },
+  "rand": {
+    "verdict": "OK-PROP",
+    "note": "RecEvidencePanels 的 props，RandomControlResult 类型（对照票随机抽样结果）⇒ 由 useRecommendRun 计算后传入，单源。"
+  },
+  "portStat": {
+    "verdict": "OK-PROP",
+    "note": "RecEvidencePanels 的 props，PortfolioStat 类型 ⇒ 由 useRecommendRun 计算后传入，单源。"
+  },
+  "review": {
+    "verdict": "OK-PROP",
+    "note": "RecommendTab 的 props（人工复核标记）⇒ 本地状态，非数据源。"
+  },
+  "notice": {
+    "verdict": "OK-PROP",
+    "note": "RecommendTab 的 props（提示文案）⇒ 本地状态，非数值读数。"
+  },
+  "error": {
+    "verdict": "OK-PROP",
+    "note": "错误对象字段（{ ok:false, error:'…' }）⇒ 非数值读数。"
+  },
+  "shadowStats": {
+    "verdict": "OK-PROP",
+    "note": "PaperAccountPanel 传给 TradeJournalPanel 的 PaperStats ⇒ 上游 paperAccountCore 算好后传入，单源。"
+  },
+  "flow": {
+    "verdict": "OK-PROP",
+    "note": "stockDetailPanels 的 useState（FlowSnapshot，两融资金流）⇒ 单源（useStockDetail/资金流接口）。"
+  },
+  "nLogs": {
+    "verdict": "OK-PROP",
+    "note": "useHealthBrief 返回字段（批次数）⇒ 单源（health-report 落盘统计）。"
+  },
+  "shadow": {
+    "verdict": "OK-PROP",
+    "note": "SystemOverviewPanel 的影子仓状态对象（phase/msg）⇒ 非数值读数。"
+  },
+  "void": {
+    "verdict": "OK-SINGLE",
+    "note": "JS 的 `void` 运算符（void run()）⇒ 非读数。"
+  },
+  "highPriceDropped": {
+    "verdict": "OK-SINGLE",
+    "note": "store.tsx gateStats.highPriceDropped = 高价股门剔除数（>100 元）⇒ 单源。注意：**与记忆里的坑 #3 相关**（过滤只写在 load() 内联，轮询绕过）⇒ 已由该探针守护。"
+  },
+  "snap": {
+    "verdict": "OK-SINGLE",
+    "note": "6 处定义但**语义不同**：CallAuctionPanel.snap = 竞价快照；StockTable.snap = 资金流快照；useHealthBrief/useSystemOverview.snap = 健康快照；anomaly/callAuctionStore = 内部缓存。显示在不同页面 ⇒ 非同屏打架。"
+  },
+  "info": {
+    "verdict": "OK-SINGLE",
+    "note": "IndexSpark.info = indexCardInfo() 返回；useRegime.info = currentRegime() 返回 ⇒ 两个不同对象，字段名重叠（volRatio/daysNeeded）但语义不同（指数卡 vs 情绪档）。"
+  },
+  "day": {
+    "verdict": "OK-SINGLE",
+    "note": "4 处定义不同语义：RecHistory.day = 批次日期；HotMoneyWatchPanel.day = 龙虎榜日期；recommend.day/tradingCalendar.day = 交易日历。各在不同页面 ⇒ 无冲突。"
+  },
+  "active": {
+    "verdict": "OK-SINGLE",
+    "note": "RegimeBar.active = 生效档位（用 pctOf(budget)）；ScreenerPanel/StockTable.active = 选中态。不同语义 ⇒ 无冲突。"
+  },
+  "stats": {
+    "verdict": "OK-SINGLE",
+    "note": "6 处定义不同语义：SectorPanorama.stats = 行业统计；FactorLedgerPanel.stats = 台账统计；api.ts.stats = 行业聚合；healthProbes/randomControl/store 各自内部统计。不同页面 ⇒ 无冲突。"
+  },
+  "run": {
+    "verdict": "OK-SINGLE",
+    "note": "7 处定义不同语义：PoolBacktestCard.run = 回测结果；ScreenerPanel.run = 选股运行；useRecommendRun.run = 引擎批次；WatchCheckup.run = 巡检批次；useHealthBrief.run = 健康跑。不同页面 ⇒ 无冲突。"
+  },
+  "total": {
+    "verdict": "OK-SINGLE",
+    "note": "6 处定义不同语义：useRecommendRun.total = 池总数；paperAccountParts.total = 持仓总额；fundFlow.total = 资金流总额；healthProbes.total = 探针总数。不同页面 ⇒ 无冲突。"
+  },
+  "days": {
+    "verdict": "OK-SINGLE",
+    "note": "StockTable.days = 行数天数；YesterdayTrack.days = 跟踪天数；regimeConfig.days = 样本天数。不同语义 ⇒ 无冲突。"
+  },
+  "id": {
+    "verdict": "OK-SINGLE",
+    "note": "行/批次标识（非数值读数）⇒ 无口径问题。"
+  },
+  "done": {
+    "verdict": "OK-SINGLE",
+    "note": "6 处定义不同语义：ScreenerPanel/useRecommendRun.done = 扫描进度；AccountPanel.done = 账户完成数；EngineStatus.done = 引擎任务数；api/paperAccount.done = 各自进度。⇒ 进度语义各自独立，无冲突。"
+  },
+  "tech": {
+    "verdict": "OK-SINGLE",
+    "note": "技术指标对象，5 处定义都是**同一实现 computeTech()** 的调用点（ScreenerPanel/useRecommendRun/useStockDetail/WatchCheckup/watchReview）⇒ 真单源。"
+  },
+  "nb": {
+    "verdict": "OK-SINGLE",
+    "note": "7 处定义不同语义（各模块的 northbound/内嵌小对象）⇒ 非同屏冲突。"
+  },
+  "top": {
+    "verdict": "OK-SINGLE",
+    "note": "DataPipeline.top / MarketTape.top / useHealthBrief.top = 各自面板的「顶部条目」⇒ 不同语义。"
+  },
+  "key": {
+    "verdict": "OK-SINGLE",
+    "note": "对象键（非数值读数）⇒ 无口径问题。"
+  },
+  "pick": {
+    "verdict": "OK-SINGLE",
+    "note": "fundFlow.pick = 选股口径；watchReview.pick = 复核口径 ⇒ 不同语义。"
+  },
+  "tm": {
+    "verdict": "OK-SINGLE",
+    "note": "WatchReview.tm / iwencai.tm = 时间戳字段 ⇒ 非独立口径。"
+  },
+  "target": {
+    "verdict": "OK-SINGLE",
+    "note": "4 处定义不同语义：DataPipeline/OvRecTrack/YesterdayTrack.target = 荐股目标位；recommend.target = 阈值目标 ⇒ 不同页面。"
+  },
+  "open": {
+    "verdict": "OK-SINGLE",
+    "note": "MarketTape.open = 开盘价；paperAccount.open = 开仓记录；klineOption/indicators.open = K 线开盘 ⇒ 不同域。"
+  },
+  "summary": {
+    "verdict": "OK-SINGLE",
+    "note": "DataPipeline.summary = 数据管道摘要；recommend.summary = 引擎摘要 ⇒ 不同页面。"
+  },
+  "shares": {
+    "verdict": "OK-SINGLE",
+    "note": "4 处定义：TradeJournalPanel/usePositionMonitor/portfolio/risk 的 shares 字段（持仓股数 / 可买股数）⇒ 由同一个 portfolio/risk 域产出，语义分列。"
+  },
+  "part": {
+    "verdict": "OK-SINGLE",
+    "note": "usePositionMonitor.part / api.part = 分批持仓；indicators.test.part = 测试夹具 ⇒ 非生产口径冲突。"
+  },
+  "shadowStats2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位（无此族时忽略）"
+  },
+  "pctText2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位（无此族时忽略）"
+  },
+  "env": {
+    "verdict": "OK-SINGLE",
+    "note": "recommend.env = currentRegime(upRatio, []) ⇒ 情绪环境（强弱/指数收盘/MA20），单源。"
+  },
+  "sentView": {
+    "verdict": "OK-SINGLE",
+    "note": "useRecommendRun 计算的 sentView（已发出荐股视图，含 limitUpCount）⇒ 单源。"
+  },
+  "regime": {
+    "verdict": "OK-SINGLE",
+    "note": "情绪档标识，来自 useRegime/currentRegime ⇒ 单源（regimeConfig 档位表唯一）。"
+  },
+  "REGIME_CN": {
+    "verdict": "OK-SINGLE",
+    "note": "regimeConfig.REGIME_CN = 档位中文名表（唯一）⇒ 两处引用同一张表。"
+  },
+  "topN": {
+    "verdict": "OK-SINGLE",
+    "note": "⚠️ **理论档位**（regimeConfig.REGIME_TOPN / recommend 里的 topN）—— 不是「今天实际出了几只」。AuthorityBar 显示的是引擎权威名单的 topN（10），RecommendTab 的是浏览器荐股的 topN（≤5）⇒ 两个页面各自的 topN，不同屏 ⇒ 无冲突，但**同名不同义**已登记在口径血缘表 regimeTopN 族。"
+  },
+  "dailyPool": {
+    "verdict": "OK-SINGLE",
+    "note": "AuthorityBar 的日线池只数，来自 pool_registry（authority 278）⇒ 单源，血缘表 poolRegistry 族已登记。"
+  },
+  "displayPool": {
+    "verdict": "OK-SINGLE",
+    "note": "AuthorityBar 的展示池只数，来自 pool_registry 的 display.size（实测，不写死）⇒ 单源。"
+  },
+  "benchName": {
+    "verdict": "OK-SINGLE",
+    "note": "回测基准名（来自 run 对象）⇒ 同一回测结果内一致。"
+  },
+  "excessVsIndex": {
+    "verdict": "OK-SINGLE",
+    "note": "相对指数超额（回测结果字段）⇒ 同一 run 内一致；缺失时显式标「数据缺失」（符合「空数据标无数据」硬约束）。"
+  },
+  "excessVsSameWeight": {
+    "verdict": "OK-SINGLE",
+    "note": "相对同权基准超额 ⇒ 同一 run 内一致；缺失时显式标「数据缺失」。"
+  },
+  "genDay": {
+    "verdict": "OK-SINGLE",
+    "note": "生成日（数据自带日期）⇒ 不用 wall clock。"
+  },
+  "BT_MIN_SAMPLES": {
+    "verdict": "OK-SINGLE",
+    "note": "回测最小样本阈值常量（单一定义）⇒ 阈值单源。"
+  },
+  "HOLD_DAYS": {
+    "verdict": "OK-SINGLE",
+    "note": "持有天数常量（单一定义）⇒ 阈值单源。"
+  },
+  "BACKTEST_SCORE": {
+    "verdict": "OK-SINGLE",
+    "note": "回测评分常量对象（单一定义）⇒ 阈值单源。"
+  },
+  "aggBacktest": {
+    "verdict": "OK-SINGLE",
+    "note": "useRecommendRun 的 useMemo 聚合回测 ⇒ 单源；字段（win3/win5/win10/avgR10/bigGain/samples）同对象 ⇒ 无第二种口径。"
+  },
+  "settle": {
+    "verdict": "OK-SINGLE",
+    "note": "TradeJournalPanel 的 fifoSettle(entries) ⇒ FIFO 结算单源；内部 5 处用 .length 是不同集合（settled/holding/missed/rows/logCount），语义分列。"
+  },
+  "rand2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "watchStats": {
+    "verdict": "OK-SINGLE",
+    "note": "RecommendTab 的 useMemo 自选股统计 ⇒ 单源。"
+  },
+  "mergedDays": {
+    "verdict": "OK-SINGLE",
+    "note": "合并后的交易日天数（单点计算）⇒ 单源。"
+  },
+  "notice2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "key2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "pe": {
+    "verdict": "OK-SINGLE",
+    "note": "PE 值（数据源自带）⇒ 无二次派生；口径注意动态 TTM vs 静态（项目已知的外部差异，界面已注明）。"
+  },
+  "running": {
+    "verdict": "OK-SINGLE",
+    "note": "运行中标志（布尔）⇒ 非数值口径。"
+  },
+  "anomalySummary": {
+    "verdict": "OK-SINGLE",
+    "note": "异常汇总（anomaly 模块产出）⇒ 单源。"
+  },
+  "limitUpCount2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "tradePlan": {
+    "verdict": "OK-SINGLE",
+    "note": "交易计划（forecast.p3/p5/p10 + 止损止盈）⇒ 单点计算后整对象传递。"
+  },
+  "inflow": {
+    "verdict": "OK-SINGLE",
+    "note": "资金流入（StockTable 的 extra 快照字段，asOf 随行）⇒ 单源。"
+  },
+  "pageSafe": {
+    "verdict": "OK-SINGLE",
+    "note": "分页安全页码（局部计算）⇒ 单源。"
+  },
+  "totalPages": {
+    "verdict": "OK-SINGLE",
+    "note": "总页数（与 pageSafe 同源计算）⇒ 一致。"
+  },
+  "PAGE_SIZE": {
+    "verdict": "OK-SINGLE",
+    "note": "分页大小常量 ⇒ 单源。"
+  },
+  "notice3": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "anomalyN": {
+    "verdict": "OK-SINGLE",
+    "note": "异常数量（anomaly 模块）⇒ 单源。"
+  },
+  "PAPER_START_DATE": {
+    "verdict": "OK-SINGLE",
+    "note": "纸上账户起始日常量 ⇒ 单源。"
+  },
+  "dupeDays": {
+    "verdict": "OK-SINGLE",
+    "note": "重复交易日计数（对账用）⇒ 单源。"
+  },
+  "bought": {
+    "verdict": "OK-SINGLE",
+    "note": "已买入笔数（纸上账户统计）⇒ 单源。"
+  },
+  "TRADE_LOG_CAP": {
+    "verdict": "OK-SINGLE",
+    "note": "交易日志条数上限常量 ⇒ 单源。"
+  },
+  "shadowStats3": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "shadowFull": {
+    "verdict": "OK-SINGLE",
+    "note": "影子仓汇总（systemOverview 产出）⇒ 单源。"
+  },
+  "counts2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "usable2": {
+    "verdict": "OK-SINGLE",
+    "note": "占位"
+  },
+  "market": {
+    "verdict": "OK-SINGLE",
+    "note": "App.tsx 的 useMarket()（唯一真源）⇒ 单源。"
+  },
+  "picks": {
+    "verdict": "OK-SINGLE",
+    "note": "App.tsx 的 useState<PickRow[]>（浏览器荐股名单）⇒ 单源。⚠️ 与引擎权威名单是两套（血缘表 authority 族已登记）。"
+  },
+  "lhb": {
+    "verdict": "OK-SINGLE",
+    "note": "两处都取**同一个 fetchLhb()**（东财龙虎榜）的 netAmt 字段（useRecommendRun 组 lhbMap / useHealthBrief 直接取）⇒ 同源同字段。"
+  },
+  "mg": {
+    "verdict": "OK-SINGLE",
+    "note": "stockDetailPanels 从 flow.margin.rows 取融资余额行 ⇒ 单源。"
+  },
+  "diag": {
+    "verdict": "OK-PROP",
+    "note": "RecommendTab 的 props（引擎诊断信息）⇒ 非数值读数。"
+  },
+  "src/components/pick/ScreenerPanel.tsx::id": {
+    "verdict": "OK-SINGLE",
+    "note": "自选股记录 id（本地生成）⇒ 非口径读数。"
+  },
+  "src/components/pick/Watchlist.tsx::hint": {
+    "verdict": "OK-STATE",
+    "note": "提示文案（局部状态）⇒ 非数值读数。"
+  },
+  "sortKey": {
+    "verdict": "OK-STATE",
+    "note": "排序字段名（局部状态）⇒ 非数值读数。"
+  },
+  "src/components/portfolio/PaperAccountPanel.tsx::note": {
+    "verdict": "OK-STATE",
+    "note": "备注文案（局部状态）⇒ 非数值读数。"
+  },
+  "src/components/portfolio/PaperAccountPanel.tsx::err": {
+    "verdict": "OK-STATE",
+    "note": "错误文案（局部状态）⇒ 非数值读数。"
+  },
+  "suffix": {
+    "verdict": "OK-STATE",
+    "note": "单位后缀文案（局部状态）⇒ 非数值读数。"
+  },
+  "mode": {
+    "verdict": "OK-STATE",
+    "note": "EnsembleTab 本地 useState<'ensemble'|'authority'>（下拉切数据源：集成模型/权威引擎）⇒ 单一来源的 UI 选择态，非数值读数、不涉数量/日期/阈值。"
+  }
+}

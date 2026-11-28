@@ -1,0 +1,19 @@
+  PASS  A1-1  适配层文件在位（src/data/caiyuan.ts）
+  FAIL  A1-2  特性开关 ss_data_source 默认 legacy（无值/非 caiyuan ⇒ legacy，红线：不切默认流）  —— 默认 legacy，任何失败/异常都回落 legacy
+  PASS  A1-3  适配层边界注释声明 E13/E15（只读 · 不进策略管线 · 不回写）
+  PASS  A1-4  代理已接菜园路由分支（/api/caiyuan/ 前缀 + caiyuanRoute + readOnly 打开）  —— 路由分支 + readOnly 守 E15
+  PASS  A1-5  构造验证：/api/caiyuan/regime 可取数解析（JSON·5 档 budget）  —— 档数=5
+  PASS  A1-6  构造验证：/api/caiyuan/pool 可取数（count>0·codes 数组）  —— count=299
+  PASS  A1-7  构造验证：/api/caiyuan/daily-k 可取数解析（date/close 字段）  —— 000001 返回 7 条
+  PASS  A2-0  对账表存在（recon-caiyuan-YYYYMMDD.md）  —— recon-caiyuan-20261021.md
+  PASS  A2-1  核心价格 OHLC 对账样本内 diff=0（逐值一致）  —— 212/212
+  PASS  A2-2  成交量对账样本内 diff=0（统一股/手口径后）  —— 212/212
+  PASS  A2-3  差异已逐项归因入档（OHLC/量=0 + 额次要字段归因段落存在）  —— 归因段落完整
+  PASS  A3-1  承接：probe-regime-config.mjs 不回退（exit 0）  —— exit=0 · 
+  PASS  A3-2  菜园 regime_budget.json 与红萝卜内置镜像 29 项全等（接通保持）  —— 全等 29/29
+  PASS  A4-1  产物三处一致（dist / publish / deploy-src 单文件版 md5 相同）  —— 三处 md5 一致 e6110c82
+  PASS  A4-2-096  既有探针 096 不回退（exit 0）  —— exit 0
+  PASS  A4-2-098  既有探针 098 不回退（exit 0）  —— exit 0
+  PASS  A4-2-100  既有探针 100 不回退（exit 0）  —— exit 0
+  PASS  A4-2-101  既有探针 101 不回退（exit 0）  —— exit 0
+  PASS  A4-2-102  既有探针 102 不回退（exit 0）  —— exit 0

@@ -1,0 +1,281 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   pages/ledger.css —— 因子台账（W2 第八屏，2026-10-28）
+
+   【作用域】`html[data-v2] .lg-page`
+   【这一屏的问题（上一轮实测）】
+     ① 单页 7,016 字、21 个「——」、33 处「」：开发口径（`factorLibrary.ts`、`src/types.ts:23`、
+        `node scripts/…`）直接摆在首屏，看着像要看懂代码才能用；
+     ② 25 行 × 4 个相同状态词（未测/未测/未测/未验证）—— 视觉噪声；
+     ③ 「太长不看」横幅是行内样式，窄屏会把 `(m 截至 …)` 挤到框外（实测溢出截断）。
+   【改法】
+     · 口径段落收进 `<details>`（原文不变，默认收起）；
+     · 横幅行内样式改为 `.lg-tldr`，宽度/换行交给 CSS；
+     · 表格吸顶表头、行高 44、解释列限宽 46em、字号 12/1.7（原文不改，只改排版）；
+     · 状态格统一成"符号 + 词"，不再带框；判决列用语义色。
+   【不改】任何判决文字、caveat 原文、统计口径。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-v2] .lg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+html[data-v2] .lg-page > .panel {
+  margin-top: 0;
+  padding: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+html[data-v2] .lg-page .panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--t1);
+}
+html[data-v2] .lg-page .panel-title .bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--info);
+}
+
+/* ── 口径折叠：默认收起，展开是原文 ─────────────────────────────────── */
+html[data-v2] .lg-page .lg-why {
+  margin: var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+html[data-v2] .lg-page .lg-why > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .lg-page .lg-why > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-v2] .lg-page .lg-why > summary::after {
+  content: '＋';
+  float: right;
+  color: var(--t4);
+}
+html[data-v2] .lg-page .lg-why[open] > summary::after {
+  content: '－';
+}
+html[data-v2] .lg-page .lg-why[open] .panel-desc {
+  padding: 0 var(--space-3) var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  padding-top: var(--space-2);
+}
+html[data-v2] .lg-page .panel-desc {
+  font-size: var(--fs-meta);
+  line-height: 1.75;
+  color: var(--t3);
+  max-width: 62em;
+}
+html[data-v2] .lg-page .panel-desc code {
+  font-family: var(--font-num);
+  font-size: var(--fs-meta);
+  color: var(--t2);
+  background: var(--surface-3);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+/* ── 太长不看横幅：宽度受控、换行正常 ───────────────────────────────── */
+html[data-v2] .lg-page .lg-tldr {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warn-a50);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--warn-a03);
+  font-size: var(--fs-data);
+  line-height: 1.75;
+  color: var(--t1);
+  /* 旧版是行内样式且没有 max-width，窄屏上这段会被挤到边框外（实测截断） */
+  overflow-wrap: anywhere;
+}
+html[data-v2] .lg-page .lg-tldr strong {
+  color: var(--warn);
+}
+
+/* ── 六格统计 ─────────────────────────────────────────────────────────── */
+html[data-v2] .lg-page .lg-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+html[data-v2] .lg-page .lg-card {
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+html[data-v2] .lg-page .lg-card-num {
+  font-family: var(--font-num);
+  font-size: var(--fs-sec);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .lg-page .lg-card-lb {
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+/* ── 过滤行 ───────────────────────────────────────────────────────────── */
+html[data-v2] .lg-page .lg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  margin-top: var(--space-2);
+}
+html[data-v2] .lg-page .lg-flabel {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+html[data-v2] .lg-page .lg-fbtn {
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+html[data-v2] .lg-page .lg-fbtn:hover {
+  color: var(--t1);
+}
+html[data-v2] .lg-page .lg-fbtn.on {
+  color: var(--t1);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--warn);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* ── 主表 ─────────────────────────────────────────────────────────────── */
+html[data-v2] .lg-page .table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: auto;
+}
+html[data-v2] .lg-page .lg-table {
+  color: var(--t2);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-data);
+}
+html[data-v2] .lg-page .lg-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 32px;
+  padding: 0 var(--space-3);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+  white-space: nowrap;
+}
+html[data-v2] .lg-page .lg-table tbody td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line-soft);
+  vertical-align: top;
+  }
+html[data-v2] .lg-page .lg-table tbody tr:hover td {
+  background: var(--info-a05);
+}
+/* 解释列：限宽 + 行高，避免一行 150 字横贯全表 */
+html[data-v2] .lg-page .lg-table tbody td:last-child {
+  max-width: 620px;
+  line-height: 1.65;
+}
+/* 状态格：符号 + 词，不要框（4 列 × 25 行带框会变成噪声）*/
+html[data-v2] .lg-page .lg-table tbody td span[title] {
+  font-variant-numeric: tabular-nums;
+}
+html[data-v2] .lg-page .lg-verdict {
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+/* ── 每行出处：默认收起，点开看文件名与日期 ─────────────────────────── */
+html[data-v2] .lg-page .lg-prov {
+  margin-top: 2px;
+}
+html[data-v2] .lg-page .lg-prov > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  width: max-content;
+}
+html[data-v2] .lg-page .lg-prov > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-v2] .lg-page .lg-prov > summary::before {
+  content: '▸ ';
+  color: var(--t4);
+}
+html[data-v2] .lg-page .lg-prov[open] > summary::before {
+  content: '▾ ';
+}
+html[data-v2] .lg-page .lg-prov > summary:hover {
+  color: var(--t3);
+}
+html[data-v2] .lg-page .lg-prov > span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  word-break: break-all;
+}
+
+/* ── 响应式 ───────────────────────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  html[data-v2] .lg-page .lg-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .lg-page > .panel {
+    padding: var(--space-3);
+  }
+  html[data-v2] .lg-page .lg-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* 390px 下 8 列必然把"为什么"挤成一字一行。手机只留
+     「因子 / 因子层 / 判决 / 为什么」四列，其余（类别、方向、强度层、增量层）收起。 */
+  html[data-v2] .lg-page .lg-table {
+    min-width: 0;
+  }
+  html[data-v2] .lg-page .lg-table thead th:nth-child(2),
+  html[data-v2] .lg-page .lg-table thead th:nth-child(3),
+  html[data-v2] .lg-page .lg-table thead th:nth-child(5),
+  html[data-v2] .lg-page .lg-table thead th:nth-child(6),
+  html[data-v2] .lg-page .lg-table tbody td:nth-child(2),
+  html[data-v2] .lg-page .lg-table tbody td:nth-child(3),
+  html[data-v2] .lg-page .lg-table tbody td:nth-child(5),
+  html[data-v2] .lg-page .lg-table tbody td:nth-child(6) {
+    display: none;
+  }
+  html[data-v2] .lg-page .lg-table tbody td:last-child {
+    max-width: none;
+    font-size: var(--fs-meta);
+  }
+}

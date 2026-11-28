@@ -1,0 +1,203 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   tokens.css —— 设计语言 v2 的唯一来源（W1 第一步，2026-10-28）
+
+   【它解决什么】
+     改造前：颜色 / 字号 / 间距 / 断点分散在 12 个 CSS 文件里，`base.css` 写着
+     「字号七档、文字八色、断点三档」，但实测 12px×267、10px×10、9px×2、11 套断点、
+     105 处 !important —— 规范写了，没人能执行。
+     现在：**所有视觉常量只在这里定义一次**，页面与组件一律 var() 引用。
+     `scripts/css-guard.mjs` 会扫描 tokens.css 之外的硬编码并做棘轮（只许变少）。
+
+   【命名为什么不复用旧名】
+     旧变量（--bg / --panel / --text / --fs-12 …）已经被 4 层覆盖逻辑引用，
+     直接改值会一次性改动全站、无法逐页回滚。⇒ 新名全部另起（--surface / --t1 /
+     --fs-data …），**旧名一个都不动**；某页迁移完成后再删该页对旧名的引用。
+     迁移映射见文件末尾「旧名 → 新名」。
+
+   【三条铁律（违反其一，视觉必然漂回旧样）】
+     ① 只准用本文件的取值：字号 7 档、间距 7 档、断点 3 档、文本色 3 档 + 1 装饰档。
+     ② `--up/--down` 只表达「价格方向」；分位/热度用强度阶梯 `--s0…--s4`；
+        状态用 `--ok/--deny/--warn` —— 三套语义互不借色。
+     ③ 动效只允许 transform / opacity，时长只取 4 档，且必须有触发者（数据变化或用户动作）。
+
+   【怎么接】
+     已挂在 `src/main.tsx` 最前（tokens）与最后（primitives）。迁移中的页面根节点加
+     `className="v2-scope"` 即启用 v2 排版基线，不需要动 html/body。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── 表面 4 层 ─────────────────────────────────────────────────────────
+     层级只用「表面 + 1px 发丝线」表达，不靠阴影堆叠（旧版 panel-2 到处用，
+     结果所有卡片一样重）。 */
+  --surface-0: #080c14; /* 页面底 */
+  --surface-1: #0d1522; /* 卡片 */
+  --surface-2: #111a29; /* 卡内次级面（表格行、输入框、节点） */
+  --surface-3: #16202f; /* hover / 选中面 */
+  --line: #1b2638;      /* 结构线：卡片边框、表格表头下沿 */
+  --line-soft: #141d2b; /* 分隔线：行与行、卡头与卡身 */
+
+  /* ── 文本：3 档承载信息 + 1 档纯装饰 ────────────────────────────────────
+     实测对比度（底色 #0d1522）：15.8 / 8.3 / 5.4 —— 三档均过 WCAG AA(4.5:1)。
+     --t4 只有 3.4，**不得承载文字信息**，只用于分隔线、图标描边、禁用态。
+     （旧版把 --text-faint 6.0 与 --th-text 3.2 混着当"灰字"用，表头因此不达标。） */
+  --t1: #e9eff8; /* 主：数值、标题、选中项 */
+  --t2: #9fb0c9; /* 次：正文、名称、说明 */
+  --t3: #7c8da6; /* 三：单位、时间、表头、提示 —— 信息性文字的下限 */
+  --t4: #5d6c84; /* 装饰：分隔线、描边、禁用态（不承载信息） */
+
+  /* ── 语义 A：方向（只给价格与涨跌幅）────────────────────────────────────
+     红涨绿跌（A 股口径）。除此之外任何地方借这两个色，都会让分位数被读成涨跌。 */
+  --up: #f2564d;
+  --down: #1fc98b;
+  --flat: #8b9ab1;
+
+  /* 数据管道主视觉主题色（圆环扇区填充 / 连线发光）；v1.1.70 从 pipeline.css
+     硬编码收口到此，避免 css-guard 棘轮计数虚高。 */
+  --cyan: #22d3ee;
+  --cyan-a55: color-mix(in srgb, var(--cyan) 55%, transparent);
+
+  /* ── 语义 B：强度（分位 / 热度 / 密度专用）──────────────────────────────
+     单色明度阶梯 + 内嵌条形；与涨跌色完全隔离。 */
+  --s0: #1b2638;
+  --s1: #24354f;
+  --s2: #2f4a70;
+  --s3: #3c6494;
+  --s4: #4d8be0;
+
+  /* ── 语义 C：状态 ─────────────────────────────────────────────────────── */
+  --ok: #2fbf8f;   /* 通过 / 在线 */
+  --warn: #d9a441; /* 警示 / 需要人看一眼（全站唯一金色，不做装饰） */
+  --deny: #8a94a8; /* 未通过 / 停用 */
+  --info: #4d8be0; /* 信息 / 链接 / 选中 */
+
+  /* ── 中性白/黑的透明度（旧层里 60% 的"发丝线/淡底/阴影"都是这几档）──────── */
+  --white: #fff;
+  --black: #000;
+  --white-a02: rgba(255, 255, 255, 0.02);
+  --white-a03: rgba(255, 255, 255, 0.03);
+  --white-a04: rgba(255, 255, 255, 0.04);
+  --white-a05: rgba(255, 255, 255, 0.05);
+  --white-a06: rgba(255, 255, 255, 0.06);
+  --black-a25: rgba(0, 0, 0, 0.25);
+  --black-a35: rgba(0, 0, 0, 0.35);
+  --black-a45: rgba(0, 0, 0, 0.45);
+
+  /* ── 语义色的透明度派生（页面里禁止再写 rgba 字面量）──────────────────
+     `color-mix` 从语义色算出同色相的透明层，换主色时所有淡底一起跟着变。 */
+  --info-a05: color-mix(in srgb, var(--info) 5%, transparent);
+  --info-a06: color-mix(in srgb, var(--info) 6%, transparent);
+  --info-a07: color-mix(in srgb, var(--info) 7%, transparent);
+  --info-a12: color-mix(in srgb, var(--info) 12%, transparent);
+  --info-a20: color-mix(in srgb, var(--info) 20%, transparent);
+  --info-a45: color-mix(in srgb, var(--info) 45%, transparent);
+  --info-a50: color-mix(in srgb, var(--info) 50%, transparent);
+  --info-a55: color-mix(in srgb, var(--info) 55%, transparent);
+  --info-a60: color-mix(in srgb, var(--info) 60%, transparent);
+  --warn-a03: color-mix(in srgb, var(--warn) 3%, transparent);
+  --warn-a16: color-mix(in srgb, var(--warn) 16%, transparent);
+  --warn-a50: color-mix(in srgb, var(--warn) 50%, transparent);
+  /* 交互态与强调文字（页面里不许再写十六进制） */
+  --line-hover: #2b3d57;
+  --surface-hover: #12203a;
+  --on-up-bg: #f0d9a4;
+  --on-info-bg: #d5e4f8;
+  --on-info-bg-strong: #cfe0f7;
+  --gold-text: #e0b64c;
+  /* 弹层阴影（整站只此一枚，别处用 var） */
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  /* ── 字阶 7 档 ──────────────────────────────────────────────────────────
+     11 只给拉丁大写微标签（PE / MA20 / ROI），中文最小 12（旧版 9px/10px 已废）。 */
+  --fs-micro: 11px;
+  --fs-meta: 12px;
+  --fs-data: 13px;
+  --fs-sub: 15px;
+  --fs-sec: 20px;
+  --fs-lg: 28px;
+  --fs-hero: 34px;
+  --lh-tight: 1.2;
+  --lh-data: 1.5;
+  --lh-body: 1.75;
+
+  /* ── 间距 7 档（8pt 网格，允许 4px 半步）──────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* ── 形状 ──────────────────────────────────────────────────────────────
+     同一屏最多两种圆角：容器 10、控件 4。胶囊 999 只给状态标签。 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  /* ── 字体 ────────────────────────────────────────────────────────────── */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-num: Bahnschrift, 'DIN Alternate', 'Segoe UI', ui-sans-serif, sans-serif;
+
+  /* ── 动效 4 档 ─────────────────────────────────────────────────────────
+     只动 transform / opacity。点不动的位置不做动画（避免与 hover 抢属性）。 */
+  --d-micro: 120ms; /* hover、按下 */
+  --d-ui: 200ms;    /* 展开、切换、高亮 */
+  --d-enter: 320ms; /* 面板进入、行插入 */
+  --d-tick: 320ms;  /* 价格闪变、数值滚动 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── 布局度量（三栏壳）─────────────────────────────────────────────────
+     断点只有 3 个：≥1280 三栏 / 768–1279 两栏 / <768 单列。
+     旧版有 3 个媒体断点值（767/1023/620，共 55 处）+ 9 个组件级 max-width 阈值
+     （1680/1060/1000/560/520/480/420/380/180）同时在生效，实际布局变化点超过 10 个；
+     迁移中一律改成 3 个媒体断点 + minmax/clamp，不再写固定阈值。 */
+  --rail-w: 208px;
+  --stream-w: 320px;
+  --detail-w: 344px;
+  --gutter: 16px;
+  --shell-max: 1560px;
+  --bp-tablet: 1279px;
+  --bp-rail: 1023px;
+  --bp-mobile: 767px;
+  --touch-min: 40px; /* 触控下限（分页/导航等点按目标） */
+
+  /* ── z-index（旧版散落 1/2/3/9/10/99，弹层互相压）────────────────────── */
+  --z-base: 0;
+  --z-sticky: 10;   /* 表头、工具栏 */
+  --z-rail: 20;     /* 侧栏 / 移动端标签条 */
+  --z-topbar: 30;   /* 顶栏 */
+  --z-drawer: 40;   /* 详情抽屉 */
+  --z-overlay: 50;  /* 遮罩 */
+
+  /* ── 焦点环（键盘可达性的唯一来源）──────────────────────────────────── */
+  --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px rgba(77, 139, 224, 0.55);
+}
+
+/* ── 迁移开关：给一个页面根节点加 .v2-scope 即启用 v2 排版基线 ────────────
+   不动 html/body，逐页可回滚（删一个 className 即回旧样式）。 */
+.v2-scope {
+  font-family: var(--font-ui);
+  font-size: var(--fs-data);
+  line-height: var(--lh-data);
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   旧名 → 新名（迁移对照，仅注释，不生成别名）
+   ──────────────────────────────────────────────────────────────────────────
+   --bg          → --surface-0        --panel        → --surface-1
+   --panel-2     → --surface-2        --border       → --line
+   --text        → --t1               --text-dim     → --t2
+   --text-faint  → --t3（信息）/ --t4（装饰）  --th-text → --t3
+   --fs-12       → --fs-meta          --fs-13        → --fs-data
+   --fs-14       → --fs-data          --fs-16        → --fs-sub
+   --fs-20       → --fs-sec           --fs-24        → --fs-lg
+   --radius      → --radius-md        --gold         → --warn
+   --dur-micro/ui/enter/reveal        → --d-micro / --d-ui / --d-enter / --d-tick
+   --shell-max（1440）                → --shell-max（1560）
+   --bp-tablet（1023）/ --bp-mobile（767）→ --bp-rail / --bp-mobile（另加 --bp-tablet=1279）
+   ══════════════════════════════════════════════════════════════════════════ */

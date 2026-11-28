@@ -1,0 +1,73 @@
+{
+  "version": "factor-gate/1",
+  "generated_at": "2026-10-20T22:42:10",
+  "design": [
+    "2024-01-01",
+    "2025-12-31"
+  ],
+  "holdout": [
+    "2026-01-01",
+    "2026-10-20"
+  ],
+  "k": 20,
+  "plate": 45,
+  "engine": "D:\\QuantTrader quant_trader.research.ICFramework",
+  "rule": {
+    "min_abs_icir": 0.3,
+    "need_same_sign": true
+  },
+  "factors": [
+    {
+      "name": "momentum_20",
+      "label": "动量",
+      "direction": "lower_is_better",
+      "full_icir": 0.114,
+      "design_icir": 0.175,
+      "holdout_icir": -0.139,
+      "verdict": "不通过",
+      "gate": "不通过",
+      "reason": "设计段与留出段反号（+0.175 / -0.139）→ 过拟合",
+      "sign_note": "设计段 ICIR 为正而设定是「值小=优」→ 该段按现方向用是反指",
+      "evidence": "研究线 ICFramework 实跑（2024-01-01~2025-12-31 设计 / 2026-01-01~2026-10-20 留出，K=20，池 45 只）"
+    },
+    {
+      "name": "ma_position_20",
+      "label": "均线位置",
+      "direction": "lower_is_better",
+      "full_icir": 0.107,
+      "design_icir": 0.162,
+      "holdout_icir": -0.052,
+      "verdict": "不通过",
+      "gate": "不通过",
+      "reason": "设计段与留出段反号（+0.162 / -0.052）→ 过拟合",
+      "sign_note": "设计段 ICIR 为正而设定是「值小=优」→ 该段按现方向用是反指",
+      "evidence": "研究线 ICFramework 实跑（2024-01-01~2025-12-31 设计 / 2026-01-01~2026-10-20 留出，K=20，池 45 只）"
+    },
+    {
+      "name": "amount_ratio_5_20",
+      "label": "量能比",
+      "direction": "higher_is_better",
+      "full_icir": 0.072,
+      "design_icir": 0.053,
+      "holdout_icir": 0.186,
+      "verdict": "不通过",
+      "gate": "不通过",
+      "reason": "同号但强度不足（max|ICIR|=0.186 < 0.3）",
+      "sign_note": "",
+      "evidence": "研究线 ICFramework 实跑（2024-01-01~2025-12-31 设计 / 2026-01-01~2026-10-20 留出，K=20，池 45 只）"
+    },
+    {
+      "name": "volatility_20",
+      "label": "年化波动率",
+      "direction": "lower_is_better",
+      "full_icir": -0.204,
+      "design_icir": -0.093,
+      "holdout_icir": -0.45,
+      "verdict": "通过",
+      "gate": "通过",
+      "reason": "同号且强（-0.093 / -0.450，max|ICIR|=0.450）",
+      "sign_note": "",
+      "evidence": "研究线 ICFramework 实跑（2024-01-01~2025-12-31 设计 / 2026-01-01~2026-10-20 留出，K=20，池 45 只）"
+    }
+  ]
+}
