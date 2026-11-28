@@ -1,18 +1,24 @@
 // 数字/行情格式化工具（A股红涨绿跌约定）
+import { beijingParts } from './tradingCalendar';
 
 /** 两位补零 */
 const _p2 = (n: number) => String(n).padStart(2, '0');
 
-/** `2026年10月10日` */
+const isValidDate = (d: Date | null | undefined): d is Date =>
+  Boolean(d && !Number.isNaN(d.getTime()));
+
+/** `2026年10月10日`（固定按北京时间 UTC+8） */
 export function fmtYmd(d: Date | null | undefined): string {
-  if (!d) return '--';
-  return `${d.getFullYear()}年${_p2(d.getMonth() + 1)}月${_p2(d.getDate())}日`;
+  if (!isValidDate(d)) return '--';
+  const { year, month, date } = beijingParts(d);
+  return `${year}年${_p2(month)}月${_p2(date)}日`;
 }
 
-/** `15:27` —— 只时分，用于「同一天内」的辅助显示 */
+/** `15:27` —— 只时分，用于「同一天内」的辅助显示（固定按北京时间 UTC+8） */
 export function fmtHm(d: Date | null | undefined): string {
-  if (!d) return '--';
-  return `${_p2(d.getHours())}:${_p2(d.getMinutes())}`;
+  if (!isValidDate(d)) return '--';
+  const { hour, minute } = beijingParts(d);
+  return `${_p2(hour)}:${_p2(minute)}`;
 }
 
 /**
@@ -35,15 +41,16 @@ export function ymdLocal(ts: number = Date.now()): string {
   return new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-/** `10-16 08:26` —— 移动端顶栏专用短格式（MM-DD HH:MM）
+/** `10-16 08:26` —— 移动端顶栏专用短格式（MM-DD HH:MM，固定按北京时间 UTC+8）
  *
- *  ⚠️ 2026-10-16 任务卡：390px 视口顶栏放不下完整年月日，
+ *  ⚠️ 2026-10-16 任务卡：390px 视口视栏放不下完整年月日，
  *  数据时间在手机上缩为本格式；桌面端（>620px）仍用 fmtDateTime 完整年月日。
  *  两者都在 Header.tsx 里渲染，由 CSS 断点切换可见性（不跑 matchMedia）。
  */
 export function fmtMdHm(d: Date | null | undefined): string {
-  if (!d) return '--';
-  return `${_p2(d.getMonth() + 1)}-${_p2(d.getDate())} ${fmtHm(d)}`;
+  if (!isValidDate(d)) return '--';
+  const { month, date, hour, minute } = beijingParts(d);
+  return `${_p2(month)}-${_p2(date)} ${_p2(hour)}:${_p2(minute)}`;
 }
 
 /** `2026年10月10日 15:27` —— **用户可见的时间戳统一用这个**
@@ -53,9 +60,9 @@ export function fmtMdHm(d: Date | null | undefined): string {
  *     而「行情更新于」这类时间戳是判断数据新旧的唯一依据。
  *
  *  ⚠️ **不要用 `toLocaleTimeString`** —— 它受浏览器 locale 影响，
- *     且不带日期。这里手工拼，保证任何环境下格式一致。 */
+ *     且不带日期。这里固定按北京时间 UTC+8 手工拼，保证任何环境下格式一致。 */
 export function fmtDateTime(d: Date | null | undefined): string {
-  if (!d) return '--';
+  if (!isValidDate(d)) return '--';
   return `${fmtYmd(d)} ${fmtHm(d)}`;
 }
 
@@ -80,22 +87,21 @@ export function staleDateBadge(date: string | undefined, today: string): string 
   return date && date !== today ? date : '';
 }
 
-/** 相对今天判断是否同一天 —— 同一天只显示时分，跨天必须带年月日 */
+/** 相对今天判断是否同一天（固定按北京时间 UTC+8）—— 同一天只显示时分，跨天必须带年月日 */
 export function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear()
-    && a.getMonth() === b.getMonth()
-    && a.getDate() === b.getDate();
+  if (!isValidDate(a) || !isValidDate(b)) return false;
+  return beijingParts(a).ymd === beijingParts(b).ymd;
 }
 
-/** 智能时间戳：今天显示 `15:27`，其他天显示 `10月9日 15:27`
+/** 智能时间戳：今天显示 `15:27`，其他天显示 `10月9日 15:27`（固定按北京时间 UTC+8）
  *
  *  用在**频繁刷新**的地方（行情每 10 秒刷一次）——
  *  同一天内刷一次「年月日」太啰嗦，但跨天必须能看出来。 */
-export function fmtSmart(d: Date | null | undefined): string {
-  if (!d) return '--';
-  const now = new Date();
+export function fmtSmart(d: Date | null | undefined, now: Date = new Date()): string {
+  if (!isValidDate(d)) return '--';
   if (isSameDay(d, now)) return fmtHm(d);
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${fmtHm(d)}`;
+  const { month, date } = beijingParts(d);
+  return `${month}月${date}日 ${fmtHm(d)}`;
 }
 
 export function fmtPrice(v: number): string {

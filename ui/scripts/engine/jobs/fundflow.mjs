@@ -40,16 +40,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { beijingYmd as ymd } from '../lib/beijingTime.mjs';
 
 /** 金额取整到元：小数位对展示和因子都没意义，去掉能省 ~15% 体积 */
 const yuan = (v) => (Number.isFinite(v) ? Math.round(v) : null);
 /** 百分比保留 4 位（与 fundamentals 同精度） */
 const pct4 = (v) => (Number.isFinite(v) ? Math.round(v * 10000) / 10000 : null);
-
-const ymd = (d) => {
-  const p = (n) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-};
 
 export async function run(ctx) {
   const now = ctx.now || new Date();

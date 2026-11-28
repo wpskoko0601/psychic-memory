@@ -21,9 +21,9 @@ export default defineConfig(({ command }) => {
   // 用插件在 transform（dev/build 的源码阶段）与 generateBundle（兜底）双处替换。
   // 格式与 inline.mjs 约定一致（2026-10-10 用户拍板中文年月日），
   // probe-artifact 的 D 判据认「构建 2026年10月23日」这种连续文本。
-  const p = (n) => String(n).padStart(2, '0');
-  const d = new Date();
-  const stamp = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const p = (n: number) => String(n).padStart(2, '0');
+  const d = new Date(Date.now() + 8 * 3600_000);
+  const stamp = `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日 ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
   /** 两个占位符一起换：版本号与构建戳总是一起出现在页脚（`v1.1.0 · 构建 …`），
    *  分两处换必然有一处漏 —— 漏了页脚就显示字面量 `__APP_VERSION__`。 */
   const subst = (s: string) => s.split('__BUILD_TS__').join(stamp).split('__APP_VERSION__').join(APP_VERSION);
@@ -49,8 +49,8 @@ export default defineConfig(({ command }) => {
     base: './',
     plugins: [react(), buildStampPlugin],
     server: {
-      host: true,
-      port: 5173,
+      host: '0.0.0.0',
+      port: 3000,
       proxy: {
         // 开发环境可选的反代通道（部分网络下直连被拦截时启用）
         '/em': {
@@ -73,7 +73,22 @@ export default defineConfig(({ command }) => {
     build: {
       outDir: 'dist',
       emptyOutDir: false, // dist 内单文件版可能被浏览器占用导致清空失败，改为覆盖写入
-      chunkSizeWarningLimit: 3000
+      chunkSizeWarningLimit: 1200,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/echarts') || id.includes('node_modules/zrender')) {
+              return 'vendor-echarts';
+            }
+            if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
+              return 'vendor-react';
+            }
+            if (id.includes('/src/data/stockList') || id.includes('/src/data/industryMap')) {
+              return 'market-dict';
+            }
+          }
+        }
+      }
     }
   };
 });

@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { beijingWeekday, beijingYmd, beijingHhmm } from './lib/beijingTime.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const OUT = path.join(ROOT, '_cache', '_103');
@@ -40,25 +41,21 @@ function marketHolidays() {
 }
 const HOLIDAYS = marketHolidays();
 const isTradeDay = (d) => {
-  const wd = d.getDay();
+  const wd = beijingWeekday(d);
   if (wd === 0 || wd === 6) return false;
-  const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  return !HOLIDAYS.has(ymd);
+  return !HOLIDAYS.has(beijingYmd(d));
 };
-const ymdLocal = (d) =>
-  d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function baseTradingDate() {
   const argDate = (process.argv.find((a) => a.startsWith('--date=')) || '').split('=')[1];
   if (/^\d{4}-\d{2}-\d{2}$/.test(argDate || '')) {
-    const [y, m, d] = argDate.split('-').map(Number);
-    return ymdLocal(new Date(y, m - 1, d));
+    return argDate;
   }
-  const now = new Date();
+  const nowMs = Date.now();
   for (let i = 0; i < 10; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    if (isTradeDay(d)) return ymdLocal(d);
+    const d = new Date(nowMs - i * 86400_000);
+    if (isTradeDay(d)) return beijingYmd(d);
   }
-  return ymdLocal(now);
+  return beijingYmd(new Date(nowMs));
 }
 const BASE_DATE = baseTradingDate();
 console.log('  · 构造基准日（虚拟时钟）= ' + BASE_DATE);
@@ -196,7 +193,7 @@ fs.writeFileSync(path.join(OUT, 'sim-report.json'), JSON.stringify(report, null,
 
 for (const r of results) {
   console.log((r.ok ? '✓' : '✗') + ' ' + r.scenario + ' · ' + r.desc);
-  if (r.heartbeat) console.log('   心跳 ' + r.heartbeat.n + ' 跳 · 最大间隔 ' + r.heartbeat.maxGapMin + ' 分钟 · ' + new Date(r.heartbeat.first).toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5) + '→' + new Date(r.heartbeat.last).toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5));
+  if (r.heartbeat) console.log('   心跳 ' + r.heartbeat.n + ' 跳 · 最大间隔 ' + r.heartbeat.maxGapMin + ' 分钟 · ' + beijingHhmm(new Date(r.heartbeat.first)) + '→' + beijingHhmm(new Date(r.heartbeat.last)));
   if (r.state && r.state.sample) console.log('   state ' + r.state.bytes + 'B · ' + r.state.jobs + ' 个 job · 缺字段 ' + (r.state.miss.length ? r.state.miss.join(',') : '无'));
   if (r.runs) console.log('   实跑 ' + r.runs.ran.join('/') + ' · 失败 ' + r.runs.fails);
   if (r.scenario === 'late') console.log('   call-auction 状态 = ' + r.absentJob + '（期望 absent）');

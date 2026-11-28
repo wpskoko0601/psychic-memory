@@ -17,7 +17,7 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { gzipSync, brotliCompressSync, constants as zlibConst } from 'node:zlib';
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 /* 自有大模型密钥托管与转发（2026-10-26，#38）：key 存服务端，前端一次都拿不到明文 */
 import { handleLlm } from './llm.mjs';
 
@@ -35,9 +35,7 @@ const HOST = '0.0.0.0';
  */
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'no-referrer',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+  'Referrer-Policy': 'no-referrer'
 };
 
 /** 允许**跨站**调用中转接口的来源。本机与本站永远放行；额外来源用 ALLOW_ORIGINS 覆盖（逗号分隔）。 */
@@ -58,7 +56,7 @@ const ALLOW_ORIGINS = new Set(
  *  代价说清：*.app.workbuddy.host 通配意味着同平台其他子域也能调中转 —— 但它们本来也只能
  *  转到 ALLOWED_HOSTS 里的公开行情源，且仍受每 IP 令牌桶约束，危害有限；要收紧就把
  *  SUFFIXES 换成精确域名（ALLOW_ORIGINS 可追加，不必改代码）。 */
-const BUILTIN_ORIGIN_SUFFIXES = ['.app.workbuddy.host'];
+const BUILTIN_ORIGIN_SUFFIXES = ['.app.workbuddy.host', '.run.app', '.aistudio.google.com', '.googleusercontent.com'];
 
 /** 有 Origin 才校验（curl / 同源 fetch 没有这个头）；带 Origin 的必须是本站或白名单。 */
 function originAllowed(req) {
@@ -69,8 +67,9 @@ function originAllowed(req) {
     const u = new URL(o);
     /* 发布域名（含平台通配子域）：不依赖 Host 头，网关改写也不误伤 */
     if (u.protocol === 'https:' && BUILTIN_ORIGIN_SUFFIXES.some((s) => u.hostname.endsWith(s))) return true;
-    /* 本地/自托管：Origin.host 与 Host 一致即放行（开发与单机部署仍走这条） */
-    return u.host === String(req.headers.host || '');
+    /* 本地/自托管：Origin.host 与 Host 或 x-forwarded-host 一致即放行 */
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    return u.host === reqHost;
   } catch {
     return false;
   }
@@ -126,8 +125,11 @@ function publicState(buf) {
         state: v.state,
         lastOkDate: v.lastOkDate || null,
         lastOkAt: v.lastOkAt || null,
-        /* digest 可能夹带本机路径（如 data\shadow\x.jsonl）与失败原文：删盘符路径后再截断 */
-        digest: String(v.digest || '').replace(/[A-Za-z]:\\[^\s"',，）)]*/g, '').slice(0, 80)
+        /* digest 与 reason 可能夹带本机路径：删盘符路径和 POSIX 家目录前缀后再截断 */
+        digest: String(v.digest || '').replace(/[A-Za-z]:\\[^\s"',，）)]*/g, '').slice(0, 80),
+        reason: v.reason
+          ? String(v.reason).replace(/[A-Za-z]:\\[^\s"',，）)]*/g, '').replace(/\/(?:app|home|Users|tmp)\/[^\s"',，）)]*/g, '').slice(0, 80)
+          : undefined
       };
     }
     return {
@@ -169,14 +171,18 @@ const ALLOWED_HOSTS = new Set([
 /** 上游超时：比前端 12s 略短，让前端先超时也不至于干等两轮 */
 const UPSTREAM_TIMEOUT = 10000;
 
-/** 微缓存：多个访客轮询同一接口时合并打到上游（行情 3 秒内算新鲜） */
+/** 微缓存：多个访客轮询同一接口时合并打到上游（行情 3 秒内算新鲜，容灾陈旧缓存保留 5 分钟） */
 const CACHE_TTL = 3000;
+const STALE_CACHE_TTL = 5 * 60 * 1000;
 const cache = new Map(); // key → { t, status, body }
 
-function cacheGet(key) {
+function cacheGet(key, allowStale = false) {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.t < CACHE_TTL) return hit;
-  if (hit) cache.delete(key);
+  if (!hit) return null;
+  const age = Date.now() - hit.t;
+  if (age < CACHE_TTL) return { ...hit, stale: false };
+  if (allowStale && age < STALE_CACHE_TTL && hit.status === 200) return { ...hit, stale: true };
+  if (age >= STALE_CACHE_TTL) cache.delete(key);
   return null;
 }
 
@@ -185,7 +191,15 @@ function cachePut(key, status, body) {
   cache.set(key, { t: Date.now(), status, body });
 }
 
-async function proxyQuote(target, res) {
+function corsHeaders(req) {
+  const origin = String(req?.headers?.origin || '');
+  if (origin && originAllowed(req)) {
+    return { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
+  }
+  return {};
+}
+
+async function proxyQuote(req, target, res) {
   let u;
   try {
     u = new URL(target);
@@ -200,7 +214,7 @@ async function proxyQuote(target, res) {
   const key = u.href;
   const hit = cacheGet(key);
   if (hit) {
-    res.writeHead(hit.status, proxyHeaders(hit.status));
+    res.writeHead(hit.status, proxyHeaders(req, hit.status));
     res.end(decodeText(hit.body, u));
     return;
   }
@@ -217,22 +231,28 @@ async function proxyQuote(target, res) {
     });
     const body = Buffer.from(await r.arrayBuffer());
     cachePut(key, r.status, body);
-    res.writeHead(r.status, proxyHeaders(r.status));
+    res.writeHead(r.status, proxyHeaders(req, r.status));
     res.end(decodeText(body, u));
   } catch (e) {
-    res.writeHead(502, proxyHeaders(502));
+    const stale = cacheGet(key, true);
+    if (stale) {
+      res.writeHead(200, { ...proxyHeaders(req, 200), 'X-Cache-State': 'stale' });
+      res.end(decodeText(stale.body, u));
+      return;
+    }
+    res.writeHead(502, proxyHeaders(req, 502));
     res.end('upstream error: ' + String(e?.message || e).slice(0, 120));
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** 原样透传字节（GBK 解码在前端做），并放开 CORS 以防站点被嵌到别的域下访问 */
-function proxyHeaders(status) {
+/** 统一返回解码后文本，CORS 按 originAllowed 白名单回写（不对外站开放通配符 *） */
+function proxyHeaders(req, status) {
   return {
     'Content-Type': status === 200 ? 'text/plain; charset=utf-8' : 'text/plain',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*'
+    ...corsHeaders(req)
   };
 }
 
@@ -273,6 +293,10 @@ async function fetchOne(target) {
     cachePut(u.href, r.status, body);
     return { u: target, ok: r.status === 200, status: r.status, text: decodeText(body, u) };
   } catch (e) {
+    const stale = cacheGet(u.href, true);
+    if (stale) {
+      return { u: target, ok: true, status: 200, stale: true, text: decodeText(stale.body, u) };
+    }
     return { u: target, ok: false, status: 502, text: 'upstream error: ' + String(e?.message || e).slice(0, 120) };
   } finally {
     clearTimeout(timer);
@@ -308,7 +332,7 @@ async function proxyBatch(req, res) {
     return;
   }
   if (!Array.isArray(urls) || urls.length === 0 || urls.length > BATCH_MAX) {
-    res.writeHead(400, proxyHeaders(400)).end('urls must be 1..' + BATCH_MAX);
+    res.writeHead(400, proxyHeaders(req, 400)).end('urls must be 1..' + BATCH_MAX);
     return;
   }
   const out = new Array(urls.length);
@@ -320,21 +344,19 @@ async function proxyBatch(req, res) {
     }
   };
   await Promise.all(Array.from({ length: Math.min(BATCH_CONCURRENCY, urls.length) }, () => worker()));
-  /* 【必须压缩】全市场 83 批报价的解码文本约 1MB，但内容高度重复（同样字段、同样价格区间），
-   * gzip 能压到 1/6 左右。弱网下这一条直接决定用户盯着「加载中」几秒还是几十秒 ——
-   * 实测弱网（200kbps）不压缩要 20 多秒，压缩后几秒。 */
   sendText(req, res, JSON.stringify({ results: out }), 'application/json; charset=utf-8');
 }
 
 /** 统一的文本响应：能压就压（浏览器 fetch 会自动解压），压不动就原样发。 */
-function sendText(req, res, text, contentType) {
+function sendText(req, res, text, contentType, extraHeaders = {}) {
   const buf = Buffer.from(text, 'utf8');
   const wantsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   const base = {
     'Content-Type': contentType,
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*',
-    Vary: 'Accept-Encoding'
+    ...corsHeaders(req),
+    ...extraHeaders,
+    Vary: 'Accept-Encoding, Origin'
   };
   if (wantsGzip && buf.length > 1024) {
     const gz = gzipSync(buf);
@@ -398,7 +420,7 @@ function mapSectorRow(up) {
 }
 
 async function sectorSnapshot() {
-  if (sectorCache && Date.now() - sectorCache.t < SECTOR_CACHE_TTL) return sectorCache.payload;
+  if (sectorCache && Date.now() - sectorCache.t < SECTOR_CACHE_TTL) return { payload: sectorCache.payload, stale: false };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), UPSTREAM_TIMEOUT);
   try {
@@ -410,8 +432,6 @@ async function sectorSnapshot() {
     const j = await r.json();
     const raw = j && j.data && Array.isArray(j.data.data) ? j.data.data : [];
     const rows = raw.map(mapSectorRow).filter((x) => x.code && x.name);
-    /* ⚠️ 空数组**必须当失败**：上游 code=-1 时返回 39 字节的空壳，
-     *   若当成成功就会让页面「实时数据 = 0 行」⇒ 整屏空白。宁可 502 让前端用快照。 */
     if (!rows.length) throw new Error('empty payload (upstream code=' + (j && j.code) + ')');
     const payload = {
       t: new Date().toISOString(),
@@ -420,7 +440,12 @@ async function sectorSnapshot() {
       rows
     };
     sectorCache = { t: Date.now(), payload };
-    return payload;
+    return { payload, stale: false };
+  } catch (e) {
+    if (sectorCache && Date.now() - sectorCache.t < STALE_CACHE_TTL) {
+      return { payload: { ...sectorCache.payload, stale: true }, stale: true };
+    }
+    throw e;
   } finally {
     clearTimeout(timer);
   }
@@ -567,9 +592,10 @@ const INDEX_CANDIDATES = [here + '../publish/index.html', here + '../dist/index.
 const BUILD_LOCK = here + '../_cache/.build.lock';
 const MIN_INDEX_BYTES = 200 * 1024; // 单文件版 ~2MB；低于 200KB 一定不是完整产物
 
-/** 完整性判定：开头 DOCTYPE + 结尾 </html> + 体量下限，三条全中才算完整 */
-function looksComplete(buf) {
-  if (!buf || buf.length < MIN_INDEX_BYTES) return false;
+/** 完整性判定：开头 DOCTYPE + 结尾 </html>（单文件版需满足体量下限；标准 Vite dist 允许较小入口） */
+function looksComplete(buf, candidatePath = '') {
+  if (!buf || buf.length < 256) return false;
+  if (candidatePath.includes('publish') && buf.length < MIN_INDEX_BYTES) return false;
   if (!/^\s*<!DOCTYPE html/i.test(buf.toString('utf8', 0, 512))) return false;
   const tailLen = Math.min(2048, buf.length);
   return /<\/html>\s*$/i.test(buf.toString('utf8', buf.length - tailLen));
@@ -594,7 +620,7 @@ async function readIndex() {
   for (const p of INDEX_CANDIDATES) {
     try {
       const buf = await readFile(p);
-      if (!looksComplete(buf)) continue; // 半截/残缺：换下一份候选（dist 兜底）
+      if (!looksComplete(buf, p)) continue; // 半截/残缺：换下一份候选（dist 兜底）
       lastGoodIndex = buf;
       return { html: buf, stale: false, why: locked ? 'build-lock-read' : 'fresh' };
     } catch {
@@ -668,12 +694,11 @@ function sendIndex(req, res, html, staleWhy = '') {
        * ⚠️ 这两个域是页面**原本就有的依赖**（没有 CSP 时也是这么加载的）⇒ 不新增风险面。
        * ⚠️ 拆包外置后，真正的修复是把这两个 JSONP 改成「后端中转 + fetch」（同 /api/q），
        *    那时就能把 script-src 收回 'self'。 */
-      "script-src 'self' 'unsafe-inline' https://money.finance.sina.com.cn https://datacenter-web.eastmoney.com; " +
+      "script-src 'self' 'unsafe-inline'; " +
       "style-src 'self' 'unsafe-inline'; " +
       "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; " +
-      "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      "object-src 'none'; base-uri 'self'; form-action 'self'",
     'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
     ...state
   };
@@ -721,11 +746,17 @@ function sendIndex(req, res, html, staleWhy = '') {
  *   - 本机回环直连（无 X-Real-IP）不挡：健康检查、引擎自检照旧。
  */
 const GATE_PASSWORD = String(process.env.GATE_PASSWORD || '').trim();
-const GATE_SECRET = String(process.env.GATE_SECRET || '').trim() || ('quant-gate:' + GATE_PASSWORD);
+const GATE_SECRET = String(process.env.GATE_SECRET || '').trim() || randomBytes(32).toString('hex');
 const GATE_COOKIE = 'qz_gate';
 const GATE_DAYS = 180;
-const GATE_OPEN = new Set(['/api/q', '/api/batch', '/api/sector']);
+const GATE_OPEN = new Set(['/api/q', '/api/batch', '/api/sector', '/api/calendar', '/api/health']);
 const GATE_FAILS = new Map(); // ip -> { n, t }：连续错口令计数（15 分钟内 8 次就锁）
+
+function safeEqualStr(a, b) {
+  const ha = createHash('sha256').update(String(a || '')).digest();
+  const hb = createHash('sha256').update(String(b || '')).digest();
+  return timingSafeEqual(ha, hb);
+}
 
 function gateSign(exp) {
   return createHmac('sha256', GATE_SECRET).update(String(exp)).digest('base64url');
@@ -745,11 +776,12 @@ function gateCookieOk(req) {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
-function gateSetCookie(res) {
+function gateSetCookie(req, res) {
   const exp = Date.now() + GATE_DAYS * 86400 * 1000;
   const val = encodeURIComponent(exp + '.' + gateSign(exp));
-  res.setHeader('Set-Cookie',
-    GATE_COOKIE + '=' + val + '; Path=/; Max-Age=' + (GATE_DAYS * 86400) + '; HttpOnly; SameSite=Lax');
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.socket?.encrypted === true;
+  const attrs = isHttps ? 'HttpOnly; Secure; SameSite=None; Partitioned' : 'HttpOnly; SameSite=Lax';
+  res.setHeader('Set-Cookie', `${GATE_COOKIE}=${val}; Path=/; Max-Age=${GATE_DAYS * 86400}; ${attrs}`);
   return exp;
 }
 
@@ -799,29 +831,29 @@ function gateFailLocked(ip) {
   return !!b && b.n >= 8 && Date.now() - b.t < 15 * 60 * 1000;
 }
 
-/** 返回 true = 已处理（挡下或已写完响应）。 */
+/** 返回 { blocked: boolean, authenticated: boolean } */
 async function gate(req, res, url) {
-  if (!GATE_PASSWORD) return false;
+  if (!GATE_PASSWORD) return { blocked: false, authenticated: false };
 
   /* 本机回环直连（nginx 之外的内部调用：健康检查/引擎自检）不挡 */
   const realIp = req.headers['x-real-ip'] || req.headers['x-forwarded-for'];
   const sock = String(req.socket?.remoteAddress || '');
   const loopback = sock === '127.0.0.1' || sock === '::1' || sock === '::ffff:127.0.0.1';
-  if (!realIp && loopback) return false;
+  if (!realIp && loopback) return { blocked: false, authenticated: true };
 
   const path = url.pathname;
-  if (GATE_OPEN.has(path)) return false;
-  if (gateCookieOk(req)) return false;
-
-  /* 免密书签：/?k=<口令> → 种 Cookie 回首页 */
-  const k = url.searchParams.get('k');
-  if (k !== null && path === '/') {
-    if (k === GATE_PASSWORD) {
-      gateSetCookie(res);
-      res.writeHead(302, { Location: '/' });
-      res.end();
-      return true;
+  if (GATE_OPEN.has(path)) return { blocked: false, authenticated: gateCookieOk(req) };
+  if (gateCookieOk(req)) {
+    /* Cookie 鉴权写操作需要校验同源 Origin 或自定义请求头以防跨站提交 */
+    if (req.method !== 'GET' && req.method !== 'HEAD' && path.startsWith('/api/')) {
+      const hasCustom = !!req.headers['x-requested-with'];
+      if (!originAllowed(req) && !hasCustom) {
+        res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'csrf_origin_mismatch' }));
+        return { blocked: true, authenticated: false };
+      }
     }
+    return { blocked: false, authenticated: true };
   }
 
   /* 登录页 */
@@ -829,7 +861,7 @@ async function gate(req, res, url) {
     const bad = url.searchParams.get('bad');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(gatePage(bad ? '口令不对，再试一次。' : ''));
-    return true;
+    return { blocked: true, authenticated: false };
   }
 
   /* 提交口令 */
@@ -838,18 +870,18 @@ async function gate(req, res, url) {
     if (gateFailLocked(ip)) {
       res.writeHead(429, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(gatePage('错得太多，锁 15 分钟。'));
-      return true;
+      return { blocked: true, authenticated: false };
     }
     const raw = await readSmallBody(req);
     const p = new URLSearchParams(raw).get('p') || '';
-    if (p === GATE_PASSWORD) {
+    if (safeEqualStr(p, GATE_PASSWORD)) {
       GATE_FAILS.delete(ip);
-      gateSetCookie(res);
+      gateSetCookie(req, res);
       let next = url.searchParams.get('next') || '/';
       if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/__gate')) next = '/';
       res.writeHead(302, { Location: next });
       res.end();
-      return true;
+      return { blocked: true, authenticated: false };
     }
     const b = GATE_FAILS.get(ip) || { n: 0, t: Date.now() };
     b.n += 1;
@@ -857,21 +889,45 @@ async function gate(req, res, url) {
     GATE_FAILS.set(ip, b);
     res.writeHead(302, { Location: '/__gate?bad=1' });
     res.end();
-    return true;
+    return { blocked: true, authenticated: false };
   }
 
   /* 其余一律挡：接口 401 JSON，页面 302 去登录（带 next，登完回原页） */
   if (path.startsWith('/api/')) {
     res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
-    return true;
+    return { blocked: true, authenticated: false };
   }
   res.writeHead(302, { Location: '/__gate?next=' + encodeURIComponent(path + (url.search || '')) });
   res.end();
-  return true;
+  return { blocked: true, authenticated: false };
 }
 
 /* ---------------- 服务本体 ---------------- */
+
+const VITE_DEV = process.argv.includes('--dev') || process.env.VITE_DEV === '1';
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff'
+};
+let viteServer = null;
+if (VITE_DEV) {
+  const { createServer } = await import('vite');
+  viteServer = await createServer({
+    root: path.resolve(here, '..'),
+    server: { middlewareMode: true, hmr: false },
+    appType: 'spa'
+  });
+}
 
 http
   .createServer(async (req, res) => {
@@ -885,10 +941,11 @@ http
       }
     }
     /* 访问门（2026-11-26）：未登录挡在登录页/401，见上方 gate() 注释 */
-    if (await gate(req, res, url)) return;
-    /* /api/llm/* 先交给 llm.mjs（密钥托管 + 流式转发，仅本机可访问） */
+    const gateRes = await gate(req, res, url);
+    if (gateRes.blocked) return;
+    /* /api/llm/* 先交给 llm.mjs（密钥托管 + 流式转发） */
     try {
-      if (await handleLlm(req, res, url)) return;
+      if (await handleLlm(req, res, url, { gateAuthenticated: gateRes.authenticated })) return;
     } catch (e) {
       try {
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -905,7 +962,7 @@ http
         res.writeHead(400).end('missing u');
         return;
       }
-      await proxyQuote(target, res);
+      await proxyQuote(req, target, res);
       return;
     }
     if (url.pathname === '/api/batch') {
@@ -917,22 +974,44 @@ http
     if (url.pathname === '/api/sector') {
       if (blocked(req, res)) return;
       try {
-        const payload = await sectorSnapshot();
-        sendText(req, res, JSON.stringify(payload), 'application/json; charset=utf-8');
+        const { payload, stale } = await sectorSnapshot();
+        sendText(req, res, JSON.stringify(payload), 'application/json; charset=utf-8', stale ? { 'X-Cache-State': 'stale' } : {});
       } catch (e) {
-        res.writeHead(502, proxyHeaders(502));
+        res.writeHead(502, proxyHeaders(req, 502));
         res.end('sector upstream error: ' + String(e?.message || e).slice(0, 120));
       }
       return;
     }
     if (url.pathname === '/api/sector-valuation') {
       if (blocked(req, res)) return;
+      if (!VALUATION_TOKEN) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: false, reason: 'unconfigured', rows: [] }));
+        return;
+      }
       try {
         const payload = await valuationSnapshot();
         sendText(req, res, JSON.stringify(payload), 'application/json; charset=utf-8');
       } catch (e) {
-        res.writeHead(502, proxyHeaders(502));
+        res.writeHead(502, proxyHeaders(req, 502));
         res.end('valuation upstream error: ' + String(e?.message || e).slice(0, 120));
+      }
+      return;
+    }
+    if (url.pathname === '/api/calendar') {
+      try {
+        const csvPath = path.join(REPO_ROOT, 'src', 'quant', 'data', 'trade_calendar_holidays.csv');
+        const txt = fs.readFileSync(csvPath, 'utf8');
+        const holidays = txt
+          .split(/\r?\n/)
+          .slice(1)
+          .map((line) => line.split(',')[0]?.trim())
+          .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+        const years = holidays.map((d) => Number(d.slice(0, 4)));
+        const maxYear = years.length ? Math.max(...years) : 2026;
+        sendText(req, res, JSON.stringify({ ok: true, maxYear, holidays }), 'application/json; charset=utf-8');
+      } catch {
+        sendText(req, res, JSON.stringify({ ok: false, holidays: [] }), 'application/json; charset=utf-8');
       }
       return;
     }
@@ -1340,33 +1419,16 @@ http
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
-          'Access-Control-Allow-Origin': '*',
+          ...corsHeaders(req),
           'Content-Length': buf.length
         });
         res.end(buf);
       } catch {
-        res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-        res.end('{}');
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ absent: true }));
       }
       return;
     }
-    // 其余路径一律回单文件入口（单文件应用无路由，不需要静态目录）
-    /* ── catch-all 收紧（2026-11-06）────────────────────────────────────────
-     * 【毛病】本服务是「单文件应用」⇒ 除 /api 与 /engine 外**一律回 index.html**，
-     *   于是 `/robots.txt`、`/favicon.ico`、以及任何不存在的静态文件
-     *   **都吐 2 MB HTML** ⇒ ① 爬虫把整份 HTML 当页面索引（同一份 HTML 重复 N 个 URL）
-     *   ② 带宽白扔（每 miss 一次 = 2 MB）；实测线上 /robots.txt 与 /favicon.ico
-     *   都返回 2,003,652 B 的 HTML。
-     * 【修法·保守版】只动三类**明确不是页面路由**的请求：
-     *   ① `/robots.txt` ⇒ 给真 robots（本应用是私有看板，不需要被索引 ⇒ 全站 Disallow）
-     *   ② `/favicon.ico` ⇒ 204（页面用的是 HTML 里的 data: URI svg 图标，
-     *      浏览器默认请求 /favicon.ico 属探底 ⇒ 204 即可，别给它 2 MB）
-     *   ③ **带扩展名**的未知路径（.js/.css/.png/.json/.map…）⇒ 404 JSON
-     *      （静态资源不存在就是不存在，别拿 HTML 糊弄 ⇒ 浏览器/爬虫都能立刻判定）
-     * ⚠️ **无扩展名的路径仍回 index.html** —— 本应用虽无 URL 路由，但保底深链接
-     *    （有人手敲 /ai 之类）不 404，白屏更糟。
-     * ⚠️ 这**不改**「2 MB 全内联」那一条（要改构建链才能真正拆包，见另案）。
-     */
     if (url.pathname === '/robots.txt') {
       const rb = 'User-agent: *\nDisallow: /\n';
       res.writeHead(200, {
@@ -1381,7 +1443,30 @@ http
       res.writeHead(204, { 'Cache-Control': 'public, max-age=86400' }).end();
       return;
     }
+    if (viteServer) {
+      await new Promise((resolve) => {
+        viteServer.middlewares(req, res, () => resolve());
+      });
+      if (res.writableEnded) return;
+    }
     if (/\.[a-z0-9]{1,8}$/i.test(url.pathname)) {
+      const distRoot = path.resolve(here, '..', 'dist');
+      const staticFile = path.resolve(distRoot, '.' + url.pathname);
+      if (staticFile.startsWith(distRoot + path.sep)) {
+        try {
+          const data = await readFile(staticFile);
+          const ext = path.extname(staticFile).toLowerCase();
+          res.writeHead(200, {
+            'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+            'Cache-Control': url.pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+            'Content-Length': data.length
+          });
+          res.end(data);
+          return;
+        } catch {
+          /* 文件不存在，走下面 404 JSON */
+        }
+      }
       res.writeHead(404, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
@@ -1827,9 +1912,9 @@ async function caiyuanRoute(req, res) {
       }
       return;
     }
-    res.writeHead(404, proxyHeaders(404)).end('unknown caiyuan route');
+    res.writeHead(404, proxyHeaders(req, 404)).end('unknown caiyuan route');
   } catch (e) {
-    res.writeHead(502, proxyHeaders(502)).end('caiyuan error: ' + String(e?.message || e).slice(0, 160));
+    res.writeHead(502, proxyHeaders(req, 502)).end('caiyuan error: ' + String(e?.message || e).slice(0, 160));
   }
 }
 
@@ -1864,6 +1949,25 @@ const ENGINE_LOG = path.join(UI_ROOT, 'engine-data', 'logs', 'engine-watchdog.lo
 const ENGINE_SCAN_MS = 60 * 1000;      // 判活周期：09:26 那种秒级窗口，死 10 分钟才发现就白等一天
 const ENGINE_ALIVE_MS = 3 * 60 * 1000; // 心跳 3 分钟内算活（调度器 15s 一跳，正常不会超过 30s）
 
+const BJ_OFFSET_MS = 8 * 3600 * 1000;
+function bjShift(d = new Date()) {
+  return new Date(d.getTime() + BJ_OFFSET_MS);
+}
+function bjStamp(d = new Date()) {
+  const s = bjShift(d);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${s.getUTCFullYear()}-${p(s.getUTCMonth() + 1)}-${p(s.getUTCDate())} ${p(s.getUTCHours())}:${p(s.getUTCMinutes())}:${p(s.getUTCSeconds())}`;
+}
+function enginePidAlive(pid) {
+  if (!pid || !Number.isFinite(Number(pid))) return false;
+  try {
+    process.kill(Number(pid), 0);
+    return true;
+  } catch (e) {
+    return !!(e && e.code === 'EPERM');
+  }
+}
+
 function engineLog(msg) {
   try {
     fs.mkdirSync(path.dirname(ENGINE_LOG), { recursive: true });
@@ -1871,7 +1975,7 @@ function engineLog(msg) {
       const buf = fs.readFileSync(ENGINE_LOG);
       fs.writeFileSync(ENGINE_LOG, buf.subarray(buf.length >> 1));
     }
-    fs.appendFileSync(ENGINE_LOG, `${new Date().toLocaleString('sv-SE').replace('T', ' ')} ${msg}\n`);
+    fs.appendFileSync(ENGINE_LOG, `${bjStamp()} ${msg}\n`);
   } catch {
     /* 日志写不进去不影响本职 */
   }
@@ -1891,7 +1995,7 @@ function engineEnsureCore() {
 }
 
 /** 【2026-10-27】HEZONG_AUTOSTART=0 时不起随行管家：探针/CI 需要"只开端口、不触发任何作业"的干净进程。
- *  默认（不设或设 1）行为与以前完全一致 —— 生产不受影响。 */
+ *  默认（不设或设 1）在任意存在 scripts/engine 的环境中自动伴随主服务运行。 */
 const AUTOSTART = process.env.HEZONG_AUTOSTART !== '0';
 
 const ENGINE_ENABLED = AUTOSTART && fs.existsSync(ENGINE_TICK) && engineEnsureCore();
@@ -1901,14 +2005,14 @@ const ENGINE_ENABLED = AUTOSTART && fs.existsSync(ENGINE_TICK) && engineEnsureCo
  *  【为什么这里先自己判一次活】tick.mjs 的判死阈值是 **10 分钟**（它原本给 schtasks
  *    每 5 分钟一拍用的）。对本服务不合适：09:26 的窗口只有 5 分钟，引擎要是 09:20
  *    死了、tick 按 10 分钟判，最快 09:30 才拉起 —— 又是「本日不落快照」。
- *    ⇒ 本段按 3 分钟判活，超时就直接 `--force-start`（调度器自带单实例锁，
- *      误判也只会多起一个立刻退出的进程，不会双跑）。 */
+ *    ⇒ 本段按 3 分钟判活且校验 pid 存活，超时或进程不在就直接 `--force-start`（调度器自带单实例锁）。 */
 function engineTick(why) {
   if (!ENGINE_ENABLED) return;
   let fresh = false;
   try {
     const hb = JSON.parse(fs.readFileSync(path.join(UI_ROOT, 'engine-data', 'heartbeat.json'), 'utf8'));
-    fresh = Date.now() - Date.parse(hb.at) < ENGINE_ALIVE_MS;
+    const hbFresh = Date.now() - Date.parse(hb.at) < ENGINE_ALIVE_MS;
+    fresh = hbFresh && (!hb.pid || enginePidAlive(hb.pid));
   } catch {
     /* 没心跳文件 = 从没跑过 */
   }
@@ -1958,27 +2062,29 @@ const DAILY_GUARD_TAG = path.join(DAILY_LOGS, 'daily_guard.json');
 const DAILY_MINUTE = process.env.HEZONG_DAILY_MINUTE !== undefined
   ? Number(process.env.HEZONG_DAILY_MINUTE)
   : 17 * 60 + 5;                    // 17:05
-const DAILY_ENABLED = AUTOSTART && fs.existsSync(DAILY_BAT);
+const DAILY_ENABLED = process.platform === 'win32' && AUTOSTART && fs.existsSync(DAILY_BAT);
 let dailyBusy = false;
 
 function dailyLog(msg) {
   try {
     fs.mkdirSync(DAILY_LOGS, { recursive: true });
     fs.appendFileSync(path.join(DAILY_LOGS, 'daily_guard.log'),
-      `${new Date().toLocaleString('sv-SE')} ${msg}\n`);
+      `${bjStamp()} ${msg}\n`);
   } catch { /* 写不进去不影响本职 */ }
 }
 
 function ymd(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const s = bjShift(d);
+  return s.getUTCFullYear() + '-' + String(s.getUTCMonth() + 1).padStart(2, '0') + '-' + String(s.getUTCDate()).padStart(2, '0');
 }
 
 function dailyGuard(why) {
   if (!DAILY_ENABLED || dailyBusy) return;
   const now = new Date();
-  /* 只认工作日：周末不跑（节假日由 auto_daily 内部的交易日历兜，跑一次也无害，不另判） */
-  if (now.getDay() === 0 || now.getDay() === 6) return;
-  if (now.getHours() * 60 + now.getMinutes() < DAILY_MINUTE) return;
+  const s = bjShift(now);
+  /* 只认北京时间工作日：周末不跑（节假日由 auto_daily 内部的交易日历兜，跑一次也无害，不另判） */
+  if (s.getUTCDay() === 0 || s.getUTCDay() === 6) return;
+  if (s.getUTCHours() * 60 + s.getUTCMinutes() < DAILY_MINUTE) return;
 
   const today = ymd(now);
   /* ① 官方计划任务已经跑过（result 文件在）就什么都不做 */
@@ -1990,7 +2096,7 @@ function dailyGuard(why) {
   } catch { /* 没有标记文件 = 今天没跑过 */ }
 
   dailyBusy = true;
-  const at = new Date().toLocaleString('sv-SE');
+  const at = bjStamp(now);
   try {
     fs.mkdirSync(DAILY_LOGS, { recursive: true });
     fs.writeFileSync(DAILY_GUARD_TAG, JSON.stringify({ date: today, at, why, state: 'running' }, null, 1) + '\n', 'utf8');

@@ -24,6 +24,7 @@ import { usePositionMonitor } from '../portfolio/usePositionMonitor.tsx';
 import { summarize } from '../../lib/portfolio';
 import { BACKTEST_SCORE } from '../../data/backtestScore';
 import { TRIAL_M } from '../../data/trialM';
+import { ymdLocal as ymdBeijing } from '../../utils/tradingCalendar';
 import type { IndexQuote, KlineBar, StockRow } from '../../types';
 
 const fmt = (v: number | null | undefined) =>
@@ -32,12 +33,8 @@ const fmt = (v: number | null | undefined) =>
 const pctText = (v: number | null | undefined) =>
   typeof v === 'number' && Number.isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '';
 
-/** 时间戳 → 本地 YYYY-MM-DD（右栏标题上的日期用；不引第三方库） */
-const ymd = (ts: number) => {
-  const d = new Date(ts);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-};
+/** 时间戳 → 北京时间 YYYY-MM-DD（右栏标题与竞价文件日期共用） */
+const ymd = (ts: number) => ymdBeijing(new Date(ts));
 
 /** 竞价涨幅 → 一句可执行的标注（不预测涨跌，只说「开盘那一刻站在哪、能不能买到」）。
  *  涨停幅度按板块判：创业板/科创板 20%、ST 5%、其余 10%。 */

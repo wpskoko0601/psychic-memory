@@ -2334,3 +2334,53 @@ table.lg-table {
   0%   { background: color-mix(in srgb, var(--down) 22%, transparent); }
   100% { background: transparent; }
 }
+
+/* 本机数据备份与恢复条 */
+.local-backup-bar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.local-backup-bar.compact {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.local-backup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.local-backup-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.local-backup-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.local-backup-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+}
+.local-backup-msg {
+  font-size: 12px;
+  color: var(--down);
+}
+.local-backup-msg.err {
+  color: var(--warn);
+}
+

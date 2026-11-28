@@ -26,7 +26,7 @@
  *   旧版本这里写死 200000（2026-10-01 用户当时给的口径），结论卡却按 30 万折算 ⇒ 同屏两个本金。
  *   ⇒ 现在默认值直接引用那一处；风控页改本金时写回同一个键（见 RiskPanel.update）。
  *   ⚠️ 只改「基数」，maxPerStock / maxTotalRisk 这些**比例**一个字没动 —— 预算公式不动。 */
-import { DEFAULT_CAPITAL_BASE } from './humanize';
+import { DEFAULT_CAPITAL_BASE } from './capitalDefaults';
 
 /* 再导出一次「结论卡那份本金」：让「风控默认 = 结论卡本金」这件事**可被断言**（探针 12b）。
    （原来只 import 不导出 ⇒ 探针只能钉一个写死的数，口径一变就红 —— 这就是它从 11-02 起一直红的原因。） */

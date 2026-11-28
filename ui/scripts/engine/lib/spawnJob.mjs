@@ -54,10 +54,14 @@ export function projRootOf(ctx) {
   return path.dirname(ctx.root);
 }
 
-/** 优先用项目 venv 里的 Python，没有再退回 PATH 里的 python */
+/** 优先用项目 venv 里的 Python，没有再退回 PATH 里的 python3/python */
 export function pythonOf(ctx) {
-  const p = path.join(projRootOf(ctx), '.venv', 'Scripts', 'python.exe');
-  return fs.existsSync(p) ? p : 'python';
+  const root = projRootOf(ctx);
+  for (const rel of ['.venv/Scripts/python.exe', '.venv/bin/python', '.venv/bin/python3']) {
+    const p = path.join(root, rel);
+    if (fs.existsSync(p)) return p;
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
 }
 
 /**

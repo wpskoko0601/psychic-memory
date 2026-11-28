@@ -1,89 +1,38 @@
-// 应用壳：数据仓库 + 全局状态（详情抽屉 / 自选股 / K线全局范围）+ 页面路由 + AI 助手
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// 应用壳：数据仓库 + 全局状态（详情抽屉 / 自选股 / K线全局范围）+ 页面路由
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MarketProvider, useMarket, isAShareTradingNow } from './data/store';
 import { pullEngineCallAuction } from './lib/engineCallAuction';
-import { matchKeyword } from './lib/searchMatch';
-import { fmtDateTime } from './utils/format';
-import { fetchKline } from './data/api';
-import { fetchDailyKSwitch } from './data/caiyuan';
-import type { KlineBar } from './types';
 import { AppProvider, KlineRangeContext, useKlineRange, useWatchlist, useRiskList } from './context';
-/* 卡117：8 域 barrel 收口 —— 页面路由只从域 index 取组件，不再点名单文件 */
-import { Header } from './components/common';
+import { Header, LoadingState } from './components/common';
 import { navIcon } from './components/common/NavIcons';
-import { ParamGuard, RiskPanel } from './components/risk';
-import { EngineStatus, FactorLedgerPanel, SystemOverviewPanel } from './components/system';
-import { MarketOverview, SectorPanorama } from './components/market';
-import { StockLibrary, RecommendTab, Watchlist, StockDetail, EnsembleTab } from './components/pick';
-import { PositionPanel, PositionBoundary, PaperAccountPanel } from './components/portfolio';
-import { AiAssistant } from './components/ai';
-import { renderSnapshot, TAB_LABELS, toYi, type SnapshotWatch, type TabKey } from './lib/aiContext';
-import { wencaiCall } from './lib/iwencai';
+import { ParamGuard } from './components/risk';
+import { EngineStatus } from './components/system';
+import { MarketOverview } from './components/market';
+import { TAB_LABELS, type TabKey } from './lib/aiContext';
+import { ymdLocal as ymdBeijing } from './utils/tradingCalendar';
 import type { StockRow } from './types';
 import type { PickRow } from './context';
 
-// 页面清单：key 与中文名都取自 aiContext（唯一来源）
-//
-// 【设计基线版式硬指令（2026-10-24 甲方工单）】导航从顶部横条改为**左侧固定侧边栏**，
-// 按「行情 / 交易 / 研究」三组归位；顶部横条导航取消；导航项全部用 button。
-//   行情 = 总览 / 选股库 / 行业全景 / 自选股
-//   交易 = AI 荐股 / 风控 / 持仓
-//   研究 = 条件选股 / 因子台账
-// （「预测」页签 2026-10-26 按用户要求整体移除：本地 Kronos 模型预测属纯展示慢查询、
-//   不进口径也不参与决策，K5 结算 IC_IR 0.074 早已判否 —— 见 CHANGELOG 1.2.0。
-//   体系总览 / 游资围观两个退役 key 的历史决策见 git log —— tab key 仍留在 TabKey 里，
-//   aiContext 页面清单是唯一来源，删 key 会连带影响智能助手的页面识别。）
+const StockLibrary = lazy(() => import('./components/pick/StockLibrary').then((m) => ({ default: m.StockLibrary })));
+const SectorPanorama = lazy(() => import('./components/market/SectorPanorama').then((m) => ({ default: m.SectorPanorama })));
+const RecommendTab = lazy(() => import('./components/pick/RecommendTab').then((m) => ({ default: m.RecommendTab })));
+const EnsembleTab = lazy(() => import('./components/pick/EnsembleTab').then((m) => ({ default: m.EnsembleTab })));
+const RiskPanel = lazy(() => import('./components/risk/RiskPanel').then((m) => ({ default: m.RiskPanel })));
+const PositionPanel = lazy(() => import('./components/portfolio/PositionPanel').then((m) => ({ default: m.PositionPanel })));
+const PositionBoundary = lazy(() => import('./components/portfolio/PositionPanel').then((m) => ({ default: m.PositionBoundary })));
+const SystemOverviewPanel = lazy(() => import('./components/system/SystemOverviewPanel').then((m) => ({ default: m.SystemOverviewPanel })));
+const PaperAccountPanel = lazy(() => import('./components/portfolio/PaperAccountPanel').then((m) => ({ default: m.PaperAccountPanel })));
+const Watchlist = lazy(() => import('./components/pick/Watchlist').then((m) => ({ default: m.Watchlist })));
+const FactorLedgerPanel = lazy(() => import('./components/system/FactorLedgerPanel').then((m) => ({ default: m.FactorLedgerPanel })));
+const StockDetail = lazy(() => import('./components/pick/StockDetail').then((m) => ({ default: m.StockDetail })));
+
 const NAV_GROUPS: { title: string; keys: TabKey[] }[] = [
   { title: '行情', keys: ['overview', 'library', 'sector', 'watch'] },
   { title: '交易', keys: ['recommend', 'ensemble', 'risk', 'position'] },
   { title: '研究', keys: ['ledger'] }
 ];
 const TAB_ORDER: TabKey[] = NAV_GROUPS.flatMap((g) => g.keys);
-/* TAB_ORDER 保留给 RETIRED 映射 / mountedTabs 初始化等按序遍历用；导航渲染直接走 NAV_GROUPS。 */
-
-/* 【版式硬指令 2026-10-24】卡098 活3 的「低频页逐格轻标记」随顶部横条导航一起退役：
-   分组侧边栏本身就是新的信息层级（行情/交易/研究），字色再降一档反而打乱分组语义。 */
-
-/** 给模型看的当前时间（含星期 —— 它需要知道今天是不是交易日） */
-function nowText(): string {
-  const d = new Date();
-  const w = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
-  return d.toLocaleString('zh-CN', { hour12: false }) + '（周' + w + '）';
-}
-
-/** 日K摘要：给助手回答"最近走势如何/在高位吗/放量了吗"用（它自己不能算，只能读） */
-async function klineSummary(code: string, days: number) {
-  const bars: KlineBar[] = (await fetchDailyKSwitch<KlineBar>(code, () => fetchKline(code, 'day'))).bars;
-  if (!bars || bars.length < 5) throw new Error('K线数据不足');
-  const n = Math.max(5, Math.min(240, days || 60));
-  const seg = bars.slice(-n);
-  const first = seg[0];
-  const last = seg[seg.length - 1];
-  const hi = Math.max(...seg.map((b) => b.high));
-  const lo = Math.min(...seg.map((b) => b.low));
-  const ma = (k: number): number | null =>
-    bars.length >= k ? +(bars.slice(-k).reduce((a, b) => a + b.close, 0) / k).toFixed(2) : null;
-  const v5 = bars.slice(-5).reduce((a, b) => a + b.volume, 0) / 5;
-  const prev20 = bars.slice(-25, -5);
-  const v20 = prev20.length ? prev20.reduce((a, b) => a + b.volume, 0) / prev20.length : null;
-  return {
-    代码: code,
-    区间: first.date + ' 至 ' + last.date + '（' + seg.length + ' 个交易日）',
-    区间涨跌幅_pct: +(((last.close / first.close) - 1) * 100).toFixed(2),
-    最新收盘: last.close,
-    区间最高: hi,
-    区间最低: lo,
-    距区间最高_pct: +(((last.close / hi) - 1) * 100).toFixed(2),
-    MA5: ma(5),
-    MA10: ma(10),
-    MA20: ma(20),
-    MA60: ma(60),
-    收盘高于MA20_pct: ma(20) ? +(((last.close / (ma(20) as number)) - 1) * 100).toFixed(2) : null,
-    近5日均量_手: Math.round(v5),
-    前20日均量_手: v20 ? Math.round(v20) : null,
-    量能比_近5日比前20日: v20 ? +(v5 / v20).toFixed(2) : null
-  };
-}
+void TAB_ORDER;
 
 /* ══════════════════════════════════════════════════════════════════════════
  * 收盘冻结（2026-10-28 · F7）
@@ -263,29 +212,16 @@ function Shell() {
      *   页面被挂起/休眠后容易错过 ⇒ 轮询更简单也更不容易漏。 */
     const t = setInterval(() => {
       const now = new Date();
-      setToday((prev) =>
-        now.getFullYear() !== prev.getFullYear() ||
-        now.getMonth() !== prev.getMonth() ||
-        now.getDate() !== prev.getDate()
-          ? now
-          : prev
-      );
+      setToday((prev) => (ymdBeijing(now) !== ymdBeijing(prev) ? now : prev));
     }, 60_000);
     return () => clearInterval(t);
   }, []);
   const [selected, setSelected] = useState<StockRow | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
-  /* 荐股页 → 风控页的名单交接（2026-10-01）。
-   * 【为什么不是风控页自己算】候选名单与买点/止损价必须只有一处分身，
-   *   否则会出现"荐股页说止损 9.2、风控页按 9.5 算仓位"这种两个数字打架。
-   * 【为什么只放内存】推荐结果是当天实时算的，隔天必须重跑；持久化只会让用户
-   *   拿昨天的名单配今天的价 —— 那比没有名单更危险。 */
+  /* 荐股页 → 风控页的名单交接（2026-10-01） */
   const [picks, setPicks] = useState<PickRow[]>([]);
   const watchlist = useWatchlist();
-  // 手动加进风控的股票清单（持久化；与荐股名单 picks 分开、生命周期不同，见 context.tsx 注释）
   const riskList = useRiskList();
-  const market = useMarket();
 
   /* 【任务卡091 → 版式硬指令 2026-10-24】顶栏现在只剩 Logo/引擎读数一行（导航在左侧
      侧边栏、顶部行情条已按工单取消）。高度测量保留：侧边栏 top 与正文 padding 都依赖
@@ -356,224 +292,6 @@ function Shell() {
   );
   const klineRange = useKlineRange(); // 全局K线显示范围（一处修改全局生效 + 持久化）
 
-  /* ---------------- AI 助手接线（2026-10-08） ----------------
-   * 【为什么用 ref 存最新状态】工具的闭包会活到下一次提问，而行情每 10 秒刷新一次。
-   *   若把 stocks 直接写进 useCallback 依赖，工具要么拿着过期数据、要么整个重建。
-   *   用 ref 让"读到的一定是此刻的"。 */
-  const aiState = useRef({ market, watchCodes: watchlist.codes, picks, riskCodes: riskList.codes, tab, openStockName: '' });
-  aiState.current = {
-    market,
-    watchCodes: watchlist.codes,
-    picks,
-    riskCodes: riskList.codes,
-    tab,
-    openStockName: detailOpen && selected ? selected.name + '(' + selected.code + ')' : ''
-  };
-
-  /* ══ AI 已下线（2026-10-09，用户决定）══
-   * 下面 buildContext / runTool / aiOpen 现在**没有任何调用点**（入口 JSX 已摘除）。
-   * 源码刻意保留：额度回来就能恢复，且省去重写 2380 行已验证代码的成本。
-   * 目前它们只是每次行情刷新时多构造两个闭包 —— 代价可忽略，**不值得为省这点算力去动结构**，
-   * 动结构反而容易改错（本次就因为数不清 useCallback 的闭合行号而放弃了清理）。
-   * 恢复入口见文件末尾那段注释。 */
-  /** 生成【此刻的应用状态】——每次提问现算，绝不缓存（行情在变）。⚠️ AI 已下线，当前无调用点 */
-  const buildContext = useCallback(() => {
-    const s = aiState.current;
-    const byCode = new Map(s.market.stocks.map((x) => [x.code, x]));
-    const watch: SnapshotWatch[] = [];
-    const missing: string[] = [];
-    for (const c of s.watchCodes) {
-      const q = byCode.get(c);
-      if (q) watch.push({ code: c, name: q.name, price: q.price, pct: q.pct });
-      else missing.push(c);
-    }
-    const src =
-      s.market.status === 'live' ? '实时'
-        : s.market.status === 'loading' ? '正在加载'
-          : '获取失败（未显示任何模拟数据）';
-    return renderSnapshot({
-      now: nowText(),
-      tab: s.tab,
-      marketStatus: src,
-      /* ⚠️ 2026-10-10：带年月日。快照会被复制/存档，只时分无法判断是哪天的数据 */
-      updatedAt: s.market.updatedAt ? fmtDateTime(s.market.updatedAt) : '',
-      indices: s.market.indices.map((i) => ({ name: i.name, price: i.price, pct: i.pct })),
-      stats: s.market.stats,
-      industries: s.market.industries,
-      watchlist: watch,
-      picks: s.picks,
-      riskCodes: s.riskCodes,
-      openStock: s.openStockName || undefined,
-      missingWatch: missing
-    });
-  }, []);
-
-  /** 工具执行器：AI 的"手"。⚠️ AI 已下线，当前无调用点。
-   *  【边界】只有可逆的单个动作（见 lib/aiTools.ts 的说明）。这里再兜一层：
-   *   所有写操作都必须先能查到这只票，查不到就不动 —— 宁可不做，不能做错。 */
-  const runTool = useCallback(async (name: string, args: Record<string, unknown>): Promise<unknown> => {
-    const s = aiState.current;
-    const code = String(args.code ?? '').trim();
-    const byCode = new Map(s.market.stocks.map((x) => [x.code, x]));
-    const q = byCode.get(code);
-
-    const needQuote = () => {
-      if (!q) return { ok: false, error: '行情列表里没有代码 ' + code + '，先确认代码对不对（用 search_stock 搜名称）' };
-      return null;
-    };
-
-    switch (name) {
-      case 'get_stock_quote': {
-        const bad = needQuote();
-        if (bad) return bad;
-        const x = q as StockRow;
-        return {
-          ok: true,
-          data: {
-            代码: x.code, 名称: x.name, 最新价: x.price, 涨跌幅_pct: x.pct,
-            今开: x.open, 最高: x.high, 最低: x.low, 昨收: x.prevClose,
-            成交额: toYi(x.amount), 换手率_pct: x.turnover, 量比: x.volumeRatio,
-            市盈率: x.pe, 市净率: x.pb, 总市值: toYi(x.totalMv), 流通市值: toYi(x.floatMv),
-            近60日涨跌幅_pct: x.chg60d, 主力净流入: toYi(x.mainInflow), 所属行业: x.industry
-          }
-        };
-      }
-
-      case 'search_stock': {
-        const kw = String(args.keyword ?? '').trim();
-        if (!kw) return { ok: false, error: '没给关键词' };
-        const hit = s.market.stocks
-          .filter((x) => matchKeyword(x, kw))
-          .slice(0, 10)
-          .map((x) => ({ 代码: x.code, 名称: x.name, 最新价: x.price, 涨跌幅_pct: x.pct }));
-        return hit.length
-          ? { ok: true, data: hit }
-          : { ok: false, error: '没搜到「' + kw + '」，换个关键词试试' };
-      }
-
-      case 'get_top_movers': {
-        const dir = args.direction === 'down' ? 'down' : 'up';
-        const lim = Math.max(1, Math.min(30, Number(args.limit) || 10));
-        const sorted = s.market.stocks.slice().sort((a, b) => (dir === 'up' ? b.pct - a.pct : a.pct - b.pct));
-        return {
-          ok: true,
-          data: sorted.slice(0, lim).map((x) => ({
-            代码: x.code, 名称: x.name, 最新价: x.price, 涨跌幅_pct: x.pct, 成交额: toYi(x.amount), 行业: x.industry
-          }))
-        };
-      }
-
-      case 'get_industry_ranking': {
-        const lim = Math.max(1, Math.min(20, Number(args.limit) || 8));
-        if (!s.market.industries.length) return { ok: false, error: '行业数据还没算出来' };
-        const asc = s.market.industries.slice().sort((a, b) => b.avgPct - a.avgPct);
-        const fmt = (i: { name: string; avgPct: number; upCount: number; totalCount: number }) => ({
-          行业: i.name, 平均涨跌_pct: +i.avgPct.toFixed(2), 上涨家数: i.upCount + '/' + i.totalCount
-        });
-        return { ok: true, data: { 最强: asc.slice(0, lim).map(fmt), 最弱: asc.slice(-lim).reverse().map(fmt) } };
-      }
-
-      case 'get_kline_summary': {
-        if (!code) return { ok: false, error: '没给代码' };
-        try {
-          return { ok: true, data: await klineSummary(code, Number(args.days) || 60) };
-        } catch (e) {
-          return { ok: false, error: 'K线取不到：' + String((e as Error)?.message || e) };
-        }
-      }
-
-      /* 问财（外部数据源）：原样透传，由 AI 组织成人话（问财规范要求透明传递）。 */
-      case 'wencai_query': {
-        try {
-          return { ok: true, data: await wencaiCall(String(args.kind ?? ''), String(args.query ?? '')) };
-        } catch (e) {
-          return { ok: false, error: String((e as Error)?.message || e) };
-        }
-      }
-      case 'wencai_search': {
-        try {
-          return { ok: true, data: await wencaiCall(String(args.kind ?? ''), String(args.query ?? '')) };
-        } catch (e) {
-          return { ok: false, error: String((e as Error)?.message || e) };
-        }
-      }
-
-      case 'add_to_watchlist': {
-        const bad = needQuote();
-        if (bad) return bad;
-        const x = q as StockRow;
-        if (s.watchCodes.includes(x.code)) {
-          return { ok: true, done: x.name + ' 本来就在自选股里，没重复加', data: { code: x.code, already: true } };
-        }
-        watchlist.add(x.code, x.price, 15);
-        return {
-          ok: true,
-          done: '已把 ' + x.name + '(' + x.code + ') 加进自选股',
-          data: { code: x.code, name: x.name, 加入价: x.price, 自选股总数: s.watchCodes.length + 1 }
-        };
-      }
-
-      case 'remove_from_watchlist': {
-        if (!s.watchCodes.includes(code)) {
-          return { ok: false, error: code + ' 不在自选股里，没动' };
-        }
-        const nm = byCode.get(code)?.name || code;
-        watchlist.remove(code);
-        return { ok: true, done: '已把 ' + nm + '(' + code + ') 移出自选股', data: { code } };
-      }
-
-      case 'add_to_risk_list': {
-        const bad = needQuote();
-        if (bad) return bad;
-        const x = q as StockRow;
-        if (s.riskCodes.includes(x.code)) {
-          return { ok: true, done: x.name + ' 本来就在风控名单里', data: { code: x.code, already: true } };
-        }
-        riskList.add(x.code);
-        return { ok: true, done: '已把 ' + x.name + '(' + x.code + ') 加进风控名单', data: { code: x.code } };
-      }
-
-      case 'remove_from_risk_list': {
-        if (!s.riskCodes.includes(code)) return { ok: false, error: code + ' 不在风控名单里，没动' };
-        const nm = byCode.get(code)?.name || code;
-        riskList.remove(code);
-        return { ok: true, done: '已把 ' + nm + '(' + code + ') 移出风控名单', data: { code } };
-      }
-
-      case 'open_stock': {
-        const bad = needQuote();
-        if (bad) return bad;
-        const x = q as StockRow;
-        openStock(x);
-        return { ok: true, done: '已打开 ' + x.name + ' 的详情页', data: { code: x.code } };
-      }
-
-      case 'switch_tab': {
-        const t = String(args.tab ?? '') as TabKey;
-        if (!TAB_LABELS[t]) return { ok: false, error: '没有这个页面：' + t };
-        if (RETIRED[t]) {
-          const dest = RETIRED[t] as TabKey;
-          setTab(dest);
-          if (dest === 'overview') {
-            window.setTimeout(() => {
-              window.dispatchEvent(new CustomEvent('ss:board-focus', { detail: t }));
-            }, 60);
-          }
-          return {
-            ok: true,
-            done: '「' + TAB_LABELS[t] + '」已并入「' + TAB_LABELS[dest] + '」，已带你过去',
-            data: { tab: dest }
-          };
-        }
-        setTab(t);
-        return { ok: true, done: '已切到「' + TAB_LABELS[t] + '」', data: { tab: t } };
-      }
-
-      default:
-        return { ok: false, error: '没有这个工具：' + name };
-    }
-  }, [watchlist, riskList, openStock]);
-
   return (
     <KlineRangeContext.Provider value={klineRange}>
       <AppProvider value={ctxValue}>
@@ -631,55 +349,61 @@ function Shell() {
             </div>
             {mounted('library') && (
               <div style={{ display: tab === 'library' ? undefined : 'none' }}>
-                <StockLibrary />
+                <Suspense fallback={<LoadingState state="loading" variant="table" />}>
+                  <StockLibrary />
+                </Suspense>
               </div>
             )}
-            {/* 行业全景（2026-10-11 新增 / 2026-10-12 加实时层）：事实聚合屏。
-                ⚠️ `active` 只在切到本页时为真 —— 各 Tab 是**常驻挂载**，不给这个开关的话
-                   用户在别的页面上也会每 10 秒打一次 /api/sector（白烧流量）。 */}
             {mounted('sector') && (
               <div style={{ display: tab === 'sector' ? undefined : 'none' }}>
-                <SectorPanorama active={tab === 'sector'} />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <SectorPanorama active={tab === 'sector'} />
+                </Suspense>
               </div>
             )}
             {mounted('recommend') && (
               <div style={{ display: tab === 'recommend' ? undefined : 'none' }}>
-                <RecommendTab />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <RecommendTab />
+                </Suspense>
               </div>
             )}
             {mounted('ensemble') && (
               <div style={{ display: tab === 'ensemble' ? undefined : 'none' }}>
-                <EnsembleTab />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <EnsembleTab />
+                </Suspense>
               </div>
             )}
             {mounted('risk') && (
               <div style={{ display: tab === 'risk' ? undefined : 'none' }}>
-                <RiskPanel />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <RiskPanel />
+                </Suspense>
               </div>
             )}
             {mounted('position') && (
               <div style={{ display: tab === 'position' ? undefined : 'none' }}>
-                <PositionPanel />
-                {/* 【版式硬指令 2026-10-24】模拟盘数据区（影子仓 / 研究线 / 回测基准 三线速览）
-                    按工单第 3 条从行情总览状态板挪到持仓页 —— 数据是好东西，但放错了页。
-                    ⚠️ 只在切到本页时推进（`active`），不在后台空转拉数。 */}
-                <SystemOverviewPanel active={tab === 'position'} />
-                {/* 纸上模拟账户（2026-10-16）：零真钱的影子跟踪仓，挂在持仓页下方。
-                    ⚠️ 只在切到本页时推进（`active`）—— 各 Tab 常驻挂载，不给这个开关会在别的页面上白拉日K。 */}
-                <PaperAccountPanel active={tab === 'position'} />
-                {/* 持仓页边界说明（任务卡086）：从 PositionPanel 内部搬到**交易日志区之后**，
-                    即本页 DOM 末节；默认折叠，展开前不占首屏。文案零改动。 */}
-                <PositionBoundary />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <PositionPanel />
+                  <SystemOverviewPanel active={tab === 'position'} />
+                  <PaperAccountPanel active={tab === 'position'} />
+                  <PositionBoundary />
+                </Suspense>
               </div>
             )}
             {mounted('watch') && (
               <div style={{ display: tab === 'watch' ? undefined : 'none' }}>
-                <Watchlist />
+                <Suspense fallback={<LoadingState state="loading" variant="table" />}>
+                  <Watchlist />
+                </Suspense>
               </div>
             )}
             {mounted('ledger') && (
               <div style={{ display: tab === 'ledger' ? undefined : 'none' }}>
-                <FactorLedgerPanel />
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <FactorLedgerPanel />
+                </Suspense>
               </div>
             )}
           </main>
@@ -688,26 +412,11 @@ function Shell() {
             v__APP_VERSION__ · 构建 __BUILD_TS__
           </footer>
         </div>
-        {detailOpen && selected && <StockDetail stock={selected} onClose={closeDetail} />}
-        {/* ── AI 助手已下线（2026-10-09，用户决定）────────────────────────────
-         * 原因：接入的 Agnes 账号额度为 0（`insufficient_user_quota`，剩余额度 0.000000），
-         * 而修好「额度不足被误报成密钥无效」需要用户去服务商充值 —— 主人不愿为一个工具充值。
-         *
-         * **源码全部保留**（`src/components/AiAssistant.tsx`、`AiSettings.tsx`、`AiAnalysis.tsx`、
-         * `src/lib/ai*.ts`、`iwencai.ts`），要恢复只需删掉本段注释并解掉下面两行注释。
-         * 保留的理由：① 2380 行已验证过的代码，比重写便宜；
-         * ② 额度是会回来的（充值 / 换服务商 / 额度重置），恢复只需几分钟；
-         * ③ `aiProvider.ts` 里那两条真实教训（/models 被CDN 间歇缓存会报假绿灯、
-         *    max_tokens:1 会让有效密钥被误判为无效）已经写进注释与交接文档，不随删除丢失。
-         *
-         * 恢复方式：
-         *   1. 恢复下面两行 JSX（`<button className="ai-fab">` + `<AiAssistant …>`）
-         *   2. 恢复文件顶部 `import { AiAssistant } …` 与 `const [aiOpen, setAiOpen] = useState(false)`
-         *   3. 修复 `src/lib/cloud.ts` 里 endpoint 指向的云服务（换域名后 origin 白名单不匹配，
-         *      AI 的工具闭环会 403 —— 这个坑 2026-10-09 踩过，没修）
-         *
-         * ⚠️ 注意：`src/lib/cloud.ts` **不能删** —— 账号登录与自选股云同步还在用它。
-         */}
+        {detailOpen && selected && (
+          <Suspense fallback={null}>
+            <StockDetail stock={selected} onClose={closeDetail} />
+          </Suspense>
+        )}
       </AppProvider>
     </KlineRangeContext.Provider>
   );

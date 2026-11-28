@@ -1,0 +1,17 @@
+{
+  "name": "hezong-quant-terminal",
+  "private": true,
+  "version": "1.2.5",
+  "type": "module",
+  "workspaces": [
+    "ui"
+  ],
+  "scripts": {
+    "dev": "npm --prefix ui run dev",
+    "build": "npm --prefix ui run build",
+    "start": "npm --prefix ui run start",
+    "lint": "npm --prefix ui run typecheck",
+    "typecheck": "npm --prefix ui run typecheck",
+    "test": "npm --prefix ui run test"
+  }
+}

@@ -25,10 +25,36 @@ import path from 'node:path';
 const PROJ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..');
 const KEY_FILE = path.join(PROJ, 'data', 'llm_keys.json');
 
-/** 只允许本机访问：127.0.0.1 / ::1 / ::ffff:127.0.0.1 */
+/** 只允许真正本机直连（无反代转发头 + loopback 套接字） */
 export function isLocal(req) {
+  if (req.headers['x-forwarded-for'] || req.headers['x-real-ip']) return false;
   const a = String(req.socket?.remoteAddress || '');
   return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1' || a.startsWith('127.');
+}
+
+function isSafeLlmBaseUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    if (
+      h === 'localhost' ||
+      h === '::1' ||
+      h === '0.0.0.0' ||
+      h.endsWith('.local') ||
+      /^127\./.test(h) ||
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^169\.254\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
+      /^fc00:|^fe80:/i.test(h)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function readKeys() {
@@ -96,13 +122,14 @@ function pickKeys(providerId) {
 /**
  * 处理 /api/llm/*。命中返回 true（调用方直接 return），未命中返回 false。
  */
-export async function handleLlm(req, res, url) {
+export async function handleLlm(req, res, url, opts = {}) {
   if (!url.pathname.startsWith('/api/llm/')) return false;
 
-  /* 【安全门】非本机一律 403 —— 这条必须在所有分支之前，
-     否则"看板对局域网开放"就等于"密钥调用能力对局域网开放"。 */
-  if (!isLocal(req)) {
-    json(res, 403, { ok: false, error: '仅限本机访问' });
+  /* 【安全门】本机直连、已通过访问门认证（GATE_PASSWORD 登录态）、或显式开启 ALLOW_REMOTE_LLM=1 才放行 */
+  const allowRemote = process.env.ALLOW_REMOTE_LLM === '1';
+  const authorized = isLocal(req) || opts.gateAuthenticated === true || allowRemote;
+  if (!authorized) {
+    json(res, 403, { ok: false, error: '仅限本机或已认证会话访问' });
     return true;
   }
 
@@ -142,7 +169,7 @@ export async function handleLlm(req, res, url) {
       writeKeys(all);
       return json(res, 200, { ok: true, cleared: true }), true;
     }
-    if (!/^https?:\/\//i.test(baseUrl)) return json(res, 400, { ok: false, error: '基础地址要以 https:// 开头' }), true;
+    if (!isSafeLlmBaseUrl(baseUrl)) return json(res, 400, { ok: false, error: '基础地址不合法或不允许内网地址' }), true;
     if (!model) return json(res, 400, { ok: false, error: '请先选模型' }), true;
     all[providerId] = { apiKey, baseUrl, model, savedAt: new Date().toISOString() };
     writeKeys(all);
@@ -159,7 +186,7 @@ export async function handleLlm(req, res, url) {
     }
     const base = normBase(b.baseUrl) || pickKeys(b.providerId)?.baseUrl || '';
     const key = String(b.apiKey || '').trim() || pickKeys(b.providerId)?.apiKey || '';
-    if (!base) return json(res, 400, { ok: false, error: '缺基础地址' }), true;
+    if (!base || !isSafeLlmBaseUrl(base)) return json(res, 400, { ok: false, error: '基础地址不合法或缺少' }), true;
     if (!key) return json(res, 400, { ok: false, error: '缺密钥（服务端未托管）' }), true;
     try {
       /* cache-buster 不能省：某些网关的 /models 会被 CDN 缓存，
@@ -187,7 +214,7 @@ export async function handleLlm(req, res, url) {
     const base = normBase(b.baseUrl) || c?.baseUrl || '';
     const key = String(b.apiKey || '').trim() || c?.apiKey || '';
     const model = String(b.model || '').trim() || c?.model || '';
-    if (!base || !key || !model) return json(res, 400, { ok: false, error: '地址/密钥/模型不齐' }), true;
+    if (!base || !isSafeLlmBaseUrl(base) || !key || !model) return json(res, 400, { ok: false, error: '地址/密钥/模型不齐或不合法' }), true;
     try {
       const r = await fetch(base + '/chat/completions', {
         method: 'POST',
@@ -245,6 +272,7 @@ export async function handleLlm(req, res, url) {
     const c = pickKeys(b.providerId);
     if (!c) return json(res, 400, { ok: false, error: '服务端没有托管的密钥' }), true;
     const base = normBase(c.baseUrl);
+    if (!isSafeLlmBaseUrl(base)) return json(res, 400, { ok: false, error: '托管的基础地址不合法' }), true;
     const body = {
       model: String(b.model || c.model || '').trim(),
       messages: b.messages || [],

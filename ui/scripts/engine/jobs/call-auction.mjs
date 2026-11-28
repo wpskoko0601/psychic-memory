@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fetchAllQuotes, toAuctionQuotes } from '../lib/quotes.mjs';
+import { beijingSecOfDay } from '../lib/beijingTime.mjs';
 
 /** 与页面 `callAuctionStore.HIST_MAX` 同一个数（10 个交易日） */
 const HIST_MAX = 10;
@@ -35,9 +36,7 @@ const WINDOW_START_SEC = 9 * 3600 + 25 * 60;
 /** 纯竞价窗口（与 `buildSnapshot` 判 `pureAuction` 的上界同一口径：09:30:10） */
 const WINDOW_END_SEC = 9 * 3600 + 30 * 60 + 10;
 
-function secOfDay(d) {
-  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-}
+const secOfDay = beijingSecOfDay;
 
 function readHist(jobDir) {
   const p = path.join(jobDir, 'hist.json');

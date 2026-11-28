@@ -20,8 +20,8 @@
  *   TodayVerdict 的红线是「一个数都不算」。时段判断属于口径，落在组件里就是第二份副本，
  *   迟早出现「条上说今日、指数卡说 10月22日」的同屏打架。
  */
-import { fmtHm, isSameDay } from '../utils/format';
-import { isTradingDay } from '../utils/tradingCalendar';
+import { fmtDateTime, fmtHm, isSameDay } from '../utils/format';
+import { beijingParts, isTradingDay } from '../utils/tradingCalendar';
 
 export type ObservePhase =
   /** 今天、正在交易时段 → 这批价是活的 */
@@ -41,24 +41,27 @@ export interface ObservedAt {
   title: string;
 }
 
-/** 9:30-11:30 / 13:00-15:00（含边界，与行情轮询节奏同一口径） */
+/** 9:30-11:30 / 13:00-15:00（含边界，与行情轮询节奏同一口径，固定北京时间 UTC+8） */
 function inSession(now: Date): boolean {
-  const t = now.getHours() * 60 + now.getMinutes();
+  const { hour, minute } = beijingParts(now);
+  const t = hour * 60 + minute;
   return (t >= 9 * 60 + 30 && t <= 11 * 60 + 30) || (t >= 13 * 60 && t <= 15 * 60);
 }
 
 /** 从 d 往前（不含 d 当天）找最近一个交易日 */
 function prevTradingDay(d: Date): Date {
-  const p = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  let ts = d.getTime();
   for (let i = 0; i < 30; i++) {
-    p.setDate(p.getDate() - 1);
-    if (isTradingDay(p)) break;
+    ts -= 86400 * 1000;
+    const p = new Date(ts);
+    if (isTradingDay(p)) return p;
   }
-  return p;
+  return new Date(ts);
 }
 
 function md(d: Date): string {
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
+  const { month, date } = beijingParts(d);
+  return `${month}月${date}日`;
 }
 
 /**
@@ -84,7 +87,7 @@ export function observedAtLabel(refreshedAt: Date | null, now: Date = new Date()
       return {
         phase: 'live',
         text: `今日 ${fmtHm(refreshedAt)}`,
-        title: `实时行情：${refreshedAt.toLocaleString('zh-CN')} 拉取 · 盘中每 10 秒刷新一次`,
+        title: `实时行情：${fmtDateTime(refreshedAt)} 拉取 · 盘中每 10 秒刷新一次`,
       };
     }
     /* 盘中却拿着不是今天的数据 —— 这是异常，必须显式说，不许装作实时 */
@@ -95,8 +98,9 @@ export function observedAtLabel(refreshedAt: Date | null, now: Date = new Date()
     };
   }
 
-  /* ② 今天、已收盘（15:00 之后）：价格是今天收盘 */
-  if (trading && now.getHours() * 60 + now.getMinutes() > 15 * 60) {
+  /* ② 今天、已收盘（15:00 之后，北京时间）：价格是今天收盘 */
+  const { hour, minute } = beijingParts(now);
+  if (trading && hour * 60 + minute > 15 * 60) {
     return {
       phase: 'closed-today',
       text: '今收',

@@ -1,19 +1,11 @@
-/* 集成模型荐股页面（只读后端 daily_selection 名单，前端只做展示 + 实时价叠加） */
+/* 集成模型荐股页面（只读后端 daily_selection / authority 名单，前端只做展示 + 实时价叠加） */
 import { useEffect, useMemo, useState } from 'react';
 import { useMarket } from '../../data/store';
 import { useApp } from '../../context';
+import { ymdLocal as ymdBeijing } from '../../utils/tradingCalendar';
+import { buildPicksCsv, type BackendPickRow, type PickSourceMode } from '../../utils/pickDisplay';
 import { LoadingState } from '../common/LoadingState';
 import { EnsembleCard } from './EnsembleCard';
-
-interface EnsemblePick {
-  rank: number;
-  code: string;
-  name: string;
-  predictedReturn: number;
-  close: number;
-  /** 【2026-11-27】后端给出的挑选依据（事实型，非归因） */
-  reasons?: string[];
-}
 
 /** 【1.2.4】后端产出的市场状态闸（daily_selection 写 data/flags/market_gate.json） */
 interface MarketGate {
@@ -31,11 +23,12 @@ function EnsembleTabInner() {
   const { stocks } = useMarket();
   const { openStock } = useApp();
 
-  const [results, setResults] = useState<EnsemblePick[] | null>(null);
+  const [results, setResults] = useState<BackendPickRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<'ensemble' | 'authority'>('ensemble');
+  const [mode, setMode] = useState<PickSourceMode>('ensemble');
   const [gate, setGate] = useState<MarketGate | null>(null);
+  const [stopNote, setStopNote] = useState<string | null>(null);
 
   const liveMap = useMemo(() => {
     const m = new Map<string, { price: number; pct: number }>();
@@ -43,26 +36,48 @@ function EnsembleTabInner() {
     return m;
   }, [stocks]);
 
+  const reqSeq = useMemo(() => ({ v: 0 }), []);
+
+  const formatBackendError = (reason?: string): string => {
+    switch (reason) {
+      case 'db-unavailable':
+        return '当前环境未挂载本地量化数据库（quant_data.db），集成/权威选股结果需在连接离线数据仓库后查看。';
+      case 'no-run':
+        return '暂无已生成的模型推理批次，请在收盘后运行每日选股流程。';
+      case 'empty':
+        return '当前批次未产出符合条件的候选标的。';
+      default:
+        return reason || '获取选股结果失败';
+    }
+  };
+
   const run = async () => {
-    if (running) return;
+    const seq = ++reqSeq.v;
     setRunning(true);
     setError(null);
+    setStopNote(null);
     try {
       const url = mode === 'ensemble' ? '/api/pick/ensemble' : '/api/pick/authority';
       const resp = await fetch(url);
-      const data = await resp.json();
-      if (data.ok && data.picks) {
+      if (seq !== reqSeq.v) return;
+      const data = await resp.json().catch(() => ({ ok: false, reason: `HTTP ${resp.status}` }));
+      if (seq !== reqSeq.v) return;
+      if (data.ok && Array.isArray(data.picks)) {
         setResults(data.picks);
         setGate(data.gate ?? null);
+        setStopNote(data.stopRecommended ? data.stopNote || '冰点期停荐' : null);
       } else {
-        setError(data.reason || '获取失败');
+        setError(formatBackendError(data?.reason));
         setResults(null);
+        setGate(null);
       }
     } catch (e) {
-      setError(String(e));
+      if (seq !== reqSeq.v) return;
+      setError('请求后端选股服务失败：' + String((e as Error)?.message || e));
       setResults(null);
+      setGate(null);
     } finally {
-      setRunning(false);
+      if (seq === reqSeq.v) setRunning(false);
     }
   };
 
@@ -72,23 +87,20 @@ function EnsembleTabInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  const openOf = (p: EnsemblePick) => {
+  const openOf = (p: BackendPickRow) => {
     const s = stocks.find((x) => x.code === p.code);
     if (s) openStock(s);
   };
 
   const exportCsv = () => {
     if (!results || results.length === 0) return;
-    const head = '排名,代码,名称,预测10日超额%,收盘价,挑选依据';
-    const lines = results.map((r) =>
-      [r.rank, r.code, r.name, Number(r.predictedReturn).toFixed(2), r.close,
-       '"' + (r.reasons || []).join('；').replace(/"/g, '""') + '"'].join(',')
-    );
-    const blob = new Blob(['\ufeff' + [head, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const csv = buildPicksCsv(results, mode);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `集成模型荐股_${new Date().toISOString().slice(0, 10)}.csv`;
+    const prefix = mode === 'ensemble' ? '集成模型荐股' : '权威引擎荐股';
+    a.download = `${prefix}_${ymdBeijing(new Date())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -107,13 +119,14 @@ function EnsembleTabInner() {
           <span className="rec-actions">
             <select
               className="btn btn-sm"
+              aria-label="选择荐股模型来源"
               value={mode}
-              onChange={(e) => setMode(e.target.value as 'ensemble' | 'authority')}
+              onChange={(e) => setMode(e.target.value as PickSourceMode)}
             >
               <option value="ensemble">集成模型 (LGB+XGB)</option>
               <option value="authority">权威引擎</option>
             </select>
-            <button className="btn rec-run" disabled={running} onClick={() => void run()}>
+            <button type="button" className="btn rec-run" disabled={running} onClick={() => void run()}>
               {running ? '刷新中…' : '刷新'}
             </button>
           </span>
@@ -121,6 +134,11 @@ function EnsembleTabInner() {
       </div>
 
       {error && <div className="rec-notice" style={{ color: 'var(--warn)' }}>{error}</div>}
+      {stopNote && (
+        <div className="rec-notice" style={{ color: 'var(--warn)', marginTop: 8 }}>
+          今日停荐：{stopNote}
+        </div>
+      )}
 
       {/* 【1.2.4 择时闸】状态由后端算好（同一个判断只有一个来源），前端只展示 */}
       {mode === 'ensemble' && gate && (
@@ -150,9 +168,11 @@ function EnsembleTabInner() {
             <span className="chip chip-ok">已就绪</span>
             <span style={{ marginLeft: 8, color: 'var(--text-dim)' }}>共 {results.length} 只</span>
             <span style={{ marginLeft: 8, color: 'var(--text-dim)', fontSize: 12 }}>
-              预测值为相对全池均值的超额（已横截面去均值）
+              {mode === 'ensemble'
+                ? '预测值为相对全池均值的超额（已横截面去均值）'
+                : '权威库决策名单（按得分降序）'}
             </span>
-            <button className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={exportCsv}>
+            <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={exportCsv}>
               导出 CSV
             </button>
           </div>
@@ -162,6 +182,7 @@ function EnsembleTabInner() {
                 key={r.code}
                 r={r}
                 rank={i + 1}
+                mode={mode}
                 onOpen={() => openOf(r)}
                 live={liveMap.get(r.code)}
               />
@@ -170,7 +191,7 @@ function EnsembleTabInner() {
         </>
       )}
 
-      {!running && (!results || results.length === 0) && !error && (
+      {!running && (!results || results.length === 0) && !error && !stopNote && (
         <div className="empty">
           <div className="big">◉</div>
           暂无名单，点击「刷新」获取，或等待后端收盘后运行。

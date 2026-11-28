@@ -5,9 +5,11 @@
 //   用户只能看到四个字「演示数据」，既不知道为什么、也不知道会不会自己好、更不能重试。
 //   这里把三件事摊开：现在什么状态 / 哪条线挂了 / 我现在能做什么。
 import { useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMarket } from '../../data/store';
 import { quoteDiag } from '../../data/api';
 import { fmtDateTime } from '../../utils/format';
+import { LocalBackupBar } from '../common/LocalBackupBar';
 
 const LINE_TEXT: Record<string, string> = {
   ok: '正常',
@@ -33,7 +35,7 @@ export function MarketStatusPanel({ onClose }: { onClose: () => void }) {
    * 失败信息由下方的线路诊断承担。*/
   const isErr = market.status === 'error';
 
-  return (
+  const panel = (
     <>
       <div className="ms-mask" onClick={onClose} />
       <div className="ms-card" role="dialog" aria-label="行情状态">
@@ -86,8 +88,11 @@ export function MarketStatusPanel({ onClose }: { onClose: () => void }) {
               知道了
             </button>
           </div>
+          <LocalBackupBar compact />
         </div>
       </div>
     </>
   );
+
+  return typeof document !== 'undefined' ? createPortal(panel, document.body) : panel;
 }

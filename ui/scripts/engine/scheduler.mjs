@@ -31,8 +31,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  beijingYmd,
+  beijingHhmm,
+  beijingAt,
+  parseBeijingClock
+} from './lib/beijingTime.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const PROJ_ROOT = path.resolve(ROOT, '..');
 
 /* ── 参数 ── */
 const argv = process.argv.slice(2);
@@ -100,26 +107,16 @@ function writeJson(file, obj) {
   fs.renameSync(tmp, file);
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-function ymdOf(d) {
-  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-}
-function hhmmOf(d) {
-  return pad(d.getHours()) + ':' + pad(d.getMinutes());
-}
-function atOf(day, hhmm) {
-  const [h, m] = String(hhmm).split(':').map(Number);
-  const d = new Date(day.getTime());
-  d.setHours(h, m, 0, 0);
-  return d;
-}
+const ymdOf = beijingYmd;
+const hhmmOf = beijingHhmm;
+const atOf = beijingAt;
 
 /* ══════════ 时钟（实时 / 虚拟） ══════════
  * 虚拟时钟只改"看到的现在"，不改任何业务判据 —— 构造测试测的是调度逻辑，
  * 不是把业务规则也快进一遍（那会测出假绿）。 */
 const clock = (() => {
   if (!SIM) return { sim: false, now: () => new Date() };
-  const start = new Date(SIM_CLOCK);
+  const start = parseBeijingClock(SIM_CLOCK);
   const t0 = Date.now();
   return {
     sim: true,
@@ -317,6 +314,33 @@ async function loadCore() {
 let stateDirty = true;
 let lastStateAt = 0;
 
+function unmetPrereqOf(job) {
+  if (SIM) return null;
+  if (job.id === 'recommend' || job.id === 'paper') {
+    const dbPath = process.env.CAIYUAN_DB || path.join(PROJ_ROOT, 'data', 'quant_data.db');
+    if (!fs.existsSync(dbPath)) {
+      return '未挂载本地 quant_data.db（仅 Node 引擎在位）';
+    }
+  }
+  if (job.id === 'forward') {
+    const localPage = path.join(ROOT, 'publish', 'index.html');
+    const browsers = [
+      process.env.FORWARD_BROWSER,
+      'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+      'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+      'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'
+    ].filter(Boolean);
+    const hasBrowser = browsers.some((p) => {
+      try { return fs.existsSync(p); } catch { return false; }
+    });
+    if (!fs.existsSync(localPage) || !hasBrowser) {
+      return '未检测到本地发布页或桌面浏览器（跳过前向采集）';
+    }
+  }
+  return null;
+}
+
 function jobStateOf(job, now) {
   const date = ymdOf(now);
   const base = { title: job.title, due: job.at, grace: job.grace, stage: job.stage || 'live' };
@@ -328,6 +352,8 @@ function jobStateOf(job, now) {
     tradingDay = coreMod ? coreMod.isTradingDay(now) : null;
   } catch { /* */ }
   if (job.trading === 'only' && tradingDay === false) return { ...base, state: 'n/a', reason: '非交易日' };
+  const unmet = unmetPrereqOf(job);
+  if (unmet) return { ...base, state: 'n/a', reason: unmet };
   const done = doneOf(date, job.id);
   if (done) {
     /* 缺席（job 自己判定"今天干不了"）：状态是 absent 而不是 error ——
@@ -395,7 +421,9 @@ function phaseOf(now) {
 
 /* ══════════ 同步给页面 ══════════ */
 function syncOut(state) {
-  const targets = (CFG.syncTargets || []).map((p) => path.resolve(ROOT, p));
+  const targets = (CFG.syncTargets || [])
+    .filter((p) => !(String(p).replace(/\\/g, '/').startsWith('deploy-src/') && !fs.existsSync(path.join(ROOT, 'deploy-src'))))
+    .map((p) => path.resolve(ROOT, p));
   /* 【卡098 活6】**仿真跑绝不往发布目录写**。
      踩过的坑：`--data-dir` 只换了"引擎数据"的落点，`syncTargets` 仍是配置里那三个真目录
      ⇒ 一次 09:26 仿真就把 publish/dist/deploy-src 的 state.json 与当日快照全换成了虚拟日期
@@ -472,7 +500,11 @@ async function main() {
      真实模式 15s 一跳；构造测试 200ms 一跳（虚拟时间下约 5 分钟一跳）。 */
   const beatMs = SIM ? 150 : HEARTBEAT_MS;
   const beatTimer = setInterval(() => {
-    try { beat(clock.now(), true); } catch { /* 心跳失败不该拖垮调度 */ }
+    try {
+      const n = clock.now();
+      beat(n, true);
+      if (!SIM) publishState(n);
+    } catch { /* 心跳失败不该拖垮调度 */ }
   }, beatMs);
 
   let stopping = false;

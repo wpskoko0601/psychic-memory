@@ -130,6 +130,19 @@ function ymd(v: unknown): string {
   return String(v ?? '').slice(0, 10);
 }
 
+async function fetchEm(url: string, signal: AbortSignal): Promise<Response> {
+  const canRelay = typeof location !== 'undefined' && /^https?:/.test(location.protocol);
+  if (canRelay) {
+    try {
+      const r = await fetch('/api/q?u=' + encodeURIComponent(url), { signal });
+      if (r.ok) return r;
+    } catch {
+      /* 中转失败回退直连（Node 或 file:// 不进此分支） */
+    }
+  }
+  return fetch(url, { signal });
+}
+
 /**
  * 判断一条记录在 `day` 当天是否「可知」。
  *
@@ -192,7 +205,7 @@ export async function fetchFundamentals(opt: FetchOpt = {}): Promise<FinRow[]> {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), PAGE_TIMEOUT_MS);
       try {
-        r = await fetch(`${BASE}?${params.toString()}`, { signal: ac.signal });
+        r = await fetchEm(`${BASE}?${params.toString()}`, ac.signal);
         break;
       } catch (e) {
         lastErr = e;

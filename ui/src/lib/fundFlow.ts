@@ -102,7 +102,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function emJson(url: string): Promise<unknown> {
   const ctrl = AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
-  const res = await fetch(url, { signal: ctrl });
+  const canRelay = typeof location !== 'undefined' && /^https?:/.test(location.protocol);
+  let res: Response | null = null;
+  if (canRelay) {
+    try {
+      const proxied = await fetch('/api/q?u=' + encodeURIComponent(url), { signal: ctrl });
+      if (proxied.ok) res = proxied;
+    } catch {
+      /* 中转失败回退直连 */
+    }
+  }
+  if (!res) {
+    res = await fetch(url, { signal: ctrl });
+  }
   const txt = await res.text();
   return JSON.parse(txt);
 }

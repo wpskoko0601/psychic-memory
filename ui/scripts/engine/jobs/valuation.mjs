@@ -39,6 +39,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import https from 'node:https';
+import { beijingYmd as ymd } from '../lib/beijingTime.mjs';
 
 /** 窗口：近 5 年 */
 const WINDOW_YEARS = 5;
@@ -60,11 +61,6 @@ const CLIST_FS = 'm:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048';
 /** clist 每页被服务端夹到 100（pz 写多大都只回 100 行，2026-10-20 实测） */
 const CLIST_PZ = 100;
 const CLIST_CONC = 6;
-
-function ymd(d) {
-  const p = (n) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-}
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));

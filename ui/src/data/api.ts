@@ -11,6 +11,7 @@ import { INDUSTRY_OF } from './industryMap';
  * 其中微盘股（市值）与次新股（K线）要报价/K线才有 ⇒ 在 store.tsx 的第二段挡。 */
 import { isRiskWarnName, isResourceIndustry } from '../utils/flags';
 import { ymdOfCompact } from '../utils/format';
+import { ymdLocal as ymdBeijing } from '../utils/tradingCalendar';
 
 const TIMEOUT = 12000;
 
@@ -769,37 +770,19 @@ export interface MoneyFlowItem {
  *  返回 code → MoneyFlowItem；失败/无数据时该 code 缺失。 */
 const sleepMs = (n: number) => new Promise<void>((res) => setTimeout(res, n));
 
-/* 资金流走 JSONP（script 标签）加载：file:// 页面 fetch 跨域被 CORS 拦截，
-   jsonp_v2.php 返回 "var <cb>=([...]);" 由 script 执行后写入全局变量，无 CORS 限制（2026-09-21 实测可用） */
-function fetchMoneyFlowJsonp(tx: string, timeoutMs = 9000): Promise<string> {
-  return new Promise((resolve) => {
-    const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1e4);
-    const url =
-      SINA_MONEY_BASE.replace('json_v2.php', 'jsonp_v2.php') +
-      'var%20' + cb + '=/MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=1&sort=opendate&asc=0&daima=' + tx;
-    let done = false;
-    const cleanup = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      try { (window as unknown as Record<string, unknown>)[cb] = undefined; } catch { /* noop */ }
-      try { sc.remove(); } catch { /* noop */ }
-    };
-    const timer = setTimeout(() => cleanup(), timeoutMs);
-    const sc = document.createElement('script');
-    sc.onload = () => {
-      const v = (window as unknown as Record<string, unknown>)[cb];
-      const txt = v !== undefined ? JSON.stringify(v) : '';
-      cleanup();
-      resolve(txt);
-    };
-    sc.onerror = () => {
-      cleanup();
-      resolve('');
-    };
-    sc.src = url;
-    document.head.appendChild(sc);
-  });
+/** 解析新浪资金流返回文本（兼容 JSON 与带 var cb=(...) 包裹的 JSONP 文本） */
+export function parseSinaMoneyFlowText(txt: string): Record<string, unknown>[] {
+  const s = String(txt || '').trim();
+  if (!s) return [];
+  const start = s.indexOf('[');
+  const end = s.lastIndexOf(']');
+  const body = start >= 0 && end > start ? s.slice(start, end + 1) : s;
+  try {
+    const parsed = JSON.parse(body);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchMoneyFlow(codes: string[]): Promise<Map<string, MoneyFlowItem>> {
@@ -811,9 +794,13 @@ export async function fetchMoneyFlow(codes: string[]): Promise<Map<string, Money
       const code = uniq[idx++];
       try {
         const tx = toTxCode(code);
-        const txt = await fetchMoneyFlowJsonp(tx);
-        const arr = JSON.parse(txt);
-        if (Array.isArray(arr) && arr.length > 0) {
+        const url =
+          SINA_MONEY_BASE +
+          'MoneyFlow.ssl_qsfx_zjlrqs?page=1&num=1&sort=opendate&asc=0&daima=' +
+          encodeURIComponent(tx);
+        const txt = await fetchText(url, 9000, 'gbk');
+        const arr = parseSinaMoneyFlowText(txt);
+        if (arr.length > 0) {
           const r = arr[0];
           map.set(code, {
             date: String(r.opendate ?? ''),
@@ -847,8 +834,7 @@ function emFilter(f: string): string {
 }
 
 function lhbDateStr(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return ymdBeijing(d);
 }
 
 function mapLhbRow(r: Record<string, unknown>): LhbRow {
@@ -896,9 +882,9 @@ export async function fetchLhb(date?: string): Promise<{ date: string; rows: Lhb
   if (date) {
     return { date, rows: await fetchLhbByDate(date) };
   }
+  const now = Date.now();
   for (let back = 0; back <= 10; back++) {
-    const d = new Date();
-    d.setDate(d.getDate() - back);
+    const d = new Date(now - back * 86400 * 1000);
     const ds = lhbDateStr(d);
     const rows = await fetchLhbByDate(ds);
     if (rows.length > 0) return { date: ds, rows };

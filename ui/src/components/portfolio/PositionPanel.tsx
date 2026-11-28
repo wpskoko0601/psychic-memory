@@ -27,6 +27,7 @@ import { fmtSmart } from '../../utils/format';
 import { cushionText, pnlText } from '../../lib/humanize';
 import { usePositionMonitor } from './usePositionMonitor';
 import { PositionBoundary } from './positionParts';
+import { LocalBackupBar } from '../common/LocalBackupBar';
 
 export { PositionBoundary };
 
@@ -434,6 +435,7 @@ export function PositionPanel() {
           持仓记录存在本机浏览器（不上传任何地方），下次打开还在。
           股数必须是 100 的整数倍 —— A 股按手交易，这一点在录入时就会拦住。
         </div>
+        <LocalBackupBar />
 
         {/* ── 说明下沉（任务卡086 修复 085 漏改）：原文一字未删，只从表单上方移到下方
              并默认收起，首屏让给录入区 ── */}

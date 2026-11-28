@@ -38,6 +38,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { beijingYmd as ymd, beijingYear } from '../lib/beijingTime.mjs';
 
 /**
  * 全市场翻页深度。要算同比，每个票必须同时拿到「本期 + 去年同季」，
@@ -50,11 +51,6 @@ const FETCH_LIMIT = 85000;
 const FETCH_MAX_PAGES = 170;
 /** 东财单页上限 */
 const PAGE = 500;
-
-const ymd = (d) => {
-  const p = (n) => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-};
 
 /** 去年同季：reportDate 的月日相同、年份减一 */
 function sameQuarterLastYear(reportDate) {
@@ -91,7 +87,7 @@ export async function run(ctx) {
   /* 第二趟：三年前的年报。主趟只回到 ~2024Q4（170 页），CAGR 的「三年前那一端」
      翻不到，直接按报告期点名取，省掉 2/3 请求。
      取两个候选年份：最新年报是「去年」还是「前年」取决于当时是否已披露完。 */
-  const y = now.getFullYear();
+  const y = beijingYear(now);
   const annDates = [y - 3 + '-12-31', y - 4 + '-12-31'];
   ctx.log('补取年报：' + annDates.join(' / '));
   const annualRaw = await core.fetchFundamentals({

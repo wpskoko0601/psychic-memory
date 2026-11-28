@@ -59,14 +59,17 @@ async function fetchTextDirect(url: string): Promise<string> {
   }
 }
 
-/** 直连优先；失败（CORS/被拦/超时）改走同域 /api/q 中转（与 `data/api.ts` 同一策略） */
+/** 浏览器 HTTP/HTTPS 下优先走同域 /api/q 中转（防被拦/CORS/限频），失败再回退直连；Node 或 file:// 直连 */
 async function fetchText(url: string): Promise<string> {
-  try {
-    return await fetchTextDirect(url);
-  } catch (e) {
-    if (typeof location === 'undefined' || !/^https?:/.test(location.protocol)) throw e;
-    return await fetchTextDirect('/api/q?u=' + encodeURIComponent(url));
+  const canRelay = typeof location !== 'undefined' && /^https?:/.test(location.protocol);
+  if (canRelay) {
+    try {
+      return await fetchTextDirect('/api/q?u=' + encodeURIComponent(url));
+    } catch {
+      return await fetchTextDirect(url);
+    }
   }
+  return await fetchTextDirect(url);
 }
 
 /* 【P2-3】东财 LHB 原始行：字段名大写、值直接来自 JSON —— 用结构化类型收敛 any */

@@ -25,13 +25,9 @@
  *   「恢复默认」也回 20 万。全站读本金只有一个函数：`capitalBase()`。
  */
 import { useSyncExternalStore } from 'react';
+import { DEFAULT_CAPITAL_BASE, CAPITAL_BASE_KEY } from './capitalDefaults';
 
-/** 资金基数默认值：模拟资金 **20 万**（2026-11-02 甲方：所有资金统一改 20 万；
- *  此前 2026-10-22 定的 30 万作废。仍是模拟资金，不许换成真金） */
-export const DEFAULT_CAPITAL_BASE = 200_000;
-
-/** localStorage 键（可配置；非法值一律回落默认） */
-export const CAPITAL_BASE_KEY = 'ss_capital_base';
+export { DEFAULT_CAPITAL_BASE, CAPITAL_BASE_KEY };
 
 /** 一次性重置标记（2026-11-02）。旧浏览器里 `ss_capital_base` 存着 30 万，
  *  只改 DEFAULT_* 是没用的 —— `capitalBase()` 读到存储值就原样返回，

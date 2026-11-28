@@ -12,8 +12,20 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import * as esbuild from 'esbuild';
+
+function loadEsbuild() {
+  const req = createRequire(import.meta.url);
+  try {
+    return req('esbuild');
+  } catch {
+    const vitePkg = req.resolve('vite/package.json');
+    return createRequire(vitePkg)('esbuild');
+  }
+}
+
+const esbuild = loadEsbuild();
 
 const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ENTRY = path.join(ROOT, 'src', 'engine-core', 'index.ts');

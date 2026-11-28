@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import rawPanorama from '../../data/sectorPanorama.json';
 import { fmtPct, fmtSign, trendClass, plainIndustry } from '../../utils/format';
 import { isRiskWarnName } from '../../utils/flags';
+import { beijingParts } from '../../utils/tradingCalendar';
 
 export interface LeaderObj {
   code: string;
@@ -246,21 +247,23 @@ export function useSectorValuation(active: boolean): ValState {
   return st;
 }
 
-/** 生成时间：ISO → `2026-10-11 14:52`（本地时区，比 UTC 更贴用户认知） */
+/** 生成时间：ISO → `2026-10-11 14:52`（固定北京时间 UTC+8，比机器时区更稳） */
 export function fmtStamp(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '（时间未知）';
   const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const { year, month, date, hour, minute } = beijingParts(d);
+  return `${year}-${p(month)}-${p(date)} ${p(hour)}:${p(minute)}`;
 }
 
-/** 实时层的"最后刷新时刻"：时间戳 → `14:52:07`。⚠️ **必须精确到秒** ——
+/** 实时层的"最后刷新时刻"：时间戳 → `14:52:07`（固定北京时间 UTC+8）。⚠️ **必须精确到秒** ——
  *  实时数据的可信度全在这个时间上，只给到分钟就分不清"刚刷的还是 59 秒前的"。 */
 export function fmtClock(ts: number): string {
   const d = new Date(ts);
   if (Number.isNaN(d.getTime())) return '--:--:--';
   const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const { hour, minute, second } = beijingParts(d);
+  return `${p(hour)}:${p(minute)}:${p(second)}`;
 }
 
 /** `20261009` → `2026-10-09`。**这是估值的"截止日"，不是生成时间** —— 两者都必须在页面上出现 */

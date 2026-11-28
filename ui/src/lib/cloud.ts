@@ -11,26 +11,12 @@
 //   本地纯前端功能（行情、选股）在云不可用时必须照常工作 —— 云是"加分项"不是"前提"。
 import { createWorkBuddyCloud } from '@tencent-ai/workbuddy-cloud-sdk';
 
-/** 开通云服务时下发的公开配置（安全，可随前端代码发布）。 */
+/** 可选云服务公开配置：仅在显式配置 VITE_CLOUD_ENDPOINT 与 VITE_CLOUD_PUBLISHABLE_KEY 时启用。 */
+const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 export const CLOUD_PUBLIC_CONFIG = {
-  /* ⚠️⚠️ endpoint 与 publishableKey **必须成对来自同一次 activate 的 publicConfig**，
-   *   不许只改其中一个、也不许自己拼（2026-10-11 修）。
-   *
-   * 【这里出过的事】2026-10-09 换沙箱 ⇒ 发布域名从 `stockscope.app…` 变成
-   *   `stockscope-85624.app…`，应用身份也从 `wbapp_va31…` 变成 `wbapp_4QwG…`。
-   *   但这份配置没跟着更新，于是：endpoint 指向**已停更的旧站**、
-   *   publishableKey 是**旧应用的身份** ⇒ 云网关按 Origin 精确匹配，直接回
-   *   `403 access_denied: the request origin is not allowed for this client`
-   *   ⇒ **手机号登录 / 自选股跨设备同步整条链路静默失效**（云异常被刻意降级，页面上看不出来）。
-   *   ⇒ 教训：**换域名/换应用以后，这份配置必须重新取一次 publicConfig 覆盖**，
-   *     判据是 `npm run cloud` 的 C1「endpoint 与页面同源」必须 PASS。
-   *
-   * 【怎么再取一次】`workbuddy_cloud_service` 用 `action:"activate"` +
-   *   `applicationMode:"reuse"` + 该应用的 applicationId（幂等、不重复计费），
-   *   返回的 `publicConfig` 就是下面这三个值。 */
-  endpoint: 'https://stockscope-85624.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_4QwGnvx26HvbwUiZzHYZcz_PecqRjtsq6AlzCUYxPr5kdxYbyebGNlw'
+  endpoint: String(env.VITE_CLOUD_ENDPOINT || '').trim(),
+  oauthRelayBaseUrl: String(env.VITE_CLOUD_OAUTH_RELAY_URL || '').trim(),
+  publishableKey: String(env.VITE_CLOUD_PUBLISHABLE_KEY || '').trim()
 } as const;
 
 /** 云数据库里的两行数据结构（与建表语句一一对应，只列前端真正读写的列）。 */
