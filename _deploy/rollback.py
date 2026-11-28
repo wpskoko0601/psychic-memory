@@ -9,7 +9,6 @@
 用法：双击 D:\\量化系统\\回滚上一版.bat
      或 python _deploy/rollback.py [备份文件名]
 """
-import os
 import sys
 import datetime
 
