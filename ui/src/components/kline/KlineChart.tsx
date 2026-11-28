@@ -67,23 +67,62 @@ export function EChart({ option, height }: { option: EChartsOption; height: numb
 /** 副图类型：MACD / KDJ / RSI */
 export type SubIndicator = 'macd' | 'kdj' | 'rsi';
 
+/** 图表周期（决定范围按钮的语义：日K的「近半年」=120根，周K的「近半年」=26根） */
+export type KChartPeriod = 'day' | 'week' | 'month' | 'year';
+
 export interface KlineOptionProps {
   bars: KlineBar[];
   sub2?: SubIndicator;
 }
 
-/** 显示范围选项（最近 N 根），默认聚焦近半年，避免 640 日全量挤压导致看不清 */
-const RANGE_OPTS = [
-  { label: '近月', n: 22 },
-  { label: '近季', n: 60 },
-  { label: '近半年', n: 120 },
-  { label: '近一年', n: 250 },
-  { label: '全部', n: 0 }
-];
+/** 显示范围选项（按周期给根数，默认聚焦近半年~近一年，避免全量挤压导致看不清） */
+const RANGE_BY_PERIOD: Record<KChartPeriod, { label: string; n: number }[]> = {
+  day: [
+    { label: '近月', n: 22 },
+    { label: '近季', n: 60 },
+    { label: '近半年', n: 120 },
+    { label: '近一年', n: 250 },
+    { label: '全部', n: 0 }
+  ],
+  week: [
+    { label: '近季', n: 13 },
+    { label: '近半年', n: 26 },
+    { label: '近一年', n: 52 },
+    { label: '近两年', n: 104 },
+    { label: '全部', n: 0 }
+  ],
+  month: [
+    { label: '近半年', n: 6 },
+    { label: '近一年', n: 12 },
+    { label: '近两年', n: 24 },
+    { label: '近五年', n: 60 },
+    { label: '全部', n: 0 }
+  ],
+  year: [
+    { label: '近三年', n: 3 },
+    { label: '近五年', n: 5 },
+    { label: '近十年', n: 10 },
+    { label: '全部', n: 0 }
+  ]
+};
+/** 各周期默认范围：日K 沿用全局记忆值；周/月/年K 各自初始值（不写全局，免得串档） */
+const RANGE_DEFAULT: Record<Exclude<KChartPeriod, 'day'>, number> = { week: 52, month: 24, year: 0 };
 
-export function KlineChart({ bars, height = 480, sub2 = 'macd' }: KlineOptionProps & { height?: number }) {
-  // 全局K线显示范围：在任一详情页修改，自选股/全市场/荐股等所有K线图同步生效并持久化
+export function KlineChart({
+  bars,
+  height = 480,
+  sub2 = 'macd',
+  period = 'day'
+}: KlineOptionProps & { height?: number; period?: KChartPeriod }) {
+  // 全局K线显示范围：日K 修改后所有页面的日K同步并持久化（周/月/年K 用各自局部值，避免"近半年"串成 120 周）
   const { range, setRange } = useKlineRange();
+  const [otherRange, setOtherRange] = useState<Partial<Record<Exclude<KChartPeriod, 'day'>, number>>>({});
+  const curN = period === 'day' ? range : otherRange[period] ?? RANGE_DEFAULT[period];
+  const pickRange = (n: number) => {
+    if (period === 'day') setRange(n);
+    else setOtherRange((prev) => ({ ...prev, [period]: n }));
+  };
+  const RANGE_OPTS = RANGE_BY_PERIOD[period];
   /* 【2026-10-29 看不全·真因实测】调用方给进来的 height 是「整块 wrapper 的可用高」
      （抽屉里是 `.drawer-body` 可视高 − 图表顶部偏移 − 12px 缓冲），而本组件**内部还占一行**：
      上面的「近月/近季/近半年…」范围按钮行（实测 24px + marginBottom 4px = 28px）。
@@ -101,15 +140,15 @@ export function KlineChart({ bars, height = 480, sub2 = 'macd' }: KlineOptionPro
     setBarH((prev) => (Math.abs(prev - h) < 0.5 ? prev : h)); // 收敛判断，防死循环
   });
   const chartH = Math.max(120, height - barH);
-  const option = useKlineOption(bars, sub2, range, chartH);
+  const option = useKlineOption(bars, sub2, curN, chartH);
   return (
     <div>
       <div ref={barRef} style={{ display: 'flex', gap: 4, marginBottom: 4, flexWrap: 'wrap' }}>
         {RANGE_OPTS.map((o) => (
           <button
             key={o.label}
-            className={'kline-range-btn' + (o.n === range ? ' on' : '')}
-            onClick={() => setRange(o.n)}
+            className={'kline-range-btn' + (o.n === curN ? ' on' : '')}
+            onClick={() => pickRange(o.n)}
           >
             {o.label}
           </button>

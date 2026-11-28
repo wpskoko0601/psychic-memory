@@ -306,11 +306,21 @@ interface KlineState {
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const klineCache = new LruTtlCache<string, KlineBar[]>(150, CACHE_TTL_MS);
 
-export function useKline(code: string, period: KlinePeriod): KlineState {
+/** enabled=false 时不发请求（返回空 + loading）：
+ *  详情页一次预拉 日/周/月 三条会被腾讯 ifzq 限流，改成「用到哪个周期才拉哪个」。
+ *  ⚠️ enabled 只控制取数时机，不影响缓存与 adjust 口径。 */
+export function useKline(
+  code: string,
+  period: KlinePeriod,
+  adjust: 'qfq' | 'none' = 'qfq',
+  enabled = true
+): KlineState {
   const [state, setState] = useState<KlineState>({ bars: [], status: 'loading' });
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
-    const key = (/^\d{6}$/.test(code) ? toTxCode(code) : code) + ':' + period;
+    // 缓存键必须带 adjust：同一周期下前复权/不复权是两套价，混用会让除权日画出假跳空
+    const key = (/^\d{6}$/.test(code) ? toTxCode(code) : code) + ':' + period + ':' + adjust;
     const hit = klineCache.get(key);
     if (hit) {
       setState({ bars: hit, status: 'live' });
@@ -319,7 +329,7 @@ export function useKline(code: string, period: KlinePeriod): KlineState {
     setState({ bars: [], status: 'loading' });
     (async () => {
       try {
-        const bars = await fetchKline(code, period);
+        const bars = await fetchKline(code, period, undefined, { adjust });
         if (!bars || bars.length < 2) throw new Error('K线数据不足');
         klineCache.set(key, bars);
         if (alive) setState({ bars, status: 'live' });
@@ -330,7 +340,7 @@ export function useKline(code: string, period: KlinePeriod): KlineState {
     return () => {
       alive = false;
     };
-  }, [code, period]);
+  }, [code, period, adjust, enabled]);
   return state;
 }
 

@@ -10,6 +10,47 @@
 
 （当前正在改、还没升版本的内容写在这里；`version.mjs --bump` 时会把它归到新版本号下。）
 
+## [1.2.6] — 2026-11-28
+
+### K线：年K + 复权口径开关 + 按周期范围按钮；构建：拆包后单文件修复
+
+**为什么改**：对照 HQChart 的功能表逐条比完，日/周/月早已接通，真正缺的是年K、
+复权开关，以及一个会误导人的细节——切到周K后范围按钮还写「近半年」但给的
+是 120 根（两年多）。
+
+**一、年K** `ui/src/utils/aggregate.ts`（新增）
+- 腾讯 ifzq 只有 day/week/month，year 由月线在前端聚合：
+  开=首月开、收=末月收、高=全年最高、低=全年最低、量额求和。
+- 不动 `KlinePeriod` 类型（避免牵连 `PERIOD_PARAM` / `PERIOD_COUNT` 映射），
+  只在 `ChartTab` 多一个 `'year'`。
+
+**二、复权开关** 详情页 tab 右侧「前复权 / 不复权」
+- 只换图的价位：前复权除权日无假跳空（看形态）；不复权是真实成交价（核对历史买卖点）。
+- **结论不吃它**：`tech` / `tradePlan` 固定读 `kDayQfq`。否则同一只票切个开关就换个建议。
+- 不做 hfq：腾讯只给 qfq / 不复权两档，硬造后复权等于自欺。
+
+**三、按周期给范围语义** `KlineChart.tsx`
+- 周K 近半年=26 根、月K 近半年=6 根、年K 近十年=10 根；日K 仍沿用全局记忆值
+  （`useKlineRange` 的跨页联动只属于日K，周/月/年用各自局部值，不串档）。
+
+**四、按需取数** `useKline(code, period, adjust, enabled)`
+- 原先进详情必并发拉 日/周/月 三份，腾讯 ifzq 有限流风险；改为只拉当前 tab 需要的周期
+  （year 复用 month）。缓存键带上 `adjust`，前复权/不复权两套价不混。
+
+**五、单文件版修复** `scripts/inline.mjs`
+- vite 已按 manualChunks 拆出 `vendor-react` / `vendor-echarts`，旧逻辑「只内联 html 里那一个 js」
+  产出 730KB 半截文件：8090 靠 /assets 服务侥幸能跑，**双击 file:// 必白屏**。
+- 改为先用 esbuild 沿 import 打回单文件（动态 import 一并内联）→ 删 modulepreload → 内联。
+  新单文件 1.85MB、外部引用 0、双击可用。
+
+**怎么验证**
+- `tsc --noEmit` 无错；`vitest run` **89/89**（新增 `aggregate.test.ts` 4 条：聚合口径、单月、空输入、不改入参）
+- `vite build` 成功，StockDetail chunk 73.07K
+- `probe-layout.mjs` 32 格：F1 无横向溢出 ✓ / F2 无越界裁切 ✓
+- 本地 8090 已发布新包：page 200、含「年K / 前复权 / 不复权」
+- `/engine/state.json` 200、`alive:true`（引擎 scheduler 在跑）
+
+
 ## [1.2.5] — 2026-11-28
 
 ### 市场状态抽成唯一模块 + 逐日历史回填 + 自动迭代按闸门对账

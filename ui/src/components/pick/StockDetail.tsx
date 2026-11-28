@@ -11,9 +11,15 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
   const {
     fresh, cls, watched, risked, watchlist, riskList,
     pledge, quoteItems,
-    tab, switchTab, minute, kDay, kWeek, kMonth, klineH, minuteH, sub2, setSub2,
+    tab, switchTab, minute, kDay, kWeek, kMonth, kYear, adjust, setAdjust, klineH, minuteH, sub2, setSub2,
     tradePlan, tech, mf, intraday, intradayView, sellView
   } = useStockDetail(stock);
+
+  /* 当前 tab 对应的 K 线数据 / 周期（kYear 是月线聚合的年K，状态同源 kMonth；minute 时走 kDay 兜底） */
+  const curBars = tab === 'week' ? kWeek.bars : tab === 'month' ? kMonth.bars : tab === 'year' ? kYear : kDay.bars;
+  const curStatus = tab === 'week' ? kWeek.status : tab === 'month' ? kMonth.status : tab === 'year' ? kMonth.status : kDay.status;
+  const kPeriod: 'day' | 'week' | 'month' | 'year' =
+    tab === 'week' || tab === 'month' || tab === 'year' ? tab : 'day';
 
   /* 【2026-10-29 二修 K 线看不全】v1.1.47 的 clamp(vh-230) 在甲方屏上仍裁 MACD 副图
      —— 拍脑袋余量扛不住浏览器缩放/头部行数变化。改容器实测：图表高度 =
@@ -112,12 +118,24 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
                 </button>
               ))}
             </div>
-            <span style={{ color: 'var(--text-faint)', fontSize: 12 }}>
-              {/* ⚠️ 2026-10-10：原先这里会标「分时(演示)」/「K线(演示)」。
-                  演示数据模式已整体删除 ⇒ 取不到就是取不到，标签如实反映。 */}
+            {tab !== 'minute' && (
+              /* 【2026-11-28】复权口径：只在 K 线视图出现。前复权除权日无假跳空（看形态用）；
+                 不复权是真实成交价（核对历史价位用）。只影响图，不改结论与买卖计划。 */
+              <div className="seg">
+                <button className={adjust === 'qfq' ? 'active' : ''} onClick={() => setAdjust('qfq')}>
+                  前复权
+                </button>
+                <button className={adjust === 'none' ? 'active' : ''} onClick={() => setAdjust('none')}>
+                  不复权
+                </button>
+              </div>
+            )}
+            <span style={{ marginLeft: 'auto', color: 'var(--text-faint)', fontSize: 12 }}>
+              {/* ⚠️ 2026-10-10：原先这里会标「分时(演示)」/「K线(演示)」。演示数据模式已整体删除，
+                  取不到就是取不到；口径已由上面的复权开关表达，这里只在异常时出声。 */}
               {tab === 'minute'
-                ? minute.status === 'error' ? '分时（取不到）' : '分时'
-                : kDay.status === 'error' ? 'K线（取不到）' : 'K线（前复权）'}
+                ? minute.status === 'error' ? '分时（取不到）' : ''
+                : curStatus === 'error' ? 'K线（取不到）' : curStatus === 'loading' ? '加载中…' : ''}
             </span>
           </div>
 
@@ -130,7 +148,7 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
               <div className="chart-loading">分时数据加载中…</div>
             )
           ) : (
-            (tab === 'day' ? kDay : tab === 'week' ? kWeek : kMonth).bars.length > 1 ? (
+            curBars.length > 1 ? (
               <>
                 <div className="chart-tabs" style={{ marginTop: 4 }}>
                   <div className="seg">
@@ -146,9 +164,10 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
                 </div>
                 <div ref={attachChartBox} style={{ width: '100%' }}>
                   <KlineChart
-                    bars={(tab === 'day' ? kDay : tab === 'week' ? kWeek : kMonth).bars}
+                    bars={curBars}
                     height={boxH || klineH}
                     sub2={sub2}
+                    period={kPeriod}
                   />
                 </div>
               </>

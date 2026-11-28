@@ -4,19 +4,21 @@ import type { KlinePeriod, StockRow } from '../../types';
 import { useKline, useMarket, useMinute } from '../../data/store';
 import type { SubIndicator } from '../kline/KlineChart';
 import { computeTech } from '../../utils/indicators';
+import { aggregateYear } from '../../utils/aggregate';
 import { buildSellPlan, buildVerdict, decideEntry, entryBannerOf, entryRowsOf, forecastFromBars, intradayBlockView, intradayEntryOf, sellViewOf, type IntradayPlan } from '../../lib/recommend';
 import { fmtBig, fmtPct, fmtPrice, rsiWord, trendClass } from '../../utils/format';
 import { fetchMoneyFlow, type MoneyFlowItem } from '../../data/api';
 import { useApp } from '../../context';
 import { PLEDGE_OF } from '../../data/pledgeNum';
 
-export type ChartTab = 'minute' | KlinePeriod;
+export type ChartTab = 'minute' | KlinePeriod | 'year';
 
 export const TAB_LABEL: Record<ChartTab, string> = {
   minute: '分时',
   day: '日K',
   week: '周K',
-  month: '月K'
+  month: '月K',
+  year: '年K'
 };
 
 export const SUB_LABEL: Record<SubIndicator, string> = { macd: 'MACD', kdj: 'KDJ', rsi: 'RSI' };
@@ -72,12 +74,33 @@ export function useStockDetail(stock: StockRow) {
   const [tab, setTab] = useState<ChartTab>(() => {
     try {
       const v = localStorage.getItem('ss_detail_tab');
-      return v === 'day' || v === 'week' || v === 'month' || v === 'minute' ? (v as ChartTab) : 'day';
+      return v === 'day' || v === 'week' || v === 'month' || v === 'year' || v === 'minute' ? (v as ChartTab) : 'day';
     } catch {
       return 'day';
     }
   });
   const [sub2, setSub2] = useState<SubIndicator>('macd');
+  /* 【2026-11-28】复权口径开关：
+     qfq 前复权 = 界面默认，除权日不出现假跳空（看形态、画趋势用）；
+     none 不复权 = 真实成交价，核对"当时实际价位"、复盘历史买卖点用。
+     不做 hfq —— 腾讯 ifzq 只给 qfq / 不复权两档，硬造后复权等于自欺。
+     ⚠️ 只作用于**图**；结论与买卖计划固定吃前复权日线（见 kDayQfq），否则同一只票
+        切个开关就换了个结论。 */
+  const [adjust, setAdjustState] = useState<'qfq' | 'none'>(() => {
+    try {
+      return localStorage.getItem('ss_detail_adj') === 'none' ? 'none' : 'qfq';
+    } catch {
+      return 'qfq';
+    }
+  });
+  const setAdjust = (a: 'qfq' | 'none') => {
+    setAdjustState(a);
+    try {
+      localStorage.setItem('ss_detail_adj', a);
+    } catch {
+      /* ignore */
+    }
+  };
   const switchTab = (t: ChartTab) => {
     setTab(t);
     try {
@@ -87,27 +110,33 @@ export function useStockDetail(stock: StockRow) {
     }
   };
 
-  const kDay = useKline(fresh.code, 'day');
-  const kWeek = useKline(fresh.code, 'week');
-  const kMonth = useKline(fresh.code, 'month');
+  /* 引擎口径恒前复权（kDayQfq）；kDay 只给图看，跟随复权开关。
+     按需取数：只有当前 tab 需要的周期才发请求（原先一次预拉 日/周/月 三条，腾讯 ifzq 会限流）。 */
+  const kDayQfq = useKline(fresh.code, 'day', 'qfq');
+  const kDayNone = useKline(fresh.code, 'day', 'none', adjust === 'none');
+  const kDay = adjust === 'none' ? kDayNone : kDayQfq;
+  const kWeek = useKline(fresh.code, 'week', adjust, tab === 'week');
+  const kMonth = useKline(fresh.code, 'month', adjust, tab === 'month' || tab === 'year');
+  // 年K：前端由月线聚合（腾讯无 year 周期），随 kMonth 的 adjust/数据自动更新
+  const kYear = useMemo(() => aggregateYear(kMonth.bars), [kMonth.bars]);
   const minute = useMinute(fresh.code);
 
   const tech = useMemo(
-    () => (kDay.bars.length > 30 ? computeTech(kDay.bars, fresh) : null),
-    [kDay.bars, fresh]
+    () => (kDayQfq.bars.length > 30 ? computeTech(kDayQfq.bars, fresh) : null),
+    [kDayQfq.bars, fresh]
   );
 
   // 买卖时机参考（技术面 + 历史统计）
   const tradePlan = useMemo(() => {
-    if (!tech || kDay.bars.length < 60) return null;
+    if (!tech || kDayQfq.bars.length < 60) return null;
     const entry = decideEntry(fresh, tech);
-    const sell = buildSellPlan(kDay.bars, fresh, tech, entry);
+    const sell = buildSellPlan(kDayQfq.bars, fresh, tech, entry);
     const verdict = buildVerdict(fresh, tech);
-    const forecast = forecastFromBars(kDay.bars, fresh.price);
+    const forecast = forecastFromBars(kDayQfq.bars, fresh.price);
     // 结论徽章：唯一真源，与荐股卡片共用（原来详情页自己一套、卡片一套，同档位会给出相反结论）
     const banner = entryBannerOf(entry, fresh.price);
     return { entry, sell, verdict, forecast, banner };
-  }, [tech, kDay.bars, fresh]);
+  }, [tech, kDayQfq.bars, fresh]);
 
   /* 卖出参考那一列：出价与否走 sellViewOf 唯一真源（判据 = 结论徽章的 showPrice）。
    * 观望/破位档徽章与左列已写「今日不出价」，右列再挂三个卖价 + 止损价就是同框自相矛盾，
@@ -196,7 +225,7 @@ export function useStockDetail(stock: StockRow) {
   return {
     fresh, cls, watched, risked, watchlist, riskList,
     pledge, quoteItems,
-    tab, switchTab, minute, kDay, kWeek, kMonth, klineH, minuteH, sub2, setSub2,
+    tab, switchTab, minute, kDay, kWeek, kMonth, kYear, adjust, setAdjust, klineH, minuteH, sub2, setSub2,
     tradePlan, tech, mf, intraday, intradayView, sellView
   };
 }
