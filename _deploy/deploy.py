@@ -61,14 +61,17 @@ def main():
     c.connect(HOST, 22, USER, PASS, timeout=25, banner_timeout=40,
               allow_agent=False, look_for_keys=False)
 
-    def run(cmd, t=300):
+    def run(cmd, t=900):
         i, o, e = c.exec_command(cmd, timeout=t, get_pty=True)
         return o.read().decode("utf-8", "ignore")
 
     # 服务器端先备份当前代码
-    step("备份服务器上的旧代码（不含 data）")
+    # 排除 _backup 自身：不排的话 tar 会把上次的备份再打进去，体积逐次翻倍
+    # （2026-11-28 实测 2.4G → 3.8G → 9.0G，最后一次直接超时）。
+    step("备份服务器上的旧代码（不含 data / _backup / _browsers）")
     run("cd %s && mkdir -p _backup && tar -czf _backup/code-%s.tar.gz --exclude=data --exclude=.venv "
-        "--exclude=node_modules . 2>/dev/null; ls -lh _backup/code-%s.tar.gz | awk '{print $5, $9}'"
+        "--exclude=node_modules --exclude=./_backup --exclude=./_browsers . 2>/dev/null; "
+        "ls -lh _backup/code-%s.tar.gz | awk '{print $5, $9}'"
         % (REMOTE_ROOT, stamp, stamp))
 
     step("上传代码包")
@@ -88,6 +91,17 @@ def main():
     step("解包覆盖（data 目录原样保留）")
     print(run("cd %s && tar -xzf /home/ubuntu/quant_code.tar.gz && rm -f /home/ubuntu/quant_code.tar.gz && "
               "du -sh data 2>/dev/null; echo EXTRACT_OK" % REMOTE_ROOT))
+
+    # 解包是覆盖式、不删旧文件 ⇒ 每次发版旧 chunk 都会留在 assets 里越堆越多
+    # （2026-11-28 实测堆了 14 个废弃 chunk，页面不引用但仍占体积、也让人分不清哪份是新的）。
+    # 按本次本地构建清单做差集删除：只删不在清单里的，绝不删本版产物。
+    step("清理服务器上已不在本次构建里的旧 assets")
+    assets_dir = os.path.join(LOCAL_ROOT, "ui", "dist", "assets")
+    keep = sorted(os.listdir(assets_dir)) if os.path.isdir(assets_dir) else []
+    if keep:
+        run('cd %s/ui/dist/assets && KEEP="%s"; for f in *; do case " $KEEP " in *" $f "*) ;; '
+            '*) rm -f "$f"; echo DEL "$f";; esac; done | tail -20'
+            % (REMOTE_ROOT, " ".join(keep)))
 
     step("重启看板服务")
     print(run("sudo -n systemctl restart quant-board && sleep 4 && systemctl is-active quant-board"))
