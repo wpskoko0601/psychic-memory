@@ -8,6 +8,14 @@
     "OK-PROP",
     "REVIEW"
   ],
+  "events": {
+    "verdict": "OK-PROP",
+    "note": "2026-12-01 人工核（条件警报功能新增）：两处都是 components/system/AlertCenter.tsx 从 useAlert() 解构的 AlertEvent[]（alertContext.tsx 的唯一真源，环形缓冲 200 条）。AlertBell 取 .length 做角标、AlertCenter 取 .length 与 .map 渲染列表。同源同义，不是读数、不参与计算 ⇒ 无冲突。"
+  },
+  "gate": {
+    "verdict": "MULTI-IMPL",
+    "note": "两处定义但**语义不同**（2026-11-30 人工核）：components/pick/RecommendTab.tsx 的 gate = 策略结论门槛（lib/gate.ts gateOf，按结算样本数/平均超额出「继续/停用」结论，对外读数）；lib/hotMoneyWatch.ts 的 gate = 板块准入局部变量（boardGate(code,name)，只做剔除计数，不显示）。不是同一屏、不是同一基，不构成口径打架。"
+  },
   "limitUpCount": {
     "verdict": "MULTI-IMPL",
     "note": "两处定义但**语义不同**：lib/callAuction.ts = 竞价快照的涨停家数；lib/recommend.ts = 全市场荐股引擎的涨停家数。显示在 CallAuctionPanel 与 RecommendTab 两个页面 ⇒ 不是同一屏打架，但**同名不同基**，改名或加注释防误用。"

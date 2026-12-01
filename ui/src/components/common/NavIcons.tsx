@@ -90,12 +90,23 @@ const Ledger = () => (
   </svg>
 );
 
-/** 只覆盖在用的 8 个页签；退役键（system/market/screener）不挂图标 */
+/** 多窗盯盘：四宫格（多窗口语义） */
+const MultiGrid = () => (
+  <svg {...S}>
+    <rect x="2.2" y="2.2" width="4.6" height="4.6" rx="0.8" />
+    <rect x="9.2" y="2.2" width="4.6" height="4.6" rx="0.8" />
+    <rect x="2.2" y="9.2" width="4.6" height="4.6" rx="0.8" />
+    <rect x="9.2" y="9.2" width="4.6" height="4.6" rx="0.8" />
+  </svg>
+);
+
+/** 只覆盖在用的 9 个页签；退役键（system/market/screener）不挂图标 */
 const ICONS: Partial<Record<TabKey, ReactNode>> = {
   overview: <Overview />,
   library: <Library />,
   sector: <Sector />,
   watch: <Watch />,
+  multigrid: <MultiGrid />,
   recommend: <Recommend />,
   risk: <Risk />,
   position: <Position />,

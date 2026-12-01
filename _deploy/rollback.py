@@ -9,12 +9,31 @@
 用法：双击 D:\\量化系统\\回滚上一版.bat
      或 python _deploy/rollback.py [备份文件名]
 """
+import os
 import sys
 import datetime
 
-HOST = "42.192.53.169"
-USER = "ubuntu"
-PASS = os.environ.get("QUANT_SSH_PASS", "")
+# 密码不落源码（仓库要上 GitHub）：环境变量 > _deploy/.env.local
+def _load_env_local():
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env.local")
+    out = {}
+    if os.path.isfile(cfg):
+        with open(cfg, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+_ENV = _load_env_local()
+HOST = os.environ.get("QUANT_SSH_HOST") or _ENV.get("QUANT_SSH_HOST", "42.192.53.169")
+USER = os.environ.get("QUANT_SSH_USER") or _ENV.get("QUANT_SSH_USER", "ubuntu")
+PASS = os.environ.get("QUANT_SSH_PASS") or _ENV.get("QUANT_SSH_PASS", "")
+if not PASS:
+    raise SystemExit("缺少服务器密码：设置环境变量 QUANT_SSH_PASS，或写入 _deploy/.env.local")
 ROOT = "/opt/quant"
 
 

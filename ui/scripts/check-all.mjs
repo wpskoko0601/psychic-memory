@@ -31,6 +31,20 @@ const PY_CANDIDATES = [
 const VENV_PY = PY_CANDIDATES.find((p) => fs.existsSync(p)) || 'python';
 const hasBackend = fs.existsSync(VENV_PY);
 
+/* 【2026-11-30 用户拍板】所有常驻进程只在云服务器跑，本机零进程 ⇒
+   「查运行态」的三项（forward 前向台账 / api 真实响应 / fresh 数据新鲜度）看的必须是服务器，
+   本机的数据库与心跳不再代表线上。做法：同一份探针脚本，经 _deploy/remote.py 在服务器上执行，
+   stdout 原样回传、退出码透传 ⇒ 判据不分叉（探针内部怎么判一字不改）。
+   其余 8 项查的是本机构建的代码与产物，仍在本机跑。 */
+const REMOTE = path.join(ROOT, '_deploy', 'remote.py');
+/* remote.py 要 paramiko：项目 venv 没装（它只服务量化依赖），系统 python 装了（deploy.py 用的就是它）
+   ⇒ 按候选顺序挑第一个能 import paramiko 的，别写死。 */
+const REMOTE_PY = [VENV_PY, 'python', 'python3'].find((py) => {
+  try { return spawnSync(py, ['-c', 'import paramiko'], { encoding: 'utf8', timeout: 20000 }).status === 0; } catch { return false; }
+}) || 'python';
+const remoteCmd = (serverCmd) => [REMOTE_PY, REMOTE, '--timeout', '600', serverCmd];
+const SERVER_UI = 'cd /opt/quant/ui && ';
+
 /** 要跳过的项（发布链路已经跑过的不重复跑） */
 const SKIP = new Set(
   (() => {
@@ -66,16 +80,16 @@ const PROBES = [
   /* 【2026-11-04 新增】成绩单链路健康度 ——
      判定日 2027-01-14 的前提：判据文件在 + 聚合脚本能跑 + **台账每天都在落**。
      实查发现前两项已随迁移丢失（已补回），第三项（每天落）没人守 ⇒ 采集链断几天都没人知道。 */
-  { id: 'forward',    title: '成绩单链路（判据·聚合·台账连续性）', cmd: ['node', 'scripts/probe-forward.mjs'], cwd: UI },
+  { id: 'forward',    title: '成绩单链路（判据·聚合·台账连续性）· 服务器', cmd: remoteCmd(SERVER_UI + 'node scripts/probe-forward.mjs'), cwd: ROOT },
   { id: 'artifact',   title: '产物新鲜度', cmd: ['node', 'scripts/probe-artifact.mjs'], cwd: UI },
   /* 【2026-10-27 新增】audit 查的是「源码形状」，这一项查「真实响应」：
      起一个干净服务进程，打真请求，断言路由存在 / 安全头在 / 限频生效 / state.json 不泄漏。 */
-  { id: 'api',        title: '服务端行为（路由·安全头·限频·字段白名单）', cmd: ['node', 'scripts/probe-api.mjs'], cwd: UI },
+  { id: 'api',        title: '服务端行为（路由·安全头·限频·字段白名单）· 服务器', cmd: remoteCmd(SERVER_UI + 'node scripts/probe-api.mjs'), cwd: ROOT },
   { id: 'portfolio',  title: '组合链路', cmd: ['node', 'scripts/probe-portfolio.mjs'], cwd: UI },
   { id: 'risk',       title: '风控链路', cmd: ['node', 'scripts/probe-risk.mjs'], cwd: UI },
   ...(hasBackend
     ? [{ id: 'backend', title: '后端骨架 qs.py verify', cmd: [VENV_PY, 'qs.py', 'verify'], cwd: ROOT },
-       { id: 'fresh', title: '数据新鲜度闸门（P0-4）', cmd: [VENV_PY, 'tools/freshness_gate.py'], cwd: ROOT }]
+       { id: 'fresh', title: '数据新鲜度闸门（P0-4）· 服务器', cmd: remoteCmd('cd /opt/quant && .venv/bin/python tools/freshness_gate.py'), cwd: ROOT }]
     : [])
 ];
 

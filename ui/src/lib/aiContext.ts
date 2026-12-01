@@ -11,6 +11,8 @@ export type TabKey =
   | 'market'
   | 'sector'
   | 'watch'
+  | 'rotation'
+  | 'multigrid'
   | 'library'
   | 'recommend'
   | 'risk'
@@ -29,6 +31,12 @@ export const TAB_LABELS: Record<TabKey, string> = {
   market: '全市场',
   sector: '行业全景',
   watch: '自选股',
+  /* 2026-12-01 相对轮动独立页签：RS(n)=板块 n 日涨幅 − 上证 n 日涨幅，
+     五档名次分位强度条，5/20 日窗口切换。完全独立于行业全景。 */
+  rotation: '相对轮动',
+  /* 2026-12-01 吸收糖葫芦「多图 K 线窗口」：一组代码铺成 K 线网格一屏盯。
+     命名「多窗盯盘」而不是「多窗口」—— 说清用途（盯），不说形态（窗）。 */
+  multigrid: '多窗盯盘',
   /* 2026-10-24 合并：原「全市场」+「条件选股」合一（自选股独立保留） */
   library: '选股库',
   recommend: 'AI 荐股',

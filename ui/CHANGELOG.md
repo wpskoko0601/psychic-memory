@@ -10,6 +10,100 @@
 
 （当前正在改、还没升版本的内容写在这里；`version.mjs --bump` 时会把它归到新版本号下。）
 
+## [1.2.10] — 2026-12-01
+
+### 相对轮动页签接线补齐（构建链补包）
+
+**改了什么**
+- `src/lib/aiContext.ts`：`TabKey` 补登记 `rotation`（`TAB_LABELS` 里早写好了「相对轮动」，联合类型漏了它）。
+- `src/components/market/RotationBoard.tsx`：补 `idle` 空态分支；原来 `loading`/`error` 判完后 TS 仍认为可能是 `idle`，取 `state.names/asOf` 报 6 处类型错。
+- 本版同时把 12-01 已在源码树里的「相对轮动 / 多窗盯盘 / 警报中心」一并纳入产物（此前只有源码、没有版本记录）。
+
+**为什么改**：`tsc --noEmit` 6 处报错，构建链 ⓪ 步直接拦；不修就发不出待发布产物。
+
+**怎么验证**：`tsc --noEmit` 0 错；`vitest` 14 文件 / 128 条全过；`probe-artifact` 36/36；`check-all` 10 通过 / 1 跳过 / 0 失败；版本一致性 4 处对齐 v1.2.10。
+
+
+
+## [1.2.9] — 2026-12-01
+
+（当前正在改、还没升版本的内容写在这里；`version.mjs --bump` 时会把它归到新版本号下。）
+
+### 巡检总闸：查运行态的三项改在服务器上跑（本机零进程后本机数据不再代表线上）
+
+**为什么改**：本机不再跑任何常驻进程 ⇒ `forward`（前向台账）/ `api`（真实响应）/ `fresh`（数据新鲜度）读本机数据库、本机 8090
+永远是红的，且红得没意义。其余 8 项查的是本机构建的代码与产物，继续在本机跑。
+**改法**
+- 新增 `_deploy/remote.py`：在服务器执行一条命令，stdout 原样回传、退出码透传；凭据与 `deploy.py` 同源（import 复用）。
+- `ui/scripts/check-all.mjs`：三项改为 `remote.py` 在 `/opt/quant` 上执行**同一份探针脚本**（判据不分叉），标题带「· 服务器」；
+  自动挑带 paramiko 的解释器（项目 venv 没装，系统 python 有）。
+- `ui/scripts/probe-forward.mjs` ⑥：按平台分流——Linux 查 `systemctl is-enabled/is-active quant-board`
+  （看板随行管家即引擎常驻），Windows 维持 HKCU Run 判据。
+**验证**：check-all 11 PASS / 0 FAIL（含服务器侧 forward ③ 台账到 11-27、api 11/11、fresh 绿）。
+
+
+
+## [1.2.8] — 2026-11-30
+
+### 布局门禁 F4：右下角引擎状态点点击区 16 → 24px
+
+**为什么改**：本机 8090 一直没起，布局门禁只能测静态产物（拿不到行情 ⇒ F0 只报 P1「空转」）；
+11-30 装回自启、8090 活起来后门禁第一次测到真实页面，`F4 可点目标 ≥24` 在 16 格全判违规 ——
+全是同一个元素：`.eng-pip`（10-27 卡111 加的右下角常驻圆点）只有 16×16。
+**改法** `ui/src/styles/system.css`：`.eng-pip` 点击区 24×24，right/bottom 各退 4px 保持圆点视觉位置不变；圆点本身仍 7px。
+
+### 读数点台账：重生成 + 人工判 `gate` 族
+
+1.2.5 合并进来的 LocalBackupBar / EngineStatus 等 21 族读数点没登记进台账（check-all readings 红）。
+重生成 `docs/读数点台账.*`（455 族 / 1688 点）；新增人工判定 `gate` = MULTI-IMPL
+（荐股页的策略结论门槛 vs 游资围观的板块准入局部变量，语义不同、不同屏，不构成口径打架）。
+
+### 部署形态：所有常驻进程只在云服务器跑，本机零进程（2026-11-30 用户拍板）
+
+系统不止这台机器在用，别的电脑也在访问 ⇒ 引擎 / 看板 / 日更 / 采集全部以服务器为唯一运行方，本机只做开发构建。
+实查服务器此前**只有 `quant-board` 一个服务**（`HEZONG_AUTOSTART=0`），调度器（09:26 竞价 / 15:50 前向采集 / 估值等 7 个作业）
+根本没在跑，线上前向台账因此断档；而 `deploy.py` 又把本机 `ui/engine-data`（心跳 / 锁 / 作业记录）打包覆盖到服务器。
+- 服务器 `quant-board.service`：`HEZONG_AUTOSTART=1` 启用看板自带的引擎随行管家（60s 判活、心跳超 3 分钟拉起），
+  加 `FORWARD_BROWSER`（chrome-headless-shell）与 `NO_PROXY`；已清掉被覆盖进来的本机运行态；删 11-25 过期一次性 cron。
+  验证：服务器引擎 pid 独立、7 个作业待命、`/engine/state.json alive:true`。
+- `_deploy/deploy.py`：排除 `ui/engine-data`、`ui/_cache`、`ui/_forward-auto`、`ui/reports`，发布后打印引擎心跳。
+- 本机：撤回当天临时装的 HKCU Run / 启动文件夹 vbs，停掉守护 / 引擎 / 8090，`install-*-guard.py` 不再在本机使用。
+  ⚠️ 本机巡检里 `forward ③` / `fresh` 读的是本机数据，本机不跑后它们不再代表线上状态。
+
+
+
+## [1.2.7] — 2026-11-30
+
+### 荐股页：开盘后打开页面不用点页签即自动荐股（修「AI 荐股必须点一下才跑」）
+
+**为什么改**：10-27 为了不让首页被后台全市场荐股拖慢，把 `recommend` 页签改成"切到才挂载"。
+但自动荐股的三道闸门（交易日 / 行情就绪 / 有成交额）写在 `RecommendTab` 内的 `useEffect`，
+不挂载就永远不触发 ⇒ 开盘后"自动出票"实际变成"点了「AI 荐股」页签才出票"（用户 11-30 抓到）。
+`App.tsx` 里"各Tab常驻挂载……保证智能荐股打开页面即自动运行"那句注释早已与代码矛盾。
+
+**改法** `ui/src/App.tsx`
+- 行情里一出现真实成交额（开盘后才有，盘前/竞价全 0）就把 `recommend` 预挂进 `mountedTabs`：
+  盘前 / 休市不挂，首页照旧轻量（10-27 的初衷保住）；开盘后打开页面不用点即自动荐股；
+  挂过后常驻，与其他页签行为一致。
+- 过期注释改为与实现一致。
+- `useRecommendRun.ts` 闸门一字未动：休市日仍不自动荐股（10-06 拍板）。
+
+**验证**：`tsc --noEmit` 通过；vitest 12 文件 / 89 用例全过。
+
+### server：补回被合并覆盖丢掉的 HSTS 头（audit B43 P0）
+
+**为什么改**：10-27 安全基线（v1.1.36）给两份 `proxy.mjs` 加了 `Strict-Transport-Security`，
+v1.2.5「合并 AI Studio 最新代码」时整文件被覆盖，HSTS 与单文件响应头里的安全头一并丢失；
+audit `B43`（两份 server 同源 · 安全头三件套）因此判 P0，构建链到审计闸门为止。
+**改法** `ui/server/proxy.mjs`、`ui/deploy-src/server/proxy.mjs`
+- `SEC_HEADERS` 补回 `Strict-Transport-Security: max-age=31536000`，**不带** `includeSubDomains`
+  （预览 / 共享域名下不该替别人的子域做 HTTPS 承诺）；单文件响应头改为展开 `SEC_HEADERS`，
+  不再手抄一份（手抄就是这次丢头的根源）。
+- 走 http 时浏览器忽略 HSTS，本机 8090 不受影响；线上 `https://quant.bu-er.cn` 由 nginx 透传生效。
+**未动**：`X-Frame-Options: DENY` 同次合并丢失，但可能是为了允许 iframe 内预览而去，本次不恢复。
+
+
+
 ## [1.2.6] — 2026-11-28
 
 ### K线：年K + 复权口径开关 + 按周期范围按钮；构建：拆包后单文件修复

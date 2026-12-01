@@ -35,7 +35,12 @@ const HOST = '0.0.0.0';
  */
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer'
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  /* 【2026-11-30 补回】10-27 安全基线里有 X-Frame-Options / HSTS，v1.2.5 合并 AI Studio
+     代码时被覆盖丢失（audit B43 判 P0、check-all A1 判红）。HSTS 不带 includeSubDomains：
+     预览/共享域名下不该替别人的子域做 HTTPS 承诺。走 http 时浏览器忽略 HSTS，本机 8090 不受影响。 */
+  'Strict-Transport-Security': 'max-age=31536000'
 };
 
 /** 允许**跨站**调用中转接口的来源。本机与本站永远放行；额外来源用 ALLOW_ORIGINS 覆盖（逗号分隔）。 */
@@ -700,6 +705,7 @@ function sendIndex(req, res, html, staleWhy = '') {
       "object-src 'none'; base-uri 'self'; form-action 'self'",
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
+    ...SEC_HEADERS,
     ...state
   };
   const wantsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');

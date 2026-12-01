@@ -312,16 +312,18 @@
 /* 【卡111 P1-7】引擎状态：不再占顶栏一行，只在右下角留一个点。
    · 绿 = 在跑、红 = 有活没跑/心跳停了、灰 = 读不到 state.json（只读快照）
    · 悬停给一句话；不挂点击行为（这一页改不了引擎） */
+/* 【2026-11-30】点击区 16 → 24px：布局门禁 F4（可点目标 ≥24）实测 16x24 判违规 ×16 格。
+   圆点本身仍 7px（.eng-pip-dot），只是把透明点击区撑到触控下限，视觉不变。 */
 .eng-pip {
   position: fixed;
-  right: 10px;
-  bottom: 26px;
+  right: 6px;
+  bottom: 22px;
   z-index: 60;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   background: transparent;

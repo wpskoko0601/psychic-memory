@@ -45,3 +45,146 @@
   scrollbar-width: thin;
 }
 .kr-chart-wrap::-webkit-scrollbar { height: 6px; }
+
+/* ---------- 多窗盯盘（2026-12-01 · 吸收糖葫芦多图窗口，按合纵节拍自研）----------
+   色值全部沿用本仓变量（零新增色值）；字号只用 12/13 两档（v2 字阶下限）。
+   格子里的 KlineChart 自带 28px 范围按钮行，cellHeight 是图表本体高，不是整格高。 */
+.mg-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mg-toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.mg-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); }
+.mg-seg__btn {
+  cursor: pointer; font-size: 12px; line-height: 1.6; padding: 2px 9px; border-radius: 6px;
+  border: 0; background: transparent; color: var(--text-dim); white-space: nowrap;
+  font-variant-numeric: tabular-nums; touch-action: manipulation;
+}
+.mg-seg__btn:hover { color: var(--text); }
+.mg-seg__btn.is-on { color: var(--text); background: var(--panel); border: 1px solid var(--accent); padding: 1px 8px; }
+.mg-input {
+  width: 100%; box-sizing: border-box; font-size: 13px; padding: 6px 10px;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+}
+.mg-input::placeholder { color: var(--text-faint); }
+.mg-input:focus { outline: none; border-color: var(--accent); }
+.mg-hint { font-size: 12px; color: var(--text-faint); margin: 0; }
+.mg-grid { display: grid; gap: 10px; min-width: 0; }
+.mg-cell {
+  min-width: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 8px 10px 6px;
+}
+.mg-cell__head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; min-width: 0; }
+.mg-cell__name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mg-cell__code { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mg-cell__pct { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-dim); white-space: nowrap; }
+.mg-cell__pct.up { color: var(--up); }
+.mg-cell__pct.down { color: var(--down); }
+.mg-cell__ph { border-radius: 6px; background: var(--panel-2); opacity: 0.5; }
+.mg-cell__err { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-faint); border-radius: 6px; background: var(--panel-2); }
+/* 窄屏：单列、格子矮一档；触控按钮 ≥ 36px（本页工具条密集，44px 会撑两行） */
+@media (max-width: 767px) {
+  .mg-toolbar { gap: 8px; }
+  .mg-seg__btn { padding: 4px 10px; }
+  .mg-cell { padding: 6px 8px 4px; }
+}
+
+/* ---------- 条件警报（2026-12-01 · 吸收糖葫芦「警报条件」）----------
+   铃铛进顶栏 header-right；面板从铃铛下方展开（absolute，挂在 header 里，跟 MarketStatusPanel 同款定位）。
+   色值全部沿用本仓变量；触控 ≥ 36px。 */
+.alert-bell {
+  position: relative; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text-dim);
+}
+.alert-bell:hover { color: var(--text); border-color: var(--border-light); }
+.alert-bell__n {
+  position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--bg); background: var(--gold); border-radius: 8px;
+}
+.alert-panel {
+  position: absolute; right: 12px; top: calc(100% + 6px); z-index: 50;
+  width: min(420px, calc(100vw - 24px)); max-height: min(640px, calc(100vh - 80px));
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.alert-panel__head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.alert-panel__title { font-size: 13px; font-weight: 600; color: var(--text); }
+.alert-panel__meta { font-size: 12px; color: var(--text-faint); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert-panel__close { cursor: pointer; width: 28px; height: 28px; border: 0; background: transparent; color: var(--text-dim); font-size: 18px; line-height: 1; }
+.alert-panel__close:hover { color: var(--text); }
+.alert-panel__body { flex: 1; overflow-y: auto; padding: 8px 12px; }
+.alert-panel__foot { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); }
+.alert-sec { padding: 6px 0; }
+.alert-sec + .alert-sec { border-top: 1px solid var(--border); }
+.alert-sec__h { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+.alert-sec__n { font-variant-numeric: tabular-nums; color: var(--text-faint); font-weight: 400; }
+.alert-sec__act { cursor: pointer; margin-left: auto; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); }
+.alert-sec__act:hover { color: var(--text); }
+.alert-form { display: flex; flex-wrap: wrap; gap: 6px; }
+.alert-input {
+  font-size: 13px; padding: 5px 8px; min-width: 0; flex: 1 1 80px;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.alert-input--n { flex: 0 1 64px; }
+.alert-input:focus { outline: none; border-color: var(--accent); }
+.alert-select {
+  font-size: 13px; padding: 5px 8px; flex: 1 1 120px; min-width: 0;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+}
+.alert-err { font-size: 12px; color: var(--gold); margin: 6px 0 0; }
+.alert-empty { font-size: 12px; color: var(--text-faint); margin: 0; }
+.alert-rules, .alert-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.alert-rule { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: var(--panel-2); }
+.alert-rule__code { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+.alert-rule__kind { font-size: 12px; color: var(--text-dim); }
+.alert-rule__x { cursor: pointer; margin-left: auto; width: 24px; height: 24px; border: 0; background: transparent; color: var(--text-faint); font-size: 16px; line-height: 1; }
+.alert-rule__x:hover { color: var(--text); }
+.alert-event { display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; }
+.alert-event:hover { background: var(--panel-2); }
+.alert-event__name { font-size: 13px; color: var(--text); white-space: nowrap; }
+.alert-event__kind { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.alert-event__detail { font-size: 12px; color: var(--text-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-event__time { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 767px) {
+  .alert-panel { right: 8px; }
+  .alert-event { grid-template-columns: auto 1fr auto; }
+  .alert-event__kind { display: none; }
+}
+
+/* ---------- 相对轮动板（2026-12-01 · 吸收糖葫芦「相对轮动」）----------
+   挂在行业全景标题下。强度条用 --accent 信息蓝五档透明度派生（零新增色值），
+   分位列禁红绿 —— v2 规范。数字列 tabular-nums 竖着可比。 */
+.rot-board { margin: 8px 0 14px; min-width: 0; }
+.rot-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.rot-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.rot-meta { font-size: 12px; color: var(--text-faint); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rot-meta--err { color: var(--gold); }
+.rot-seg { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); }
+.rot-seg__btn { cursor: pointer; font-size: 12px; line-height: 1.6; padding: 2px 9px; border-radius: 6px; border: 0; background: transparent; color: var(--text-dim); }
+.rot-seg__btn:hover { color: var(--text); }
+.rot-seg__btn.is-on { color: var(--text); background: var(--panel); border: 1px solid var(--accent); padding: 1px 8px; }
+.rot-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rot-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rot-th { font-size: 12px; font-weight: 500; color: var(--text-faint); text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.rot-th--name { text-align: left; }
+.rot-sort { cursor: pointer; font: inherit; color: inherit; background: transparent; border: 0; padding: 0; }
+.rot-sort:hover { color: var(--text); }
+.rot-td { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rot-td--name { text-align: left; color: var(--text); }
+.rot-td--num { color: var(--text-dim); }
+.rot-td--rs { color: var(--text); font-weight: 500; }
+.rot-td--bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.rot-bar { display: inline-block; width: 48px; height: 8px; border-radius: 2px; background: var(--panel-2); }
+.rot-bar--s0 { background: rgba(94, 167, 242, 0.10); }
+.rot-bar--s1 { background: rgba(94, 167, 242, 0.28); }
+.rot-bar--s2 { background: rgba(94, 167, 242, 0.46); }
+.rot-bar--s3 { background: rgba(94, 167, 242, 0.68); }
+.rot-bar--s4 { background: rgba(94, 167, 242, 0.95); }
+.rot-rank { font-size: 12px; color: var(--text-faint); min-width: 3.2em; text-align: right; }
+.rot-table tr.is-nan .rot-td { color: var(--text-faint); }
+@media (max-width: 767px) {
+  .rot-seg { margin-left: 0; }
+  .rot-th:nth-child(4), .rot-td:nth-child(4) { display: none; } /* 窄屏藏「上证」列，RS 和板块涨幅留下 */
+}

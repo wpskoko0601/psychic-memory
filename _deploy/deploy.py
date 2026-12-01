@@ -13,22 +13,51 @@ import time
 import subprocess
 import datetime
 
-HOST = "42.192.53.169"
-USER = "ubuntu"
-PASS = os.environ.get("QUANT_SSH_PASS", "")
+# 【2026-12-01 修复】密码不再写死在源码里：仓库要上 GitHub，明文口令等于把服务器钥匙交出去。
+# 读取顺序：环境变量 > _deploy/.env.local（已 gitignore） > 报错。
+def _load_env_local():
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env.local")
+    out = {}
+    if os.path.isfile(cfg):
+        with open(cfg, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+_ENV = _load_env_local()
+HOST = os.environ.get("QUANT_SSH_HOST") or _ENV.get("QUANT_SSH_HOST", "42.192.53.169")
+USER = os.environ.get("QUANT_SSH_USER") or _ENV.get("QUANT_SSH_USER", "ubuntu")
+PASS = os.environ.get("QUANT_SSH_PASS") or _ENV.get("QUANT_SSH_PASS", "")
+if not PASS:
+    raise SystemExit("缺少服务器密码：设置环境变量 QUANT_SSH_PASS，或写入 _deploy/.env.local")
 REMOTE_ROOT = "/opt/quant"
 LOCAL_ROOT = r"D:\量化系统"
 TAR_EXE = r"C:\Windows\System32\tar.exe"
 PY = sys.executable
 
-EXCLUDES = [
-    # 【2026-11-26 修复】原来写的是 "data" —— tar 的 --exclude 是「按路径片段」匹配的，
-    # 于是 src/quant/data/ 这个**代码模块**也一起被排掉了，线上从此没有 quant.data
-    # 包（trade_calendar.py 就在里面），日更链里 signals/pool/snapshot/monitor 全挂。
-    # 必须带 "./" 前缀，只排**根目录**那份数据目录。
-    "./data", ".venv", ".venv312", ".venv312.tmp", "node_modules", "__pycache__",
-    ".tmp", ".pytest_cache", ".reasonix", ".workbuddy", "ui/_archive",
-    "logs", "_backup", "*.log",
+# 【2026-12-01 修复】不要再写 --exclude=./data 这类按名字排除的规则。
+# Windows 自带的 tar.exe 是 bsdtar，它把 "./data" 归一成 "data" 之后按**路径片段**匹配，
+# 于是任何叫 data 的目录都被排掉。实测：ui/src/data/ 那 20 个 .ts 文件从来没上过服务器，
+# 服务器 ui/src 下根本没有 data 目录（git status 一片 D）。src/quant/data 也是靠历史遗留才在。
+# 现在改成「只列举要打包的根级条目」，根 data 目录压根不进列表，名字里含 data 的代码目录不受影响。
+SKIP_ROOT = {
+    "data",                # 13GB 行情库，服务器自己滚
+    ".venv", ".venv312", ".venv312.tmp", "node_modules",
+    "logs", "_backup", "_backup_20261128_aistudio",
+    ".tmp", ".pytest_cache", ".reasonix", ".workbuddy", "__pycache__",
+}
+
+# 只按「确定不会同名」的目录名或整段路径做嵌套排除
+NESTED_EXCLUDES = [
+    "node_modules", "__pycache__", "*.log", ".pytest_cache",
+    "ui/_archive", "ui/dist.old",
+    # 运行态目录只属于跑它的那台机器（2026-11-30 事故：本机心跳覆盖服务器，看板判"引擎已死"）
+    "ui/engine-data", "ui/_cache", "ui/_forward-auto", "ui/reports",
 ]
 
 
@@ -38,10 +67,11 @@ def step(msg):
 
 def build_tar(path):
     cmd = [TAR_EXE, "-czf", path, "-C", LOCAL_ROOT]
-    for e in EXCLUDES:
+    for e in NESTED_EXCLUDES:
         cmd.append("--exclude=" + e)
-    cmd.append(".")
-    step("打包代码（不含 data / .venv / node_modules）")
+    items = sorted(n for n in os.listdir(LOCAL_ROOT) if n not in SKIP_ROOT)
+    cmd.extend(items)
+    step("打包代码（根 data/.venv/node_modules 不进包；列举 %d 个根级条目）" % len(items))
     r = subprocess.run(cmd, capture_output=True, text=True, errors="ignore")
     if r.returncode != 0:
         raise SystemExit("打包失败：" + (r.stderr or r.stdout))
@@ -109,6 +139,10 @@ def main():
     step("健康检查")
     print(run("curl -s -o /dev/null -w 'page=%{http_code} ' --max-time 10 http://127.0.0.1:8090/ ; "
               "curl -s -o /dev/null -w 'api=%{http_code}\\n' --max-time 10 http://127.0.0.1:8090/api/pick/authority"))
+    # 看板的引擎随行管家在主服务起来 6s 后拉起调度器 ⇒ 等 15s 再读心跳，确认服务器上引擎真的在跑
+    step("引擎心跳（服务器本机引擎，由看板随行管家拉起）")
+    print(run("sleep 15; cat %s/ui/engine-data/heartbeat.json 2>/dev/null || echo 'NO_HEARTBEAT'; "
+              "ps -eo pid,etime,cmd | grep -E 'scheduler\\.mjs' | grep -v grep" % REMOTE_ROOT))
     c.close()
 
     try:

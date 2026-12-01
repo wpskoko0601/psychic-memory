@@ -104,6 +104,19 @@ eq('⑤ 采集链脚本在（forward-auto.mjs）', fs.existsSync(path.join(UI, '
  *    ⇒ 调 `scripts/install-logon-guard.py --check`（纯 winreg，无子进程）。
  */
 {
+  /* 【2026-11-30】运行方 = 云服务器（Linux）。本机 Windows 只做开发，不跑任何常驻进程 ⇒
+     ⑥ 的判据按平台分流：Linux 查 systemd 的 quant-board 是否 enabled + active
+     （看板自带引擎随行管家，看板活着引擎就活着）；Windows 维持原 HKCU Run 判据。 */
+  if (process.platform !== 'win32') {
+    const en = spawnSync('systemctl', ['is-enabled', 'quant-board'], { encoding: 'utf8', timeout: 20000 });
+    const ac = spawnSync('systemctl', ['is-active', 'quant-board'], { encoding: 'utf8', timeout: 20000 });
+    const enabled = (en.stdout || '').trim() === 'enabled';
+    const active = (ac.stdout || '').trim() === 'active';
+    eq('⑥ 常驻在位（systemd quant-board 开机自启 + 运行中）', enabled && active,
+      enabled && active
+        ? 'quant-board enabled + active（引擎随行管家随之常驻；17:05 日更由 cron run_daily.sh 负责）'
+        : `quant-board is-enabled=${(en.stdout || en.stderr || '').trim() || '?'} is-active=${(ac.stdout || ac.stderr || '').trim() || '?'} ⇒ 服务器重启后引擎/看板不保活`);
+  } else {
   const checker = path.join(ROOT, 'scripts', 'install-logon-guard.py');
   let out = '';
   if (!fs.existsSync(checker)) {
@@ -117,6 +130,7 @@ eq('⑤ 采集链脚本在（forward-auto.mjs）', fs.existsSync(path.join(UI, '
     eq('⑥ 登录前自启在位（HKCU Run → system_guard.py）', okRun,
       okRun ? 'HKCU Run → system_guard.py 已注册（登录前拉起）'
             : '没装 ⇒ 机器重启后若没人登录，引擎不保活、17:00 主链不跑（跑 python scripts/install-logon-guard.py 装）');
+  }
   }
 }
 

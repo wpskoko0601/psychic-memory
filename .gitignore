@@ -178,3 +178,20 @@ data/rescue/
 
 # 私人配置备份（含时间戳后缀，*.bak 规则覆盖不到）
 config.yaml.bak*
+
+# 临时备份目录（打包上传调试用，不入库）
+_backup_*/
+# 手工备份残渣（脚本改名/改动时留下的时间戳副本）
+*.bak-*
+*.pybak-*
+_browsers/
+# 手工 rename 备份（VERSIONbak-xxx 这类无点号的副本）
+*Bak-*
+*Bak_*
+*VERSIONbak-*
+*CHANGELOG.mdbak-*
+_backup/
+# 服务器凭据（本机专用，永不入库/不推 GitHub）
+_deploy/.env.local
+.env.local
+*.env.local

@@ -1,7 +1,7 @@
 {
   "name": "stock-scanner",
   "private": true,
-  "version": "1.2.6",
+  "version": "1.2.10",
   "type": "module",
   "description": "终端 StockScope - 行情看盘 + 智能选股终端（React + TypeScript + ECharts）",
   "scripts": {

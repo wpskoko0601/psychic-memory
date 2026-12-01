@@ -3,6 +3,7 @@
 """训练生产版 10日超额收益 LGB 模型（含样本权重、早停、全量重训）"""
 from __future__ import annotations
 
+import argparse
 import json
 import warnings
 from datetime import datetime
@@ -45,12 +46,15 @@ def make_sample_weights(y: pd.Series, dates: pd.Series) -> np.ndarray:
     return w / w.mean()
 
 
-def train_production_10d():
+def train_production_10d(data_path: Path | None = None):
     """训练生产版 10日超额模型"""
     print("加载数据...")
-    df = pd.read_parquet(DATA_DIR / "training_data_fund_excess.parquet")
+    src = data_path or (DATA_DIR / "training_data_fund_excess.parquet")
+    print(f"  数据源: {src}")
+    df = pd.read_parquet(src)
     target = "excess_ret_10d"
     df = df.dropna(subset=[target]).copy()
+    df = df.sort_values(["trade_date", "code"]).reset_index(drop=True)
     
     X = df[SELECTED_FEATURES].astype(float)
     y = df[target].astype(float)
@@ -96,41 +100,55 @@ def train_production_10d():
             print(f"  best_params 读取失败，回退默认参数：{e}")
     print(f"训练参数来源: {params_source}")
     
-    # CV 验证
-    print("\n=== CV 验证 (5折) ===")
-    tscv = TimeSeriesSplit(n_splits=5)
+    # CV 验证：按交易日切分 + 隔离段
+    # 【2026-12-01 修正】原实现用 TimeSeriesSplit 切「行号」，同一交易日的数据会同时落在
+    # 训练段和验证段（target 是 10 日收益，泄漏更重）——冠军 meta 里 cv_ic=0.154、
+    # 样本外只有 0.0018，就是这么来的。现在按「唯一交易日」切，并在验证段前留 PURGE 天。
+    print("\n=== CV 验证 (5折 · 按日期切分) ===")
+    PURGE = 10
+    uniq_dates = np.array(sorted(df["trade_date"].astype(str).unique()))
     fold_r2 = []
     fold_ic = []
-    
-    for fold, (tr_idx, va_idx) in enumerate(TimeSeriesSplit(n_splits=5).split(X)):
+
+    for fold, (tr_idx, va_idx) in enumerate(TimeSeriesSplit(n_splits=5).split(uniq_dates)):
+        va_dates = uniq_dates[va_idx]
+        tr_dates = uniq_dates[tr_idx]
+        purge = set(uniq_dates[max(0, va_idx[0] - PURGE):va_idx[0]])
+        tr_dates = np.array([d for d in tr_dates if d not in purge])
+        tr_mask = dates.isin(pd.Index(tr_dates)).values
+        va_mask = dates.isin(pd.Index(va_dates)).values
+        if tr_mask.sum() < 1000 or va_mask.sum() < 200:
+            continue
+
         model = lgb.LGBMRegressor(**params, early_stopping_rounds=50)
         model.fit(
-            X.iloc[tr_idx], y.iloc[tr_idx],
-            sample_weight=weights[tr_idx],
-            eval_set=[(X.iloc[va_idx], y.iloc[va_idx])],
-            eval_sample_weight=[weights[va_idx]],
+            X[tr_mask], y[tr_mask],
+            sample_weight=weights[tr_mask],
+            eval_set=[(X[va_mask], y[va_mask])],
+            eval_sample_weight=[weights[va_mask]],
             callbacks=[lgb.early_stopping(50), lgb.log_evaluation(0)]
         )
-        pred = model.predict(X.iloc[va_idx])
-        r2 = r2_score(y.iloc[va_idx], pred)
-        
+        pred = model.predict(X[va_mask])
+        r2 = r2_score(y[va_mask], pred)
+
         # 横截面 IC
         from scipy.stats import spearmanr
-        va_dates = dates.iloc[va_idx]
-        va_y = y.iloc[va_idx]
+        va_dates_series = dates[va_mask]
+        va_y = y[va_mask]
         daily_ics = []
-        for day in np.unique(va_dates):
-            mask = va_dates == day
-            if mask.sum() > 30:
+        for day in np.unique(va_dates_series):
+            mask = (va_dates_series == day).values
+            if mask.sum() > 20:
                 ic, _ = spearmanr(pred[mask], va_y[mask])
                 if not np.isnan(ic):
                     daily_ics.append(ic)
         avg_ic = np.mean(daily_ics) if daily_ics else 0
-        
+
         fold_r2.append(r2)
         fold_ic.append(avg_ic)
-        print(f"  Fold {fold+1}: R2={r2:.5f}, IC={avg_ic:.5f}")
-    
+        print(f"  Fold {fold+1}: {va_dates[0]}~{va_dates[-1]}  "
+              f"训练截止 {tr_dates[-1]}  R2={r2:.5f}, IC={avg_ic:.5f}")
+
     print(f"\nCV 平均: R2={np.mean(fold_r2):.5f}, IC={np.mean(fold_ic):.5f}")
     
     # 全量重训练
@@ -206,4 +224,8 @@ def make_sample_weights(y: pd.Series, dates: pd.Series) -> np.ndarray:
 
 if __name__ == "__main__":
     import pickle
-    train_production_10d()
+
+    ap = argparse.ArgumentParser(description="训练 10 日超额 LGB（可选 --data 指定训练集）")
+    ap.add_argument("--data", default=None, help="训练集 parquet 路径；默认 training_data_fund_excess.parquet")
+    args = ap.parse_args()
+    train_production_10d(Path(args.data) if args.data else None)

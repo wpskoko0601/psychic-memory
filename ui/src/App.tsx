@@ -7,6 +7,7 @@ import { Header, LoadingState } from './components/common';
 import { navIcon } from './components/common/NavIcons';
 import { ParamGuard } from './components/risk';
 import { EngineStatus } from './components/system';
+import { AlertProvider } from './components/system/alertContext';
 import { MarketOverview } from './components/market';
 import { TAB_LABELS, type TabKey } from './lib/aiContext';
 import { ymdLocal as ymdBeijing } from './utils/tradingCalendar';
@@ -23,11 +24,13 @@ const PositionBoundary = lazy(() => import('./components/portfolio/PositionPanel
 const SystemOverviewPanel = lazy(() => import('./components/system/SystemOverviewPanel').then((m) => ({ default: m.SystemOverviewPanel })));
 const PaperAccountPanel = lazy(() => import('./components/portfolio/PaperAccountPanel').then((m) => ({ default: m.PaperAccountPanel })));
 const Watchlist = lazy(() => import('./components/pick/Watchlist').then((m) => ({ default: m.Watchlist })));
+const MultiGridPage = lazy(() => import('./components/kline/MultiGridPage').then((m) => ({ default: m.MultiGridPage })));
+const RotationPage = lazy(() => import('./components/market/RotationPage').then((m) => ({ default: m.RotationPage })));
 const FactorLedgerPanel = lazy(() => import('./components/system/FactorLedgerPanel').then((m) => ({ default: m.FactorLedgerPanel })));
 const StockDetail = lazy(() => import('./components/pick/StockDetail').then((m) => ({ default: m.StockDetail })));
 
 const NAV_GROUPS: { title: string; keys: TabKey[] }[] = [
-  { title: '行情', keys: ['overview', 'library', 'sector', 'watch'] },
+  { title: '行情', keys: ['overview', 'library', 'sector', 'watch', 'multigrid', 'rotation'] },
   { title: '交易', keys: ['recommend', 'ensemble', 'risk', 'position'] },
   { title: '研究', keys: ['ledger'] }
 ];
@@ -151,12 +154,24 @@ function Shell() {
   /* 【P2-5（2026-10-23）】页签懒挂载：首屏只挂 overview，其余切到才挂、
      挂过后保持常驻（display:none 隐藏）—— 状态不丢、已拉的数据不重拉。
      2026-10-27：recommend 不再预挂 —— 它一挂载就会在后台自动跑全市场荐股，
-     逐只拉日 K、拖慢首页；改成切到「AI 荐股」时再挂载并自动运行。 */
+     逐只拉日 K、拖慢首页；改成切到「AI 荐股」时再挂载并自动运行。
+     2026-11-30 修「AI 荐股必须点一下才跑」：上面那条把自动荐股连同挂载一起推迟了 ——
+     闸门（交易日/行情就绪/有成交额）写在 RecommendTab 的 useEffect 里，不挂载永远不触发，
+     开盘后"自动出票"实际变成"点了页签才出票"。
+     ⇒ 行情里一出现真实成交额（开盘后才有，盘前/竞价全 0）就把 recommend 预挂上：
+       盘前/休市不挂，首页照旧轻量（10-27 的初衷保住）；
+       开盘后打开页面不用点即自动荐股；挂过后常驻，与其他页签一致。 */
   const [mountedTabs, setMountedTabs] = useState<Set<TabKey>>(() => new Set<TabKey>(['overview']));
   useEffect(() => {
     setMountedTabs((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)));
   }, [tab]);
   const mounted = (k: TabKey) => mountedTabs.has(k);
+  const market = useMarket();
+  const hasDeal = market.stocks.some((s) => Number.isFinite(s.amount) && s.amount > 0);
+  useEffect(() => {
+    if (!hasDeal) return;
+    setMountedTabs((prev) => (prev.has('recommend') ? prev : new Set(prev).add('recommend')));
+  }, [hasDeal]);
 
   /* 退役页的跳转处理。
      【卡101 闭环版】游资围观退役成状态板内的通栏明细（回总览 + 定位）。
@@ -340,7 +355,8 @@ function Shell() {
             <h1 className="v2-sr" data-page-title>
               {TAB_LABELS[tab]}
             </h1>
-            {/* 各Tab常驻挂载（非活动用CSS隐藏），保证智能荐股打开页面即自动运行 */}
+            {/* 各Tab懒挂载、挂过后常驻（非活动用 CSS 隐藏，见上方 mountedTabs）。
+                recommend 在行情出现成交额后自动预挂（2026-11-30），开盘后打开页面即自动荐股。 */}
             <div style={{ display: tab === 'overview' ? undefined : 'none' }}>
               {/* 任务卡100：健康简报 / 体系总览 并入本页底部状态板，独立页签退役改跳转。
                   卡101 闭环版：游资围观页同样并入（摘要卡 + 通栏明细）。
@@ -399,6 +415,22 @@ function Shell() {
                 </Suspense>
               </div>
             )}
+            {/* 多窗盯盘（2026-12-01）：active=false 时 codes 置空、不拉 K 线，切走零开销 */}
+            {mounted('multigrid') && (
+              <div style={{ display: tab === 'multigrid' ? undefined : 'none' }}>
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <MultiGridPage active={tab === 'multigrid'} />
+                </Suspense>
+              </div>
+            )}
+            {/* 相对轮动（2026-12-01）：独立页签，独立加载，不挂在 SectorPanorama 里 */}
+            {mounted('rotation') && (
+              <div style={{ display: tab === 'rotation' ? undefined : 'none' }}>
+                <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
+                  <RotationPage />
+                </Suspense>
+              </div>
+            )}
             {mounted('ledger') && (
               <div style={{ display: tab === 'ledger' ? undefined : 'none' }}>
                 <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
@@ -425,7 +457,11 @@ function Shell() {
 export default function App() {
   return (
     <MarketProvider>
-      <Shell />
+      {/* AlertProvider 要读 useMarket（stocks/updatedAt），所以必须挂在 MarketProvider 里面；
+          Header 在 Shell 里用 useAlert，所以它要在 Shell 外面。 */}
+      <AlertProvider>
+        <Shell />
+      </AlertProvider>
     </MarketProvider>
   );
 }

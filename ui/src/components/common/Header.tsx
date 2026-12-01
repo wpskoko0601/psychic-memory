@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useMarket } from '../../data/store';
 import { quoteMode } from '../../data/api';
 import { MarketStatusPanel } from '../market/MarketStatusPanel';
+import { AlertBell, AlertCenter } from '../system/AlertCenter';
 import { fmtDateTime, fmtMdHm } from '../../utils/format';
 
 /* 【任务卡095 视觉层】2026-10-27 撤掉顶栏「新版视觉·开 / 关」开关。
@@ -18,6 +19,7 @@ export function applyRefine095(): void {
 export function Header() {
   const market = useMarket();
   const [statusOpen, setStatusOpen] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
 
   /*⚠️ 2026-10-10删除了「每秒跳一次的时钟」及其 `now` state
      —— 用户反馈「实时行情后面为啥要显示两个时间」。
@@ -121,6 +123,8 @@ export function Header() {
             <span className="stamp-short">{fmtMdHm(market.updatedAt)}</span>
           </div>
         )}
+        {/* 条件警报铃铛（2026-12-01）：AlertProvider 挂在 MarketProvider 内、AppProvider 外 */}
+        <AlertBell onOpen={() => setAlertOpen(true)} />
         <button
           className="btn btn-sm"
           onClick={() => market.refresh(true)}
@@ -130,6 +134,7 @@ export function Header() {
         </button>
       </div>
       {statusOpen && <MarketStatusPanel onClose={() => setStatusOpen(false)} />}
+      {alertOpen && <AlertCenter onClose={() => setAlertOpen(false)} />}
     </header>
   );
 }
