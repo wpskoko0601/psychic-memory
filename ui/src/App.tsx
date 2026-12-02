@@ -10,7 +10,7 @@ import { EngineStatus } from './components/system';
 import { AlertProvider } from './components/system/alertContext';
 import { MarketOverview } from './components/market';
 import { TAB_LABELS, type TabKey } from './lib/aiContext';
-import { ymdLocal as ymdBeijing } from './utils/tradingCalendar';
+import { ymdLocal as ymdBeijing, isTradingDay } from './utils/tradingCalendar';
 import type { StockRow } from './types';
 import type { PickRow } from './context';
 
@@ -172,6 +172,22 @@ function Shell() {
     if (!hasDeal) return;
     setMountedTabs((prev) => (prev.has('recommend') ? prev : new Set(prev).add('recommend')));
   }, [hasDeal]);
+
+  /* 【2026-12-02 甲方实抓】「AI 荐股还得点一下」：预挂载只是把荐股页挂在后台算，
+   *   首屏仍停在总览 ⇒ 用户必须点「AI 荐股」页签才看得到正在跑/已出票的名单。
+   *   ⇒ 与 useRecommendRun 的自动闸门**同口径**（交易日 + 有真实成交额）时，
+   *     首次打开直接把当前页落到「AI 荐股」；不满足就照旧落总览（盘前/休市不抢）。
+   *   两个边界：① 只在打开页面后的 120 秒内跳一次，用户已经自己逛别处就不抢页；
+   *   ② 跳过一次即锁死，之后行情怎么刷都不再改当前页签。 */
+  const bootAt = useRef(Date.now());
+  const autoJumped = useRef(false);
+  useEffect(() => {
+    if (autoJumped.current || !hasDeal || tab !== 'overview') return;
+    if (Date.now() - bootAt.current > 120000) return;
+    if (!isTradingDay(new Date())) return;
+    autoJumped.current = true;
+    setTab('recommend');
+  }, [hasDeal, tab]);
 
   /* 退役页的跳转处理。
      【卡101 闭环版】游资围观退役成状态板内的通栏明细（回总览 + 定位）。
