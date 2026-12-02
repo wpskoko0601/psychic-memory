@@ -5,6 +5,7 @@ import { useApp } from '../../context';
 import { fmtSmart } from '../../utils/format';
 import { ymdLocal as ymdBeijing } from '../../utils/tradingCalendar';
 import { buildPicksCsv, type BackendPickRow, type PickSourceMode } from '../../utils/pickDisplay';
+import { publishEnsemblePicks } from '../../data/pickListsStore';
 import { LoadingState } from '../common/LoadingState';
 import { EnsembleCard } from './EnsembleCard';
 
@@ -91,6 +92,15 @@ function EnsembleTabInner() {
     // mode 切换即重跑；run 用最新闭包，无需列依赖
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  /* 【2026-12-02】把集成荐股名单广播给「多窗盯盘」：盯盘页切到「集成荐股」来源时
+   * 直接跟上这里跑出来的代码（只传代码，价格由盯盘页自己的实时行情渲染）。
+   * 只在 ensemble 模式下广播；切到「权威引擎」时不覆盖，免得多窗悄悄换了另一份名单。 */
+  useEffect(() => {
+    if (mode !== 'ensemble') return;
+    const codes = (results ?? []).map((p) => p.code).filter(Boolean);
+    publishEnsemblePicks(codes, refreshedAt, '集成模型荐股');
+  }, [results, refreshedAt, mode]);
 
   const openOf = (p: BackendPickRow) => {
     const s = stocks.find((x) => x.code === p.code);
