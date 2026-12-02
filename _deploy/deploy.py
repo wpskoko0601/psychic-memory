@@ -36,7 +36,11 @@ PASS = os.environ.get("QUANT_SSH_PASS") or _ENV.get("QUANT_SSH_PASS", "")
 if not PASS:
     raise SystemExit("缺少服务器密码：设置环境变量 QUANT_SSH_PASS，或写入 _deploy/.env.local")
 REMOTE_ROOT = "/opt/quant"
-LOCAL_ROOT = r"D:\量化系统"
+# 【2026-12-02 修复】原来写死 D:\量化系统，导致在别的克隆目录（如 D:\合纵量化-github）里
+# 双击发布脚本时，打包的仍是 D:\量化系统 的旧代码，线上永远收不到新改动。
+# 现在默认用脚本所在仓库的根目录（_deploy 的上一级），可用 QUANT_LOCAL_ROOT 覆盖。
+LOCAL_ROOT = os.environ.get("QUANT_LOCAL_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__)))
 TAR_EXE = r"C:\Windows\System32\tar.exe"
 PY = sys.executable
 
