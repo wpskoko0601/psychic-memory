@@ -677,6 +677,7 @@ html[data-rf095] .position-page .panel {
 }
 html[data-rf095] .position-page > .panel:nth-child(1) {
   grid-column: 1 / -1;
+  order: 0;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -685,14 +686,19 @@ html[data-rf095] .position-page > .panel:nth-child(1) {
 html[data-rf095] .position-page > .panel:nth-child(1) .panel-title {
   font-size: 20px;
 }
-html[data-rf095] .position-page > .panel:nth-child(2) {
+html[data-rf095] .position-page > .pos-ledger-panel,
+html[data-rf095] .position-page > .panel:nth-child(2):not(.pos-list-panel):not(.pos-form-panel) {
   grid-column: span 7;
+  order: 1;
 }
-html[data-rf095] .position-page > .panel:nth-child(3) {
+html[data-rf095] .position-page > .pos-form-panel {
   grid-column: span 5;
+  order: 2;
 }
-html[data-rf095] .position-page > .panel:nth-child(4) {
+html[data-rf095] .position-page > .pos-list-panel,
+html[data-rf095] .position-page > .panel:nth-child(4):not(.pos-form-panel) {
   grid-column: 1 / -1;
+  order: 3;
 }
 html[data-rf095] .pos-form {
   display: grid;

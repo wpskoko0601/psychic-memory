@@ -4,7 +4,7 @@
 //   一个 title 提示里 —— **手机上根本没有 hover，等于原因永远看不到**。
 //   用户只能看到四个字「演示数据」，既不知道为什么、也不知道会不会自己好、更不能重试。
 //   这里把三件事摊开：现在什么状态 / 哪条线挂了 / 我现在能做什么。
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMarket } from '../../data/store';
 import { quoteDiag } from '../../data/api';
@@ -21,6 +21,14 @@ export function MarketStatusPanel({ onClose }: { onClose: () => void }) {
   const market = useMarket();
   const [busy, setBusy] = useState(false);
   const [stamp, setStamp] = useState('');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const retry = useCallback(() => {
     setBusy(true);

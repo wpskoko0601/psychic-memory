@@ -2024,9 +2024,9 @@ if (SD) {
   /* A2 proxy */
   const c32proxy = c32read(path.join('server', 'proxy.mjs'));
   if (!/signal_row\.tradable\s*=\s*1/.test(c32proxy)) c32miss.push('ui/server/proxy.mjs：选 run 的 SQL 没有 signal_row.tradable = 1 条件');
-  /* B 出票数只数可交易的 */
-  const c32mo = c32read(path.join('src', 'components', 'market', 'MarketOverview.tsx'));
-  if (!/filter\(\(p\)\s*=>\s*p\.tradable/.test(c32mo)) c32miss.push('ui/src/components/market/MarketOverview.tsx：出票数没按 p.tradable 过滤（名单长度≠可交易只数）');
+  /* B 出票数只数可交易的（权威名单对照已移至 AuthorityBar.tsx） */
+  const c32mo = c32read(path.join('src', 'components', 'pick', 'AuthorityBar.tsx'));
+  if (!/filter\(\(p\)\s*=>\s*p\.tradable/.test(c32mo)) c32miss.push('ui/src/components/pick/AuthorityBar.tsx：出票数没按 p.tradable 过滤（名单长度≠可交易只数）');
   /* C 昨日那份：两个接口都问 + 有「是不是今天」的分支 */
   const c32dp = c32read(path.join('src', 'components', 'market', 'DataPipeline.tsx'));
   const c32hasLatest = /readAuth\('\/api\/pick\/authority'\)/.test(c32dp);
@@ -3363,6 +3363,18 @@ if (SD && !/T\+1/.test(SD)) {
       // 豁免时间戳的理由：完成证据是数据日（「数据截至 X 月 X 日」）随刷新变化，
       // 与 Header 那条「数据 时:分」是同一类落款，不是"跑完要额外刻个时间"。
       allowNoTimestamp: true
+    },
+    {
+      file: 'pick/EnsembleTab.tsx',
+      label: '刷新',
+      feedback:
+        '点击后按钮转「刷新中…」并置灰（防连点）+ 主区显示 LoadingState 骨架 → 完成后更新结果卡片或错误提示，并在头部旁落款「刷新于 月-日 时:分」（fmtSmart）。'
+    },
+    {
+      file: 'system/EngineStatus.tsx',
+      label: '刷新',
+      feedback:
+        '点击后按钮转「刷新中…」并置灰 → 完成后更新引擎作业状态，并在元信息栏落款「刷新于 月-日 时:分」（fmtSmart）。'
     }
   ];
   const b14hits = [];

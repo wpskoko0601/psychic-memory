@@ -1,6 +1,6 @@
 // 条件警报面板（2026-12-01）：Header 铃铛 + 下拉面板。
 // 规则增删 / 事件流 / 通知授权 / 手动评估。全部读 alertContext，不自持状态。
-import { useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAlert } from './alertContext';
 import { ALERT_KIND_LABEL, type AlertKind } from '../../utils/alertEngine';
 import { fmtMdHm } from '../../utils/format';
@@ -13,11 +13,27 @@ const KINDS: { key: AlertKind; label: string; needsArg: boolean }[] = [
   { key: 'pctLt', label: '跌幅 ≤ x%', needsArg: true }
 ];
 
-export function AlertBell({ onOpen }: { onOpen: () => void }) {
+export function AlertBell({
+  onOpen,
+  bellRef,
+  expanded
+}: {
+  onOpen: () => void;
+  bellRef?: RefObject<HTMLButtonElement>;
+  expanded?: boolean;
+}) {
   const { events } = useAlert();
   const n = events.length;
   return (
-    <button className="alert-bell" type="button" onClick={onOpen} title="条件警报" aria-label={`条件警报${n > 0 ? `，${n} 条未读` : ''}`}>
+    <button
+      ref={bellRef}
+      className="alert-bell"
+      type="button"
+      onClick={onOpen}
+      aria-expanded={expanded}
+      title="条件警报"
+      aria-label={`条件警报${n > 0 ? `，${n} 条未读` : ''}`}
+    >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M3.5 11.5h9l-1.2-1.8V6.8a3.3 3.3 0 0 0-6.6 0v2.9l-1.2 1.8z" />
         <path d="M6.8 13.5a1.3 1.3 0 0 0 2.4 0" />
@@ -27,13 +43,38 @@ export function AlertBell({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function AlertCenter({ onClose }: { onClose: () => void }) {
+export function AlertCenter({
+  onClose,
+  triggerRef
+}: {
+  onClose: () => void;
+  triggerRef?: RefObject<HTMLButtonElement>;
+}) {
   const { rules, events, addRule, removeRule, clearEvents, evaluateNow, notificationAllowed, requestNotification, lastEvalDate } = useAlert();
   const [code, setCode] = useState('');
   const [kind, setKind] = useState<AlertKind>('goldCross');
   const [arg, setArg] = useState('5');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target) || triggerRef?.current?.contains(target)) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [onClose, triggerRef]);
 
   const cur = KINDS.find((k) => k.key === kind) ?? KINDS[0];
 
@@ -65,7 +106,7 @@ export function AlertCenter({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="alert-panel" role="dialog" aria-label="条件警报">
+    <div ref={panelRef} className="alert-panel" role="dialog" aria-label="条件警报">
       <div className="alert-panel__head">
         <span className="alert-panel__title">条件警报</span>
         <span className="alert-panel__meta">

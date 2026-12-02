@@ -403,5 +403,13 @@
   "mode": {
     "verdict": "OK-STATE",
     "note": "EnsembleTab 本地 useState<'ensemble'|'authority'>（下拉切数据源：集成模型/权威引擎）⇒ 单一来源的 UI 选择态，非数值读数、不涉数量/日期/阈值。"
+  },
+  "minute": {
+    "verdict": "OK-STATE",
+    "note": "StockDetail useStockDetail 返回的分时请求状态（loading/ok/error）⇒ UI 状态判断，不涉业务口径数值。"
+  },
+  "curStatus": {
+    "verdict": "OK-STATE",
+    "note": "StockDetail useStockDetail 返回的当前周期 K 线状态（loading/ok/error）⇒ UI 状态判断，不涉业务口径数值。"
   }
 }

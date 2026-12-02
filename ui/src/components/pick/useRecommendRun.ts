@@ -112,9 +112,14 @@ export function useRecommendRun() {
    * 系数来自 `regimeInfo.contrarianFactor`（唯一入口派生，本页不算分位）；
    * ref 是因为 buildOut 在异步回调里执行，取**跑那一刻**的最新系数（render 时刷新）。
    * 缺省全 1 = 不压制（分位没算出来 / 市场不过热时，打分与原来逐字一致）。 */
+  const contraFactor = regimeInfo.contrarianFactor ?? 1;
   const contraScaleRef = useRef<number[]>(TECH_IC_WEIGHTS.map(() => 1));
-  if (regimeInfo.contrarianFactor !== undefined && regimeInfo.contrarianFactor !== 1) {
-    contraScaleRef.current = signScaleOf(regimeInfo.contrarianFactor, TECH_IC_WEIGHTS.map((r) => r.sign));
+  const prevContraRef = useRef<number>(1);
+  if (contraFactor !== prevContraRef.current) {
+    prevContraRef.current = contraFactor;
+    contraScaleRef.current = contraFactor === 1
+      ? TECH_IC_WEIGHTS.map(() => 1)
+      : signScaleOf(contraFactor, TECH_IC_WEIGHTS.map((r) => r.sign));
   }
   const [idxNow, setIdxNow] = useState<number | null>(null);
   const [topN, setTopN] = useState(TOP_N);

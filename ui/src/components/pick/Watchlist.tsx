@@ -62,7 +62,7 @@ export function Watchlist() {
         尚未添加自选
         <div style={{ marginTop: 6, fontSize: 12 }}>
           去 AI 荐股看看，或在行情总览、全市场、选股结果中点击“加自选”即可加入。
-          <span style={{ color: 'var(--warn)' }}>⚠️ 仅存本浏览器，清缓存/换设备会丢；右上角登录账号可云端备份，换设备也能取回。</span>
+          <span style={{ color: 'var(--warn)' }}>⚠️ 仅存本浏览器，清缓存或换设备前请先「导出备份」，新设备点「导入备份」即可恢复。</span>
         </div>
         <div style={{ marginTop: 10, display: 'flex', gap: 8, justifyContent: 'center' }}>
           {/* 设计基线 §3.4：空态跳转按钮真实可用（走全站页签事件，与行情总览跳转同机制） */}
@@ -90,9 +90,6 @@ export function Watchlist() {
         </h4>
         <span className="chip chip-ok" style={{ fontSize: 12, padding: '2px 9px' }}>
           实时刷新
-        </span>
-        <span className="chip" style={{ fontSize: 12, padding: '2px 9px', color: 'var(--warn)' }}>
-          登录账号可云端备份自选股
         </span>
         <button className="btn btn-sm" style={{ fontSize: 12, padding: '2px 9px' }} onClick={exportWatch}>
           导出备份

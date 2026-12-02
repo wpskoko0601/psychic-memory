@@ -112,12 +112,13 @@ export function curveAt(p: number, nodes: readonly number[], vals: readonly numb
   return vals[vals.length - 1];
 }
 
-/** 连续预算（三参数）。`maxPositions` 取整（只数不许是小数）。 */
+/** 连续预算（三参数）。`maxPositions` 取整（只数不许是小数）；比例对齐到 0.1%（与界面展示同精度）。 */
 export function budgetAtPctl(p: number): RegimeBudget {
+  const round01 = (v: number) => Math.round(v * 1000) / 1000;
   return {
-    maxPerStock: curveAt(p, CURVE_NODES, CURVE_PERSTOCK),
+    maxPerStock: round01(curveAt(p, CURVE_NODES, CURVE_PERSTOCK)),
     maxPositions: Math.round(curveAt(p, CURVE_NODES, CURVE_POSITIONS)),
-    maxTotalRisk: curveAt(p, CURVE_NODES, CURVE_RISK),
+    maxTotalRisk: round01(curveAt(p, CURVE_NODES, CURVE_RISK)),
     emitStocks: true
   };
 }

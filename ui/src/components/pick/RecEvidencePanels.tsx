@@ -128,9 +128,9 @@ export function RecCreed() {
       票池用的是今天还在的股票，退市的没算进去 —— <b>真实表现只会更差</b>。
     </div>
     <div style={{ color: 'var(--text-dim)', fontSize: 12, marginTop: 6 }}>
-      本机扩样本复现（2024-01 ~ 2026-11 · 698 个交易日 · 302 万行 · 全市场 4721 只 · 复权口径）：
+      本机扩样本复现（2024-01 ~ 2026-11 · 698 个交易日 · 302 万行 · 全市场 4721 只 · 后复权）：
       全池每日取前 5 只、持 5 天，毛超额 <b>+2.81%</b>（t = 4.57）；
-      但加上「成交额分位前 50%、剔除科创/北交」的可交易约束后，只剩 <b>+1.07%</b>
+      但加上「成交额分位前 50%、不含科创/北交」的可交易约束后，只剩 <b>+1.07%</b>
       （t = 2.12，净 +0.87%，胜率 51%），持 10 天 <b className="down">−1.03%</b>。
       <b> 即：可交易池上的超额很薄</b>（一年交易约 50 次，毛超额累计约 50%，扣成本与滑点后所剩更少），
       且主要来自短期反转，不是稳定 alpha。本页 2026-11-27 起已加流动性闸（只对成交额前 50% 打分），
@@ -536,10 +536,11 @@ export function VerifyPanel({
 }
 
 /* 收盘后策略分析面板 */
-export function StrategyReviewPanel({ strategyReview, watchStats, env }: {
+export function StrategyReviewPanel({ strategyReview, watchStats, env, shTodayPct }: {
   strategyReview: ReturnType<typeof buildStrategyReview>;
   watchStats: ReturnType<typeof buildWatchStats>;
   env: EnvState | null;
+  shTodayPct?: number;
 }) {
   return (
 <div className="panel" style={{ marginTop: 12, padding: '10px 14px' }}>
@@ -692,9 +693,15 @@ export function StrategyReviewPanel({ strategyReview, watchStats, env }: {
             <b className={trendClass(watchStats.avgPct)}>{fmtPct(watchStats.avgPct)}</b>
           </div>
         )}
+        {Number.isFinite(shTodayPct) && (
+          <div className="verify-row">
+            <span>大盘上证今日</span>
+            <b className={trendClass(shTodayPct!)}>{fmtPct(shTodayPct!)}</b>
+          </div>
+        )}
         {Number.isFinite(env?.idxPct) && (
           <div className="verify-row">
-            <span>大盘上证指数</span>
+            <span>上证近5日</span>
             <b className={trendClass(env!.idxPct)}>{fmtPct(env!.idxPct)}</b>
           </div>
         )}

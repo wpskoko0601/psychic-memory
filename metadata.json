@@ -1,0 +1,6 @@
+{
+  "name": "合纵量化 · 行情与智能选股终端",
+  "description": "合纵量化 - 行情看盘与智能选股终端（React + TypeScript + ECharts）",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -35,11 +35,8 @@ const HOST = '0.0.0.0';
  */
 const SEC_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
-  /* 【2026-11-30 补回】10-27 安全基线里有 X-Frame-Options / HSTS，v1.2.5 合并 AI Studio
-     代码时被覆盖丢失（audit B43 判 P0、check-all A1 判红）。HSTS 不带 includeSubDomains：
-     预览/共享域名下不该替别人的子域做 HTTPS 承诺。走 http 时浏览器忽略 HSTS，本机 8090 不受影响。 */
+  /* HSTS 不带 includeSubDomains：预览/共享域名下不该替别人的子域做 HTTPS 承诺；允许 iframe 预览（AI Studio） */
   'Strict-Transport-Security': 'max-age=31536000'
 };
 
@@ -325,7 +322,7 @@ async function proxyBatch(req, res) {
   for await (const chunk of req) {
     body += chunk;
     if (body.length > 256 * 1024) {
-      res.writeHead(413, proxyHeaders(413)).end('body too large');
+      res.writeHead(413, proxyHeaders(req, 413)).end('body too large');
       return;
     }
   }
@@ -333,7 +330,7 @@ async function proxyBatch(req, res) {
   try {
     urls = JSON.parse(body).urls;
   } catch {
-    res.writeHead(400, proxyHeaders(400)).end('bad json');
+    res.writeHead(400, proxyHeaders(req, 400)).end('bad json');
     return;
   }
   if (!Array.isArray(urls) || urls.length === 0 || urls.length > BATCH_MAX) {
@@ -1605,15 +1602,26 @@ function caiyuanFileDaily() {
   if (caiyuanFileCache && Date.now() - caiyuanFileCache.loadedAt < 10 * 60 * 1000) {
     return caiyuanFileCache.daily;
   }
-  const p = path.join(CAIYUAN_DATA_DIR, 'daily-k.json');
-  const daily = JSON.parse(fs.readFileSync(p, 'utf8'));
-  caiyuanFileCache = { loadedAt: Date.now(), daily };
-  return daily;
+  const candidates = [
+    path.join(CAIYUAN_DATA_DIR, 'daily-k.json'),
+    path.join(UI_ROOT, 'deploy-src', 'caiyuan-data', 'daily-k.json')
+  ];
+  for (const p of candidates) {
+    try {
+      const daily = JSON.parse(fs.readFileSync(p, 'utf8'));
+      caiyuanFileCache = { loadedAt: Date.now(), daily };
+      return daily;
+    } catch {
+      /* 尝试下一候选路径 */
+    }
+  }
+  return null;
 }
 
 /** 本机 db 直读是否可用（线上不可用 ⇒ 自动落文件模式） */
 async function caiyuanDbAvailable() {
   if (CAIYUAN_FORCE_FILE) return false;
+  if (!fs.existsSync(CAIYUAN_DB)) return false;
   try {
     const db = await openCaiyuanDB();
     db.close();
@@ -1713,9 +1721,13 @@ async function caiyuanRoute(req, res) {
         .filter(Boolean);
       const days = Math.min(Math.max(Number(url.searchParams.get('days')) || 60, 1), 250);
       if (!codes.length) throw new Error('codes required');
-      /* 任务卡105：db 打不开（线上）→ 文件模式（引擎日更导出的静态 JSON） */
+      /* 任务卡105：db 打不开（线上）→ 文件模式（引擎日更导出的静态 JSON）；均缺席时返回空对象与 absent 标记，不刷 502 */
       if (!(await caiyuanDbAvailable())) {
         const daily = caiyuanFileDaily();
+        if (!daily) {
+          sendText(req, res, '{}', 'application/json; charset=utf-8', { 'X-Caiyuan-State': 'absent' });
+          return;
+        }
         const byCode = {};
         for (const c of codes) {
           const arr = daily.bars?.[c];
@@ -1753,6 +1765,10 @@ async function caiyuanRoute(req, res) {
       return;
     }
     if (seg === 'pool') {
+      if (!(await caiyuanDbAvailable())) {
+        sendText(req, res, JSON.stringify({ count: 0, codes: [], asOf: null, absent: true }), 'application/json; charset=utf-8', { 'X-Caiyuan-State': 'absent' });
+        return;
+      }
       const db = await openCaiyuanDB();
       try {
         const rows = db.prepare('SELECT DISTINCT code FROM signal_quote').all();
@@ -1770,6 +1786,10 @@ async function caiyuanRoute(req, res) {
       return;
     }
     if (seg === 'factors') {
+      if (!(await caiyuanDbAvailable())) {
+        sendText(req, res, JSON.stringify({ factors: [], rows: 0, absent: true }), 'application/json; charset=utf-8', { 'X-Caiyuan-State': 'absent' });
+        return;
+      }
       const db = await openCaiyuanDB();
       try {
         const rows = db
@@ -1904,6 +1924,10 @@ async function caiyuanRoute(req, res) {
       return;
     }
     if (seg === 'signals') {
+      if (!(await caiyuanDbAvailable())) {
+        sendText(req, res, JSON.stringify({ meta: {}, factors: [], absent: true }), 'application/json; charset=utf-8', { 'X-Caiyuan-State': 'absent' });
+        return;
+      }
       const db = await openCaiyuanDB();
       try {
         const metaRows = db.prepare('SELECT key, value FROM signal_meta').all();

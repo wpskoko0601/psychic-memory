@@ -137,6 +137,10 @@ export function planBuys(
      *   这样开出来的仓位只有标准仓位的 1/7，既起不到分散作用、也没法有效止损（1 手跌 8% 才亏 320），
      *   却把最后一点风险预算吃掉、让后面真正的好票开不出来 —— 是**负作用**。
      *   所以规则：剩余风险预算不足"标准单只仓位的一半"时，停止开新仓。 */
+    const pctStr = (v: number) => {
+      const n = Math.round(v * 1000) / 10;
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    };
     const standardShares = Math.floor(Math.min(perCap, cash) / (price * 100)) * 100;
     const canOpen = shares >= 100 && shares >= Math.max(100, Math.floor(standardShares / 2));
     if (!canOpen) {
@@ -150,7 +154,7 @@ export function planBuys(
         affordable: false,
         note: priceTooHigh
           ? '按单只上限买不起 1 手（1 手要 ' + (price * 100).toFixed(0) + ' 元）'
-          : '剩余风险预算不够开这一笔（再开就超过' + (rules.maxTotalRisk * 100).toFixed(0) + '%总风险上限）'
+          : '剩余风险预算不够开这一笔（再开就超过' + pctStr(rules.maxTotalRisk) + '%总风险上限）'
       });
       continue;
     }
@@ -163,7 +167,7 @@ export function planBuys(
       amount, shares, riskAmount,
       riskPct: cap > 0 ? (riskAmount / cap) * 100 : 0,
       affordable: true,
-      note: hasStop ? undefined : '止损价缺失，按 ' + (slPct * 100).toFixed(0) + '% 估算'
+      note: hasStop ? undefined : '止损价缺失，按 ' + pctStr(slPct) + '% 估算'
     });
   }
 
@@ -223,7 +227,8 @@ export function auditRules(rules: RiskRules): string[] {
   if (rules.stopLossPct <= 0 || rules.stopLossPct >= 0.5) w.push('止损幅度应在 0~50% 之间（更宽就没有风控意义了）');
   if (rules.maxTotalRisk <= 0 || rules.maxTotalRisk > 0.5) w.push('总风险预算应在 0~50% 之间');
   if (rules.maxPerStock * rules.maxPositions < 1) {
-    w.push('单只上限 × 持仓只数 = ' + (rules.maxPerStock * rules.maxPositions * 100).toFixed(0) + '%，低于 100% → 你永远不会满仓（这可能是有意的，也可能是填错了）');
+    const cover = Math.round(rules.maxPerStock * rules.maxPositions * 1000) / 10;
+    w.push('单只上限 × 持仓只数 = ' + (Number.isInteger(cover) ? String(cover) : cover.toFixed(1)) + '%，低于 100% → 你永远不会满仓（这可能是有意的，也可能是填错了）');
   }
   return w;
 }

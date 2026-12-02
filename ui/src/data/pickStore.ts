@@ -18,6 +18,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import type { RecommendResult } from '../lib/recommend';
+import { REGIME_TOPN } from '../lib/regimeConfig';
 
 export type FrontPickSnapshot = {
   results: RecommendResult[] | null;
@@ -26,7 +27,7 @@ export type FrontPickSnapshot = {
   ranAt: number | null;
 };
 
-const EMPTY: FrontPickSnapshot = { results: null, running: false, topN: 0, ranAt: null };
+const EMPTY: FrontPickSnapshot = { results: null, running: false, topN: REGIME_TOPN.freeze, ranAt: null };
 let snap: FrontPickSnapshot = EMPTY;
 const subs = new Set<() => void>();
 

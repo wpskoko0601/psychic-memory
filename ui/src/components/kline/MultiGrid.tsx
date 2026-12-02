@@ -58,7 +58,7 @@ function GridCell({ code, stock, period, sub2, height }: {
         <span className="mg-cell__name">{name}</span>
         <span className="mg-cell__code">{code}</span>
         <span className={`mg-cell__pct ${pctCls}`}>
-          {pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : '—'}
+          {pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : ''}
         </span>
       </div>
       {!inView ? (

@@ -11,7 +11,7 @@ import { CallAuctionPanel } from './CallAuctionPanel';
 import { TradingTimeline } from '../kline/TradingTimeline';
 import { HealthBrief } from '../system/HealthBrief';
 import { OvRecTrack } from './OvRecTrack';
-import { REGIME_CN, REGIME_ICON, REGIME_ORDER } from '../../lib/regimeConfig';
+import { REGIME_CN, REGIME_ICON, REGIME_ORDER, pctText } from '../../lib/regimeConfig';
 import { HotMoneyWatchPanel, type HotMoneySummary } from '../system/HotMoneyWatchPanel';
 /* 【2026-10-24 甲方拍板】情绪卡（TodayVerdict）整卡撤除，与情绪横条合并成一行；
    时刻标口径走 lib/observeTime.observeTag（与原结论条同一套判断，不另立口径）。 */
@@ -240,7 +240,7 @@ export { MarketTape, indTempOf };
             现就地并进本行。风险预算取 useRegime 唯一入口，本行零计算。
             今日荐股 2026-11-12 统一走前端现算引擎（useFrontPicks），与荐股页同一份，理论 topN 不再上墙。 */}
         <span className="pulse-kv">
-          风险预算 <b>{((regime.budget?.maxTotalRisk ?? 0) * 100).toFixed(1)}%</b>
+          风险预算 <b>{pctText(regime.budget?.maxTotalRisk ?? 0)}%</b>
         </span>
         <span className="pulse-kv">
           {fp.running ? (

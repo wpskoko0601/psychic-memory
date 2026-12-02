@@ -34,6 +34,7 @@ import {
   REGIME_CN,
   REGIME_ICON,
   budgetAdjustNote,
+  pctText,
   regimeSummary,
   confirmBadge,
   type RegimeOverride
@@ -301,7 +302,7 @@ export function RiskPanel() {
               <details className="risk-how">
                 <summary>怎么算的</summary>
                 <div className="verify-note">
-                  这是刻意的：先保证"全错也只亏 {Math.round(rules.maxTotalRisk * 100)}%"，再谈分散。
+                  这是刻意的：先保证"全错也只亏 {pctText(rules.maxTotalRisk)}%"，再谈分散。
                   想开更多只，就把「总风险预算」调高，或把「单笔止损」调窄。
                 </div>
                 <div className="verify-note" style={{ color: 'var(--warn)' }}>
@@ -375,7 +376,7 @@ export function RiskPanel() {
           <div className="risk-conc-facts">
             <div>
               <span>单只仓位上限</span>
-              <b>{Math.round(rules.maxPerStock * 100)}%</b>
+              <b>{pctText(rules.maxPerStock)}%</b>
             </div>
             <div>
               <span>最多持有</span>
@@ -389,7 +390,7 @@ export function RiskPanel() {
               <span title="单只上限 × 最多持有：低于 100% 说明按规则永远不满仓（可能是有意留余量）">
                 满仓覆盖
               </span>
-              <b>{Math.round(rules.maxPerStock * rules.maxPositions * 100)}%</b>
+              <b>{pctText(rules.maxPerStock * rules.maxPositions)}%</b>
             </div>
           </div>
           {warnings.length > 0 && (
@@ -426,7 +427,7 @@ export function RiskPanel() {
         title="名单二 · 我自己加的"
         desc={
           '这些票是你自己在「全市场」搜到它、点开个股页面，再点「◈ 加风控」加进来的。' +
-          '买入价用现价、止损价按你设的「单笔止损 ' + Math.round(rules.stopLossPct * 100) + '%」自动算。' +
+          '买入价用现价、止损价按你设的「单笔止损 ' + pctText(rules.stopLossPct) + '%」自动算。' +
           '「单笔建议股数」是单看这一只该买多少；「本次可买股数」是接着荐股名单剩下的额度，这只实际能开多少。' +
           '想加票：去「全市场」搜到它、点开它，在「☆ 加自选」旁边点「◈ 加风控」。'
         }
@@ -471,7 +472,7 @@ export function RiskPanel() {
           </div>
           <div>
             · <b style={{ color: 'var(--text)' }}>「亏到止损亏多少」是理想值。</b>
-            A 股跌停时卖不出去，实际亏损会突破止损线。上面的单只仓位上限（{Math.round(rules.maxPerStock * 100)}%）
+            A 股跌停时卖不出去，实际亏损会突破止损线。上面的单只仓位上限（{pctText(rules.maxPerStock)}%）
             留的就是这个余量。
           </div>
           <div>

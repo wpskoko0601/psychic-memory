@@ -156,7 +156,7 @@ export function PositionPanel() {
       </div>
 
       {/* ── 总账 ── */}
-      <div className="panel">
+      <div className="panel pos-ledger-panel">
         <div className="panel-title">
           <span className="bar" />
           持仓总账
@@ -176,7 +176,7 @@ export function PositionPanel() {
                 <div className="verify-body">
                   <div className="verify-row">
                     <span>当前市值</span>
-                    <b>{yuan(summary.value)} 元</b>
+                    <b>{Number.isFinite(summary.value) ? `${yuan(summary.value)} 元` : '待行情'}</b>
                   </div>
                   <div className="verify-row">
                     <span>投入成本</span>
@@ -185,7 +185,13 @@ export function PositionPanel() {
                   <div className="verify-row">
                     <span>浮动盈亏</span>
                     <b className={tone(summary.pnl)}>
-                      {yuanSigned(summary.pnl)} 元（{pct(summary.pnlPct)}）
+                      {Number.isFinite(summary.pnl)
+                        ? `${yuanSigned(summary.pnl)} 元${
+                            Number.isFinite(summary.pnlPct)
+                              ? `（${pct(summary.pnlPct)}）`
+                              : '（部分缺行情）'
+                          }`
+                        : '待行情'}
                     </b>
                     {/* 任务卡107 · M2：人话翻译（盈利/亏损都翻，不只翻赚钱那侧） */}
                     {Number.isFinite(summary.pnl) && (
@@ -198,7 +204,7 @@ export function PositionPanel() {
                     持仓 {summary.count} 只
                     {summary.stoppedCount > 0 ? ' · 已跌破 ' + summary.stoppedCount + ' 只' : ''}
                     {summary.nearCount > 0 ? ' · 接近止损 ' + summary.nearCount + ' 只' : ''}
-                    {Number.isFinite(summary.value) && Number.isFinite(summary.cost) && summary.cost > 0
+                    {Number.isFinite(summary.cost) && summary.cost > 0
                       ? ' · 占总资金 ' + ((summary.cost / capital) * 100).toFixed(1) + '%'
                       : ''}
                   </div>
@@ -227,7 +233,7 @@ export function PositionPanel() {
 
       {/* ── 逐只状态 ── */}
       {positions.length > 0 && (
-        <div className="panel">
+        <div className="panel pos-list-panel">
           <div className="panel-title">
             <span className="bar" />
             逐只状态
@@ -309,6 +315,7 @@ export function PositionPanel() {
                       </td>
                       <td
                         style={{
+                          textAlign: 'left',
                           padding: '7px 8px',
                           fontSize: 12,
                           color: stopFlag ? 'var(--down)' : nearFlag ? 'var(--warn)' : 'var(--text-dim)'
@@ -367,7 +374,7 @@ export function PositionPanel() {
       )}
 
       {/* ── 录入 / 编辑 ── */}
-      <div className="panel">
+      <div className="panel pos-form-panel">
         <div className="panel-title">
           <span className="bar" />
           {draft.id ? '修改这一条持仓' : '记一笔持仓'}

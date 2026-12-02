@@ -49,12 +49,24 @@ export function AuthorityBar({ codes, topN }: Props) {
 
   /* 两边的身份标签 —— 这是本组件要传达的核心信息，措辞不许含糊。 */
   const engineSide = auth
-    ? `引擎 ${auth.signalVersion || ''} · ${auth.asOf} · 池 ${auth.universeSize ?? ''} 只 · 取前 ${auth.param.top_n ?? ''} · 持有 ${auth.param.hold_days ?? ''} 日`
+    ? [
+        `引擎 ${auth.signalVersion || ''}`.trim(),
+        auth.asOf,
+        auth.universeSize != null ? `池 ${auth.universeSize} 只` : '',
+        auth.param.top_n != null ? `取前 ${auth.param.top_n}` : '',
+        auth.param.hold_days != null ? `持有 ${auth.param.hold_days} 日` : ''
+      ].filter(Boolean).join(' · ')
     : dailyPool
       ? `引擎本期无结论（未跑或本机库不可达）· 权威池 ${dailyPool} 只`
       : '引擎本期无结论（未跑或本机库不可达）';
 
-  const pageSide = `本页由浏览器现算 · 池 ${displayPool ?? ''} 只 · 取前 ${topN} · 持有 5 日 · 盘中实时价`;
+  const pageSide = [
+    '本页由浏览器现算',
+    displayPool != null ? `池 ${displayPool} 只` : '',
+    `取前 ${topN}`,
+    '持有 5 日',
+    '盘中实时价'
+  ].filter(Boolean).join(' · ');
 
   return (
     <div className="panel" style={{ marginTop: 12, padding: '10px 14px' }}>
@@ -74,7 +86,9 @@ export function AuthorityBar({ codes, topN }: Props) {
           <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 2 }}>{engineSide}</div>
           {auth && (
             <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 2 }}>
-              可交易 {auth.tradableCount}/{auth.rowCount ?? auth.universeSize ?? ''} 只 · 批次 {auth.runId}
+              可交易 {auth.tradableCount}
+              {(auth.rowCount ?? auth.universeSize) != null ? `/${auth.rowCount ?? auth.universeSize}` : ''} 只
+              {auth.runId ? ` · 批次 ${auth.runId}` : ''}
             </div>
           )}
         </div>
@@ -97,9 +111,14 @@ export function AuthorityBar({ codes, topN }: Props) {
             ；只在引擎 {ov.onlyAuth.length} 只{ov.onlyAuth.length ? '（' + ov.onlyAuth.slice(0, 6).join('、') + '）' : ''}
           </span>
           <div style={{ color: 'var(--text-dim)', marginTop: 2 }}>
-            两边选的股票范围与参数不同（{displayPool ?? ''} 只对 {auth.universeSize ?? ''} 只 · 取前 {topN} 持有 5 日，对取前{' '}
-            {auth.param.top_n ?? ''} 持有 {auth.param.hold_days ?? ''} 日）⇒ 名单**本来就不该相同**。
-            要下单以权威名单为准；本页那份只用来看盘中即时状态。
+            两边选的股票范围与参数不同（
+            {[
+              displayPool != null && auth.universeSize != null ? `${displayPool} 只对 ${auth.universeSize} 只` : '',
+              auth.param.top_n != null && auth.param.hold_days != null
+                ? `取前 ${topN} 持有 5 日，对取前 ${auth.param.top_n} 持有 ${auth.param.hold_days} 日`
+                : `本页取前 ${topN} 持有 5 日`
+            ].filter(Boolean).join(' · ')}
+            ）⇒ 名单<b>本来就不该相同</b>。要下单以权威名单为准；本页那份只用来看盘中即时状态。
           </div>
         </div>
       )}
@@ -143,7 +162,7 @@ export function AuthorityBar({ codes, topN }: Props) {
           ) : (
             <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
               引擎本期没有可展示的结论（引擎当天没跑 / 本机库不可达 / 线上未带数据）。
-              这不是"和本页一致"，是**没得比**。引擎跑完（`python qs.py signals` 或 17:00 日更）后刷新即可看到。
+              这不是"和本页一致"，是<b>没得比</b>。引擎跑完（<code>python qs.py signals</code> 或 17:00 日更）后刷新即可看到。
             </div>
           )}
         </div>

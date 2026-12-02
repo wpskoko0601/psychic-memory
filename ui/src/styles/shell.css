@@ -149,15 +149,20 @@ html[data-v2] .content > .v2-sr:first-child {
    动画由 App 壳用 `document.getAnimations()` 暂停无限循环（见 App.tsx 注释，
    不能靠 CSS 一刀切：入场动画 from{opacity:0} 被冻住会让内容永远不可见）。
    这里只把"还在宣称实时"的徽标改成收盘态 —— 动效停了、文案也得跟着停。 */
-body.mkt-closed .df-live {
+body.mkt-closed .df-live,
+body.mkt-closed .dp-live {
   color: var(--t3);
   border-color: var(--line);
+  background: transparent;
 }
-body.mkt-closed .df-live i {
+body.mkt-closed .df-live i,
+body.mkt-closed .dp-live i {
   background: var(--t4);
   box-shadow: none;
+  animation: none;
 }
-body.mkt-closed .df-live::after {
+body.mkt-closed .df-live::after,
+body.mkt-closed .dp-live::after {
   content: ' · 收盘';
   letter-spacing: 0.02em;
 }

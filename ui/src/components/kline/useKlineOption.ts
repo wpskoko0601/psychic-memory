@@ -140,7 +140,7 @@ export function useKlineOption(
      底部留 24px 给日期轴。任意高度下间隙恒定，不会忽宽忽窄。 */
   const GAP = 12;
   const LEGEND_H = 26;
-  const AXIS_H = 24;
+  const AXIS_H = 38;
   const bodyH = Math.max(96, chartH - LEGEND_H - AXIS_H - GAP * 2);
   const mainH = Math.round(bodyH * 0.62);
   const volH = Math.round(bodyH * 0.19);

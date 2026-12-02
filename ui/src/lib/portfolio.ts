@@ -136,22 +136,26 @@ export function summarize(
   let value = 0;
   let cost = 0;
   let pnl = 0;
+  let pricedCount = 0;
   let stoppedCount = 0;
   let nearCount = 0;
   for (const { p, s } of states) {
     if (Number.isFinite(s.value)) value += s.value;
+    if (Number.isFinite(s.value)) pricedCount++;
     if (Number.isFinite(p.cost) && Number.isFinite(p.shares)) cost += p.cost * p.shares;
     if (Number.isFinite(s.pnl)) pnl += s.pnl;
     if (s.level === 'stop') stoppedCount++;
     if (s.level === 'near') nearCount++;
   }
+  const hasPositions = positions.length > 0;
+  const allPriced = hasPositions && pricedCount === positions.length;
   return {
     summary: {
       count: positions.length,
-      value,
+      value: !hasPositions || pricedCount > 0 ? value : NaN,
       cost,
-      pnl,
-      pnlPct: cost > 0 ? (value / cost - 1) * 100 : NaN,
+      pnl: !hasPositions || pricedCount > 0 ? pnl : NaN,
+      pnlPct: allPriced && cost > 0 ? (value / cost - 1) * 100 : NaN,
       stoppedCount,
       nearCount,
       alerts: stoppedCount + nearCount

@@ -7,7 +7,7 @@
 //     腾讯 ifzq 对密集请求会限流，详情页拉三条就撞过（见 useKline 注释），这里几十条更要分批。
 //  3. 休市日 K 不变：拉过一次 5 分钟内不重拉。
 //  4. 分位列用强度阶梯（strengthTier → s0..s4），禁红绿 —— v2 规范。
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchKline } from '../../data/api';
 import { rotationMatrix, sortedByWindow, strengthTier, type RotationRow } from '../../utils/rotation';
 import { fmtPct } from '../../utils/format';
@@ -44,41 +44,47 @@ export function RotationBoard() {
   const [win, setWin] = useState<Win>(5);
   const [asc, setAsc] = useState(false);
   const loadedAt = useRef(0);
+  const seqRef = useRef(0);
+
+  const load = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - loadedAt.current < 5 * 60 * 1000) return; // 跟 fetchKline 缓存同 TTL
+    const seq = ++seqRef.current;
+    setState({ kind: 'loading' });
+    try {
+      const targets = ROWS.slice(0, MAX_SECTORS);
+      const bench = await fetchKline('000001', 'day', BENCH_TX);
+      const names = new Map<string, string>();
+      const sectors: Record<string, KlineBar[]> = {};
+      await pooled(targets, CONCURRENCY, async (r) => {
+        names.set(r.code, r.name);
+        try {
+          sectors[r.code] = await fetchKline(r.code, 'day', r.code);
+        } catch {
+          /* 单板块失败：留空，rotationMatrix 会给它 NaN */
+        }
+      });
+      if (seq !== seqRef.current) return;
+      const rows = rotationMatrix(sectors, bench, WINDOWS);
+      const okCount = rows.filter((r) => Number.isFinite(r.windows[win]?.rs)).length;
+      if (okCount === 0) {
+        loadedAt.current = 0;
+        setState({ kind: 'error', msg: '板块历史不可用（行情源限流或未返回）' });
+        return;
+      }
+      loadedAt.current = Date.now();
+      setState({ kind: 'live', rows, names, asOf: bench[bench.length - 1]?.date ?? '' });
+    } catch (e) {
+      if (seq !== seqRef.current) return;
+      loadedAt.current = 0;
+      setState({ kind: 'error', msg: (e as Error)?.message || '板块历史不可用' });
+    }
+  }, [win]);
 
   useEffect(() => {
-    const now = Date.now();
-    if (now - loadedAt.current < 5 * 60 * 1000) return; // 跟 fetchKline 缓存同 TTL
-    loadedAt.current = now;
-    let alive = true;
-    setState({ kind: 'loading' });
-    (async () => {
-      try {
-        const targets = ROWS.slice(0, MAX_SECTORS);
-        const bench = await fetchKline('000001', 'day', BENCH_TX);
-        const names = new Map<string, string>();
-        const sectors: Record<string, KlineBar[]> = {};
-        await pooled(targets, CONCURRENCY, async (r) => {
-          names.set(r.code, r.name);
-          try {
-            sectors[r.code] = await fetchKline(r.code, 'day', r.code);
-          } catch {
-            /* 单板块失败：留空，rotationMatrix 会给它 NaN */
-          }
-        });
-        if (!alive) return;
-        const rows = rotationMatrix(sectors, bench, WINDOWS);
-        const okCount = rows.filter((r) => Number.isFinite(r.windows[win]?.rs)).length;
-        if (okCount === 0) {
-          setState({ kind: 'error', msg: '板块历史不可用（行情源限流或未返回）' });
-          return;
-        }
-        setState({ kind: 'live', rows, names, asOf: bench[bench.length - 1]?.date ?? '' });
-      } catch (e) {
-        if (alive) setState({ kind: 'error', msg: (e as Error)?.message || '板块历史不可用' });
-      }
-    })();
+    void load(false);
     return () => {
-      alive = false;
+      seqRef.current++;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -104,6 +110,9 @@ export function RotationBoard() {
         <div className="rot-head">
           <span className="rot-title">相对轮动</span>
           <span className="rot-meta rot-meta--err">{state.msg}</span>
+          <button type="button" className="btn btn-sm" onClick={() => void load(true)}>
+            重试
+          </button>
         </div>
       </div>
     );
@@ -129,7 +138,7 @@ export function RotationBoard() {
       <div className="rot-head">
         <span className="rot-title">相对轮动</span>
         <span className="rot-meta">
-          RS = 板块 n 日涨幅 − 上证 n 日涨幅 · 截至 {state.asOf || '—'}
+          RS = 板块 n 日涨幅 − 上证 n 日涨幅{state.asOf ? ' · 截至 ' + state.asOf : ''}
         </span>
         <div className="rot-seg" role="tablist" aria-label="窗口">
           {WINDOWS.map((n) => (
@@ -169,9 +178,9 @@ export function RotationBoard() {
               return (
                 <tr key={r.code} className={nan ? 'is-nan' : undefined}>
                   <td className="rot-td rot-td--name">{nameOf(r.code)}</td>
-                  <td className="rot-td rot-td--num rot-td--rs">{nan ? '—' : fmtPct(w.rs)}</td>
-                  <td className="rot-td rot-td--num">{nan ? '—' : fmtPct(w.chg)}</td>
-                  <td className="rot-td rot-td--num">{nan ? '—' : fmtPct(w.benchChg)}</td>
+                  <td className="rot-td rot-td--num rot-td--rs">{nan ? '' : fmtPct(w.rs)}</td>
+                  <td className="rot-td rot-td--num">{nan ? '' : fmtPct(w.chg)}</td>
+                  <td className="rot-td rot-td--num">{nan ? '' : fmtPct(w.benchChg)}</td>
                   <td className="rot-td rot-td--bar">
                     <span className={`rot-bar rot-bar--s${tier}`} aria-label={nan ? '无数据' : `强度第 ${tier + 1} 档`} />
                     {nan ? null : <span className="rot-rank">#{w.rank}</span>}

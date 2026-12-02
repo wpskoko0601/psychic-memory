@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { fmtSmart } from '../../utils/format';
 import { beijingParts } from '../../utils/tradingCalendar';
 import {
   engineJobStateMeta,
@@ -62,6 +63,7 @@ export function EngineStatus() {
   const [mode, setMode] = useState<'loading' | 'live' | 'offline'>('loading');
   const [open, setOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState<number | null>(null);
   const alive = useRef(true);
   const pipRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
@@ -84,6 +86,7 @@ export function EngineStatus() {
       if (!alive.current) return;
       setMode('offline');
     } finally {
+      if (alive.current) setRefreshedAt(Date.now());
       if (manual && alive.current) setRefreshing(false);
     }
   }, []);
@@ -210,12 +213,16 @@ export function EngineStatus() {
             <>
               <div className="eng-pop-meta">
                 <span>
-                  北京日历 {st.calendar?.date || '—'} ·{' '}
+                  {st.calendar?.date ? `北京日历 ${st.calendar.date} · ` : ''}
                   {st.calendar?.tradingDay === true ? '交易日' : st.calendar?.tradingDay === false ? '非交易日' : '日历未知'} ·{' '}
                   {enginePhaseLabel(st.calendar?.phase)}
                 </span>
                 <span>
-                  心跳 {hhmm(st.engine.heartbeatAt) || '—'} · 快照 {hhmm(st.generatedAt) || '—'}
+                  {[
+                    hhmm(st.engine.heartbeatAt) ? `心跳 ${hhmm(st.engine.heartbeatAt)}` : '',
+                    hhmm(st.generatedAt) ? `快照 ${hhmm(st.generatedAt)}` : '',
+                    refreshedAt ? `刷新于 ${fmtSmart(new Date(refreshedAt))}` : ''
+                  ].filter(Boolean).join(' · ') || '暂无时间戳'}
                 </span>
               </div>
               <div className="eng-pop-list">

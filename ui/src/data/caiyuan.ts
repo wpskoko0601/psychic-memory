@@ -59,6 +59,7 @@ export interface DegradeMark {
 
 let lastDegrade: DegradeMark | null = null;
 let degradeCount = 0;
+let serverAbsentUntil = 0;
 
 function markDegrade(reason: DegradeReason, detail: string): void {
   lastDegrade = { reason, detail, at: Date.now() };
@@ -84,6 +85,7 @@ export function degradeTotal(): number {
 export function resetDegradeMarks(): void {
   lastDegrade = null;
   degradeCount = 0;
+  serverAbsentUntil = 0;
 }
 
 /* ────────────────────────────────────────────────────────────────── *
@@ -109,6 +111,9 @@ async function caiyuanFetch<T>(path: string, timeoutMs = 8000): Promise<T> {
       headers: { Accept: 'application/json' },
       signal: ctrl.signal
     });
+    if (r.headers.get('X-Caiyuan-State') === 'absent') {
+      serverAbsentUntil = Date.now() + 5 * 60 * 1000;
+    }
     if (!r.ok) {
       markDegrade('http', path + ' http ' + r.status);
       throw new Error('caiyuan ' + path + ' http ' + r.status);
@@ -266,15 +271,17 @@ export async function fetchDailyKSwitch<T extends { date: string }>(
   opts?: { minBars?: number; codesInCaiyuan?: boolean; needThrough?: string }
 ): Promise<DailyKSwitchResult & { bars: T[] }> {
   const minBars = opts?.minBars ?? 30;
-  const canUse = usingCaiyuan() && opts?.codesInCaiyuan !== false;
+  const canUse = usingCaiyuan() && opts?.codesInCaiyuan !== false && Date.now() >= serverAbsentUntil;
   if (canUse) {
     try {
       const map = await fetchCaiyuanDailyK([code], 250);
       const arr = (map?.[code] || []) as unknown as T[];
       const covered = !opts?.needThrough || barsCoverThrough(arr, opts.needThrough);
       if (arr.length >= minBars && covered) return { bars: arr, source: 'caiyuan' };
-      markDegrade('gap', code + ' 引擎只有 ' + arr.length + ' 根（需 ≥' + minBars
-        + (opts?.needThrough ? ' 且含 ' + opts.needThrough : '') + '）');
+      if (Date.now() >= serverAbsentUntil) {
+        markDegrade('gap', code + ' 引擎只有 ' + arr.length + ' 根（需 ≥' + minBars
+          + (opts?.needThrough ? ' 且含 ' + opts.needThrough : '') + '）');
+      }
     } catch (e) {
       // caiyuanFetch 已记过 http/timeout/parse，这里只兜住不抛
       if (!lastDegrade) markDegrade('parse', code + ' ' + errMsg(e).slice(0, 80));

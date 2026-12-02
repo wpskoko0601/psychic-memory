@@ -320,7 +320,11 @@ export function RecommendTab() {
       {results && results.length === 0 && !review && (
         <div className="empty">
           <div className="big">◉</div>
-          {topN === 0 ? '今天冰点期，按纪律不出新票（正在盘点自选股…）' : '本次未筛出符合条件的候选（原因见上方提示）'}
+          {topN === 0
+            ? running
+              ? '今天冰点期，按纪律不出新票（正在盘点自选股…）'
+              : '今天冰点期，按纪律不出新票（暂无自选股可盘点，可在自选股中添加标的）'
+            : '本次未筛出符合条件的候选（原因见上方提示）'}
         </div>
       )}
 
@@ -401,7 +405,12 @@ export function RecommendTab() {
   importLogs={importLogs} setLogs={setLogs}
 />
             {/* 收盘后策略分析：判定荐股/自选股对错 + 纠错建议（用户要求：证明动向对错，错误给纠正方向） */}
-<StrategyReviewPanel strategyReview={strategyReview} watchStats={watchStats} env={env} />
+<StrategyReviewPanel
+  strategyReview={strategyReview}
+  watchStats={watchStats}
+  env={env}
+  shTodayPct={market.indices.find((i) => i.code === '000001')?.pct}
+/>
             {/* 准确率诊断拆解（信号/因子/预测校准 三维度） */}
 <DiagPanel diag={diag} />
             {/* 历史荐股记录（2026-10-14 加）：每天一组 + 每票次日涨跌 + 冰点日留痕。

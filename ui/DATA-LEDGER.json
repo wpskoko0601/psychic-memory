@@ -1,6 +1,6 @@
 {
  "note": "数据版本登记本：报告结论依赖的数据文件，每次刷新记「笔数 + 哈希」。消费方 = audit A20 / 体检 A1。",
- "updatedAt": "2026-12-01 11:51",
+ "updatedAt": "2026-12-02 01:48",
  "files": [
   {
    "path": "src/data/sectorPanorama.json",
@@ -21,8 +21,8 @@
    "path": "engine-data/jobs/fundamentals/latest.json",
    "field": "rows",
    "label": "财务层快照（ROE/毛利率/同比/CAGR 的取数源）",
-   "count": 4837,
-   "hash": "c03b08659f7614c0",
+   "count": null,
+   "hash": null,
    "hist": [
     {
      "at": "2026-10-26 07:09",
@@ -132,14 +132,15 @@
      "hash": "c03b08659f7614c0",
      "reason": "内容变化（自动登记）"
     }
-   ]
+   ],
+   "note": "本机无此文件（未核验）"
   },
   {
    "path": "engine-data/jobs/fundflow/latest.json",
    "field": "margin.rows",
    "label": "两融截面（融资余额 / 3日变动）",
-   "count": 2930,
-   "hash": "fbd2d3fbcf325a49",
+   "count": null,
+   "hash": null,
    "hist": [
     {
      "at": "2026-10-26 07:09",
@@ -249,14 +250,15 @@
      "hash": "fbd2d3fbcf325a49",
      "reason": "内容变化（自动登记）"
     }
-   ]
+   ],
+   "note": "本机无此文件（未核验）"
   },
   {
    "path": "engine-data/jobs/valuation/latest.json",
    "field": "rows",
    "label": "估值分位（PE/PB 分位，需市值口径的因子靠它）",
-   "count": 4935,
-   "hash": "d6383070fdb14cbb",
+   "count": null,
+   "hash": null,
    "hist": [
     {
      "at": "2026-10-26 07:09",
@@ -384,14 +386,15 @@
      "hash": "d6383070fdb14cbb",
      "reason": "内容变化（自动登记）"
     }
-   ]
+   ],
+   "note": "本机无此文件（未核验）"
   },
   {
    "path": "_cache/org-survey-confirm/events.json",
    "field": "events",
    "label": "机构调研确认段事件（人口级重测取数；痕迹表 + 组合级重放的唯一输入，变了 §三十六 的数字就得重算）",
-   "count": 111297,
-   "hash": "eb2238a6653bb65e",
+   "count": null,
+   "hash": null,
    "hist": [
     {
      "at": "2026-11-04 10:21",
@@ -399,7 +402,8 @@
      "hash": "eb2238a6653bb65e",
      "reason": "内容变化（自动登记）"
     }
-   ]
+   ],
+   "note": "本机无此文件（未核验）"
   }
  ]
 }

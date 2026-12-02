@@ -205,11 +205,11 @@ function Shell() {
   useEffect(() => {
     const h = (e: Event) => {
       const k = String((e as CustomEvent).detail || '') as TabKey;
-      if (TAB_LABELS[k]) setTab(RETIRED[k] ? 'overview' : k);
+      if (TAB_LABELS[k]) go(k);
     };
     window.addEventListener('ss:goto-tab', h as EventListener);
     return () => window.removeEventListener('ss:goto-tab', h as EventListener);
-  }, []);
+  }, [go]);
   /* 任务卡090：行情总览页的壳层底色（#070d18 + 网格/噪点）挂在 body 上 ——
    * .ov-page 常驻挂载（切页只是 display:none），CSS :has 判不了「可见」，
    * 所以由 tab 状态同步一个类。这是**状态标记**不是动画逻辑：动画仍全在 CSS。 */
@@ -361,7 +361,7 @@ function Shell() {
               {/* 任务卡100：健康简报 / 体系总览 并入本页底部状态板，独立页签退役改跳转。
                   卡101 闭环版：游资围观页同样并入（摘要卡 + 通栏明细）。
                   卡102 尾刀：游资围观导航格撤掉，只剩摘要卡「展开明细」这一个开关。 */}
-              <MarketOverview active={tab === 'overview'} onGoTab={(t) => setTab(t as TabKey)} />
+              <MarketOverview active={tab === 'overview'} onGoTab={(t) => go(t as TabKey)} />
             </div>
             {mounted('library') && (
               <div style={{ display: tab === 'library' ? undefined : 'none' }}>
@@ -440,7 +440,7 @@ function Shell() {
             )}
           </main>
           <footer className="app-footer">
-            新浪财经/腾讯证券公开行情 · 实时 · 仅供学习研究，不构成投资建议 ·
+            新浪财经/腾讯证券公开行情 · 实时 · 今日 {ymdBeijing(today)} · 仅供学习研究，不构成投资建议 ·
             v__APP_VERSION__ · 构建 __BUILD_TS__
           </footer>
         </div>

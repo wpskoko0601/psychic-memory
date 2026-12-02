@@ -113,7 +113,7 @@ const mk = (n) => Array.from({ length: n }, (_, i) => ({ i }));
 console.log('');
 
 console.log('═══ 3. 线上代码必须真的走 pickBand ═══');
-const src = fs.readFileSync(path.join(ROOT, 'src', 'components', 'RecommendTab.tsx'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'src', 'components', 'pick', 'useRecommendRun.ts'), 'utf8');
 
 /* ⚠️⚠️ 匹配必须带源码形状，不能只匹配函数名 —— 只匹配 `pickBand` 会命中注释
  * （本项目已经踩过两次「断言命中注释」这个坑，见记忆里的长期教训第 6/7 条）。 */

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMarket } from '../../data/store';
 import { useApp } from '../../context';
+import { fmtSmart } from '../../utils/format';
 import { ymdLocal as ymdBeijing } from '../../utils/tradingCalendar';
 import { buildPicksCsv, type BackendPickRow, type PickSourceMode } from '../../utils/pickDisplay';
 import { LoadingState } from '../common/LoadingState';
@@ -29,6 +30,7 @@ function EnsembleTabInner() {
   const [mode, setMode] = useState<PickSourceMode>('ensemble');
   const [gate, setGate] = useState<MarketGate | null>(null);
   const [stopNote, setStopNote] = useState<string | null>(null);
+  const [refreshedAt, setRefreshedAt] = useState<number | null>(null);
 
   const liveMap = useMemo(() => {
     const m = new Map<string, { price: number; pct: number }>();
@@ -77,7 +79,10 @@ function EnsembleTabInner() {
       setResults(null);
       setGate(null);
     } finally {
-      if (seq === reqSeq.v) setRunning(false);
+      if (seq === reqSeq.v) {
+        setRunning(false);
+        setRefreshedAt(Date.now());
+      }
     }
   };
 
@@ -129,6 +134,11 @@ function EnsembleTabInner() {
             <button type="button" className="btn rec-run" disabled={running} onClick={() => void run()}>
               {running ? '刷新中…' : '刷新'}
             </button>
+            {refreshedAt && !running && (
+              <span style={{ fontSize: 12, color: 'var(--text-dim)', marginLeft: 8 }}>
+                刷新于 {fmtSmart(new Date(refreshedAt))}
+              </span>
+            )}
           </span>
         </div>
       </div>
@@ -152,8 +162,8 @@ function EnsembleTabInner() {
         >
           <b>{gate.action === 'trade' ? '今日状态：可出手' : '今日状态：观望'}</b>
           <span style={{ color: 'var(--text-dim)', marginLeft: 8 }}>
-            上涨家数 {gate.breadth == null ? '—' : (gate.breadth * 100).toFixed(0)}%
-            · 阈值 {(gate.threshold_breadth * 100).toFixed(0)}%
+            {gate.breadth != null ? `上涨家数 ${(gate.breadth * 100).toFixed(0)}% · ` : ''}
+            阈值 {(gate.threshold_breadth * 100).toFixed(0)}%
             {gate.dispersion != null ? ` · 分化 ${gate.dispersion.toFixed(3)}` : ''}
             {gate.action === 'watch' ? ' —— 这一档历史上是负超额，建议轻仓或不出手' : ''}
           </span>

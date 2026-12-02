@@ -4,6 +4,7 @@ import {
   REGIME_CN,
   REGIME_ICON,
   budgetAdjustNote,
+  pctText,
   regimeSummary,
   confirmBadge,
   type RegimeOverride
@@ -114,11 +115,11 @@ export function RiskRegimeEditor({
             label={'单只上限' + (overrideKeys.includes('maxPerStock') ? '（已手动覆盖）' : '')}
             hint={
               '一只票最多占多少仓位。设太大 → 一只票出事就伤筋动骨。' +
-              '本项跟随市场档位自动取值（' + REGIME_CN[regime] + ' = ' + Math.round(budget.maxPerStock * 100) + '%）；你一改就记为该档位下的手动值。'
+              '本项跟随市场档位自动取值（' + REGIME_CN[regime] + ' = ' + pctText(budget.maxPerStock) + '%）；你一改就记为该档位下的手动值。'
             }
-            value={Math.round(rules.maxPerStock * 100)}
+            value={Math.round(rules.maxPerStock * 1000) / 10}
             onChange={(v) => update({ maxPerStock: v / 100 })}
-            step={1}
+            step={0.5}
             min={1}
             max={100}
             suffix="% 总资金"
@@ -139,9 +140,9 @@ export function RiskRegimeEditor({
           <NumField
             label="单笔止损"
             hint="买入价往下多少就走人。数字越小 → 越容易被正常波动扫出去。本项不跟随档位 —— 止损幅度是你的风险偏好，不该由市场替你决定"
-            value={Math.round(rules.stopLossPct * 100)}
+            value={Math.round(rules.stopLossPct * 1000) / 10}
             onChange={(v) => update({ stopLossPct: v / 100 })}
-            step={1}
+            step={0.5}
             min={1}
             max={30}
             suffix="%"
@@ -150,11 +151,11 @@ export function RiskRegimeEditor({
             label={'总风险预算' + (overrideKeys.includes('maxTotalRisk') ? '（已手动覆盖）' : '')}
             hint={
               '全部持仓同时打止损，最多亏总资金的百分之几。这是保命线，它会先于「最多持有」生效。' +
-              '本项跟随市场档位自动取值（' + REGIME_CN[regime] + ' = ' + Math.round(budget.maxTotalRisk * 100) + '%）：市场越热收得越紧。'
+              '本项跟随市场档位自动取值（' + REGIME_CN[regime] + ' = ' + pctText(budget.maxTotalRisk) + '%）：市场越热收得越紧。'
             }
-            value={Math.round(rules.maxTotalRisk * 100)}
+            value={Math.round(rules.maxTotalRisk * 1000) / 10}
             onChange={(v) => update({ maxTotalRisk: v / 100 })}
-            step={1}
+            step={0.5}
             min={1}
             max={50}
             suffix="% 总资金"
@@ -179,8 +180,8 @@ export function RiskRegimeEditor({
             }}
             title={
               '恢复默认（模拟资金 ' + capitalBaseText(DEFAULT_CAPITAL_BASE) + ' / 止损 8%），并把三个档位参数重置为当前档位的值（' +
-              REGIME_CN[regime] + '：单只 ' + Math.round(budget.maxPerStock * 100) + '% / 最多 ' +
-              budget.maxPositions + ' 只 / 总风险 ' + Math.round(budget.maxTotalRisk * 100) + '%）'
+              REGIME_CN[regime] + '：单只 ' + pctText(budget.maxPerStock) + '% / 最多 ' +
+              budget.maxPositions + ' 只 / 总风险 ' + pctText(budget.maxTotalRisk) + '%）'
             }
           >
             恢复默认

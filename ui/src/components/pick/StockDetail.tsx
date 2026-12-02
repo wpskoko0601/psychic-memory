@@ -60,14 +60,19 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
   );
   useEffect(() => {
     window.addEventListener('resize', measureChartBox);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
     const t1 = setTimeout(measureChartBox, 200);
     const t2 = setTimeout(measureChartBox, 900);
     return () => {
       window.removeEventListener('resize', measureChartBox);
+      window.removeEventListener('keydown', onKey);
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [tab, measureChartBox]);
+  }, [tab, measureChartBox, onClose]);
   const boxH = chartBoxH > 0 ? chartBoxH : 0;
 
   return (
@@ -145,7 +150,9 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
                 <MinuteChart points={minute.points} preClose={minute.preClose} height={boxH || minuteH} />
               </div>
             ) : (
-              <div className="chart-loading">分时数据加载中…</div>
+              <div className="chart-loading">
+                {minute.status === 'error' ? '分时数据暂不可用（行情源未返回或限流）' : '分时数据加载中…'}
+              </div>
             )
           ) : (
             curBars.length > 1 ? (
@@ -172,7 +179,9 @@ export function StockDetail({ stock, onClose }: { stock: StockRow; onClose: () =
                 </div>
               </>
             ) : (
-              <div className="chart-loading">K线数据加载中…</div>
+              <div className="chart-loading">
+                {curStatus === 'error' ? 'K线数据暂不可用（行情源未返回或限流）' : 'K线数据加载中…'}
+              </div>
             )
           )}
 
