@@ -245,27 +245,36 @@ def load_industry_data(trade_date: str) -> pd.DataFrame:
 
 
 def load_market_cap_data(target_date: str) -> pd.DataFrame:
-    conn = sqlite3.connect(str(DB_PATH))
-    latest = conn.execute(f"""
-        SELECT MAX(trade_date) FROM daily_basic WHERE trade_date <= '{target_date}'
-    """).fetchone()
-    if not latest or not latest[0]:
-        conn.close()
-        return pd.DataFrame()
-    
-    latest_date = latest[0]
-    query = f"""
-    SELECT code, total_mv 
-    FROM daily_basic 
-    WHERE trade_date = '{latest_date}'
+    """取 target_date 当日（或之前最近一个交易日）的市值，用于市值中性化。
+
+    【2026-12-03 修：「旧市值当新市值用」】原实现只认 `daily_basic`，而那张表停在
+      2026-11-17（且 2,243,700 行里 89 个"代码"是日期字符串，数值与股本×收盘的秩相关只有 0.165）。
+      后果：12-02 的选股做市值中性化时，`MAX(trade_date)` 永远卡在 11-17 ⇒ 拿半个月前的市值
+      算当天的残差，小市值/大市值分层直接错位，而且**不会报错**。
+      ⇒ 存在 `daily_basic_v2`（PIT 股本 × 不复权收盘，已核：601398≈3.24 万亿）时优先用它，
+        旧表仅作后备（v2 覆盖不到的早期日期仍可退回）。
     """
-    df = pd.read_sql_query(query, conn)
+    conn = sqlite3.connect(str(DB_PATH))
+    tables = []
+    if conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='daily_basic_v2'"
+    ).fetchone():
+        tables.append('daily_basic_v2')
+    tables.append('daily_basic')
+    for t in tables:
+        latest = conn.execute(
+            f"SELECT MAX(trade_date) FROM {t} WHERE trade_date <= '{target_date}'"
+        ).fetchone()
+        if not latest or not latest[0]:
+            continue
+        df = pd.read_sql_query(
+            f"SELECT code, total_mv FROM {t} WHERE trade_date = '{latest[0]}'", conn
+        )
+        if not df.empty:
+            conn.close()
+            return df.drop_duplicates(subset='code', keep='first')
     conn.close()
-    
-    if not df.empty:
-        df = df.drop_duplicates(subset='code', keep='first')
-    
-    return df
+    return pd.DataFrame()
 
 
 # compute_technical_indicators / industry_neutralize / market_cap_neutralize /
