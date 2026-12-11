@@ -202,6 +202,7 @@ def _export(db_path: str, out_dir: str) -> dict:
         ).fetchall()
         asof = conn.execute("SELECT MAX(trade_date) AS d FROM signal_quote").fetchone()["d"]
         pool_bt = _export_pool_backtest(conn)
+        sim = _export_simulation(conn)
     finally:
         conn.close()
 
@@ -269,11 +270,52 @@ def _export(db_path: str, out_dir: str) -> dict:
             f.write(json.dumps({"ok": False, "absent": True, "reason": "not-built"},
                                ensure_ascii=False).encode("utf-8"))
 
+    # 【2026-12-11】服务器模拟账户：qs.py simulation 每天收盘后把买卖计划从头重放一遍，
+    #   结果一直只落在 simulation_* 四张表里，页面上没有任何一处读它 ——
+    #   页面的「影子仓」读的是浏览器本机台账，而本机早已不再运行荐股 ⇒ 卡片永远是 0 笔。
+    #   这里把**最新一次 run** 导成静态 JSON（汇总 + 逐日净值 + 逐笔成交 + 当前持仓），
+    #   由 /api/caiyuan/simulation 提供给页面。只读，不重算任何数。
+    p6 = os.path.join(out_dir, "simulation.json")
+    with open(p6, "wb") as f:
+        f.write(json.dumps(sim, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
     return {"daily": p1, "regime": p2, "poolBacktest": p3,
-            "authority": p4, "authorityPrev": p4b, "poolRegistry": p5,
+            "authority": p4, "authorityPrev": p4b, "poolRegistry": p5, "simulation": p6,
+            "simTrades": len(sim.get("trades") or []),
             "codes": len(trimmed), "asOf": asof,
             "poolRunId": (pool_bt.get("_meta") or {}).get("runId"),
             "picks": len(auth.get("picks") or [])}
+
+
+def _export_simulation(conn: sqlite3.Connection) -> dict:
+    """服务器模拟账户最新一次 run 的只读快照（simulation_run / daily / trade / position）。
+
+    取「created_at 最新」的那一条：simulation 每天把起点至今整段重放，最新一条即当前全貌；
+    历次旧 run 不导（页面上并列多条只会让人分不清哪条是现在）。
+    库里一条都没有 ⇒ run=None、各列表为空，页面据此显示「暂无」，不估算。
+    """
+    meta = {"exportedAt": datetime.now().isoformat(timespec="seconds"),
+            "source": "simulation_run / simulation_daily / simulation_trade / simulation_position (只读)"}
+    run = conn.execute("SELECT * FROM simulation_run ORDER BY created_at DESC LIMIT 1").fetchone()
+    if run is None:
+        return {"_meta": dict(meta, note="simulation_run 无记录"), "run": None,
+                "daily": [], "trades": [], "positions": []}
+    rid = run["run_id"]
+    run_keys = ("run_id", "start_date", "end_date", "created_at", "initial_cash", "plan_count",
+                "trade_count", "skipped_buy", "skipped_sell", "end_cash", "position_value",
+                "total_value", "total_pnl", "total_pnl_pct", "max_drawdown", "note")
+    daily = [dict(r) for r in conn.execute(
+        "SELECT trade_date, cash, position_value, total_value, realized_pnl, drawdown "
+        "FROM simulation_daily WHERE run_id=? ORDER BY trade_date", (rid,))]
+    trades = [dict(r) for r in conn.execute(
+        "SELECT trade_date, code, name, side, shares, price, amount, fee, realized_pnl, reason "
+        "FROM simulation_trade WHERE run_id=? ORDER BY trade_date, trade_id", (rid,))]
+    positions = [dict(r) for r in conn.execute(
+        "SELECT code, name, shares, cost_price, cost_value, open_date, status, close_date, "
+        "close_price, realized_pnl FROM simulation_position WHERE run_id=? "
+        "ORDER BY open_date, code", (rid,))]
+    return {"_meta": meta, "run": {k: run[k] for k in run_keys},
+            "daily": daily, "trades": trades, "positions": positions}
 
 
 def _export_authority(db_path: str, offset: int = 0, distinct_date: bool = False) -> dict:

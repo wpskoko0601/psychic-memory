@@ -53,6 +53,26 @@ function barsBetween(fromIdx: number, toIdx: number): number {
 }
 
 /**
+ * 任意「起点日 → 截止日」的裸指数涨幅（服务器模拟账户对照用；口径同 benchmarkOf 的指数段）。
+ * 截止日当天没有指数日线 ⇒ indexPct = NaN（不拿别的根凑）。
+ */
+export function indexReturnOf(
+  bars: KlineBar[],
+  startDate: string,
+  asOf: string | null
+): { fromDate: string | null; toDate: string | null; indexPct: number } {
+  const none = { fromDate: null, toDate: null, indexPct: NaN };
+  if (!asOf) return none;
+  const fromIdx = idxAtOrBefore(bars, startDate);
+  const toIdx = idxAtOrBefore(bars, asOf);
+  if (fromIdx < 0 || toIdx <= fromIdx) return none;
+  const a = bars[fromIdx];
+  const b = bars[toIdx];
+  if (b.date !== asOf || !(a.close > 0) || !(b.close > 0)) return none;
+  return { fromDate: a.date, toDate: b.date, indexPct: (b.close / a.close - 1) * 100 };
+}
+
+/**
  * 由「账户汇总 + 逐笔 + 指数日线」算同期对照。
  * @param bars 沪深300 日线，**须按日期升序**，且要覆盖账户起算日之前至少一根
  */

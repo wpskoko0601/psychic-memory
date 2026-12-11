@@ -35,7 +35,7 @@ export function SysCardsNode({
         <div className="sys-card-h">
           <i style={{ background: LINE_META.shadow.color }} />
           影子仓（合纵量化）
-          <span className="sys-card-tag">本机</span>
+          <span className="sys-card-tag">{shadow.src === 'server' ? '服务器' : '本机'}</span>
         </div>
         {shadow.phase === 'ready' || shadow.phase === 'loading' ? (
           <>
@@ -51,14 +51,17 @@ export function SysCardsNode({
               <b>{shadowFull.mdd > 0 ? '−' + (shadowFull.mdd * 100).toFixed(2) + '%' : '0.00%'}</b>
             </div>
             <div className="sys-card-foot">
-              {shadow.opened} 笔已建仓（持 {shadow.open} / 清 {shadow.closed}）·
-              {shadow.asOf ? ' 数据 ' + shadow.asOf : ' 行情数据未取到'}
+              {shadow.src === 'server'
+                ? shadow.opened + ' 笔成交（现持有 ' + shadow.open + ' 只）'
+                : shadow.opened + ' 笔已建仓（持 ' + shadow.open + ' / 清 ' + shadow.closed + '）'}
+              {' · '}
+              {shadow.asOf ? '数据 ' + shadow.asOf : '行情数据未取到'}
               {shadowFull.mddAt ? ' · 回撤谷 ' + shadowFull.mddAt : ''}
             </div>
           </>
         ) : (
           <>
-            <div className="sys-card-v dim">尚未建仓</div>
+            <div className="sys-card-v dim">暂无记录</div>
             <div className="sys-card-rows">
               <span>累计</span>
               <b>—</b>
@@ -132,7 +135,7 @@ export function SysSrcNode() {
           2024-01-02 起。窗口起点统一归一到 0%，否则不同起点的净值不可比。
         </div>
         <div>
-          · <b>影子仓</b>：本机 <code>ss_paper_account</code> 台账 + 当日不复权日K复算，逐日盯市；
+          · <b>影子仓</b>：优先取<b>服务器模拟账户</b>（日更每天按买卖计划逐笔记账，导出 <code>simulation.json</code>）；服务器取不到时才读本机 <code>ss_paper_account</code> 台账复算。
           本页只读、不推进、不写回（推进由持仓页独占）。与持仓页「账户权益」同一套算式，末点应逐分一致。
         </div>
         <div>

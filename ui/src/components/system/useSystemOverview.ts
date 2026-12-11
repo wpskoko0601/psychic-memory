@@ -24,6 +24,7 @@ import {
 } from '../../lib/systemOverview';
 import type { EChartsOption } from 'echarts';
 import type { KlineBar } from '../../types';
+import { fetchServerSim, simOpenCount, simSeriesOf } from '../../lib/serverSim';
 
 /* ── 静态两线（冻结快照，模块加载时就还原，不重复计算） ── */
 const TRACTOR = fromPacked(TRACTOR_PAPER_SERIES);
@@ -48,6 +49,8 @@ export function mdText(d: string): string {
 }
 
 export interface ShadowState {
+  /** server = 服务器模拟账户（日更每天记账）；local = 浏览器本机台账（本机不再跑荐股后通常为空） */
+  src: 'server' | 'local';
   phase: 'idle' | 'loading' | 'ready' | 'empty' | 'err';
   series: LinePoint[];
   trades: PaperTrade[];
@@ -61,6 +64,7 @@ export interface ShadowState {
 }
 
 export const SHADOW_EMPTY: ShadowState = {
+  src: 'local',
   phase: 'idle',
   series: [],
   trades: [],
@@ -107,9 +111,32 @@ export function useSystemOverview({
     ranRef.current = true;
     let alive = true;
     (async () => {
+      /* ── 2026-12-11：先读服务器模拟账户 ──
+         日更每天把买卖计划重放记账并导出 simulation.json；页面原先只读本机台账，
+         本机不再跑荐股后那张卡长期是 0 笔。服务器有数 ⇒ 用它；取不到再落回本机台账。 */
+      const sim = await fetchServerSim();
+      if (!alive) return;
+      if (sim && sim.run && simSeriesOf(sim).length > 0) {
+        const series = simSeriesOf(sim);
+        const last = sim.daily[sim.daily.length - 1];
+        setShadow({
+          src: 'server',
+          phase: 'ready',
+          series,
+          trades: [],
+          equity: Number.isFinite(last.total_value) ? last.total_value : null,
+          capital: sim.run.initial_cash,
+          asOf: last.trade_date,
+          opened: sim.run.trade_count,
+          open: simOpenCount(sim),
+          closed: 0,
+          msg: ''
+        });
+        return;
+      }
       const snap = loadSnapshot();
       if (!snap || !snap.trades || !snap.trades.length) {
-        if (alive) setShadow({ ...SHADOW_EMPTY, phase: 'empty', msg: '尚未建仓' });
+        if (alive) setShadow({ ...SHADOW_EMPTY, phase: 'empty', msg: '服务器模拟账户和本机台账都还没有记录' });
         return;
       }
       if (alive) setShadow((s) => ({ ...s, phase: 'loading', msg: '正在取日K复算…' }));
@@ -133,6 +160,7 @@ export function useSystemOverview({
         const series = shadowDaily(adv.trades, (c) => bars.get(c), snap.startDate || PAPER_START_DATE);
         if (!alive) return;
         setShadow({
+          src: 'local',
           phase: 'ready',
           series,
           trades: adv.trades,

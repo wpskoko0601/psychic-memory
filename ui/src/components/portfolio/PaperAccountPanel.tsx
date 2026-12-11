@@ -31,6 +31,7 @@ import {
 } from '../../lib/paperAccount';
 import { TradeJournalPanel } from './TradeJournalPanel';
 import { usePaperAccount } from './usePaperAccount';
+import { ServerSimPanel } from './ServerSimPanel';
 import { PaperStatsPanel, PaperTradesTable, PaperOthersTable, PaperBoundaryPanel } from './paperAccountParts';
 
 export function PaperAccountPanel({ active }: { active?: boolean }) {
@@ -87,8 +88,17 @@ export function PaperAccountPanel({ active }: { active?: boolean }) {
         {err && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{err}</div>}
       </div>
 
+      {/* ── 服务器模拟账户（2026-12-11）：日更每天记账的那一本，优先展示 ── */}
+      <ServerSimPanel active={active} />
+
       {/* ── 账户总账 ── */}
       {stats && <PaperStatsPanel stats={stats} bench={bench} />}
+      {stats && stats.opened + stats.closed === 0 && (
+        <div className="panel-desc" style={{ marginTop: -4, marginBottom: 8 }}>
+          上面的纸上模拟账户读的是<b>本机浏览器</b>里的台账，只有本机运行过荐股才会有记录。本机不再运行荐股后它一直是空的 ——
+          每天自动记账的是上方的「服务器模拟账户」。
+        </div>
+      )}
 
       {/* ── 逐笔 ── */}
       <PaperTradesTable rows={rows} anomalyMap={anomalyMap} anomalyN={anomalyN} liveQ={liveQ} />

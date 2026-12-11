@@ -1819,6 +1819,31 @@ async function caiyuanRoute(req, res) {
       sendText(req, res, buf.toString('utf8'), 'application/json; charset=utf-8');
       return;
     }
+    if (seg === 'simulation') {
+      /* 服务器模拟账户（2026-12-11）：只读 caiyuan-data/simulation.json。
+         由日更链 scripts/export_online_data.py 在 simulation 步之后导出（汇总 + 逐日净值 + 逐笔成交）。
+         这里**不直读数据库**：导出件与页面同源同形，线上/本机行为一致；取不到就如实 502，不估算。 */
+      const candidates = [
+        path.join(CAIYUAN_DATA_DIR, 'simulation.json'),
+        path.join(UI_ROOT, 'deploy-src', 'caiyuan-data', 'simulation.json')
+      ];
+      for (const p of candidates) {
+        try {
+          const buf = fs.readFileSync(p);
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(buf);
+          return;
+        } catch {
+          /* 尝试下一个候选路径 */
+        }
+      }
+      res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: 'simulation_export_absent' }));
+      return;
+    }
     if (seg === 'pool-backtest') {
       // 池化回测「样本外观察」卡数据源（2026-10-24 甲方要求补基准后新增）。
       //   本机 db 可用 → 直读 pool_backtest_run（只读，红线不变）；
