@@ -55,7 +55,7 @@ def pit_shares(sh: pd.DataFrame, codes: pd.Series, day: str) -> pd.DataFrame:
     return s[["code", "total_shares", "float_shares"]]
 
 
-def rebuild(db_path: Path, start: str, end: str, table: str = TABLE) -> pd.DataFrame:
+def rebuild(db_path: Path, start: str, end: str, table: str = TABLE, incremental: bool = False) -> pd.DataFrame:
     con = sqlite3.connect(db_path)
     quotes = pd.read_sql(
         "SELECT code, trade_date, close FROM signal_quote "
@@ -78,7 +78,22 @@ def rebuild(db_path: Path, start: str, end: str, table: str = TABLE) -> pd.DataF
         sys.exit("没有任何可写入的市值行（检查日期区间与行情表）")
     df = pd.concat(out, ignore_index=True)
     df["built_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
-    df.to_sql(table, con, if_exists="replace", index=False)
+    if incremental:
+        # 【2026-12-11】增量口径：只重写本次覆盖的日期，不碰历史。
+        #   原实现 if_exists="replace" 会把整表替换成"本次窗口" ⇒ 日更里一跑，
+        #   历史市值就只剩最近几天，回测/训练会瞬间失真且不报错。
+        exists = con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+        ).fetchone()
+        if exists:
+            days = sorted(df["trade_date"].unique())
+            con.executemany(f'DELETE FROM "{table}" WHERE trade_date = ?', [(d,) for d in days])
+            con.commit()
+            df.to_sql(table, con, if_exists="append", index=False)
+        else:
+            df.to_sql(table, con, if_exists="replace", index=False)
+    else:
+        df.to_sql(table, con, if_exists="replace", index=False)
     con.execute(f'CREATE INDEX IF NOT EXISTS idx_{table}_date_code ON "{table}"(trade_date, code)')
     con.commit()
     con.close()
@@ -88,11 +103,39 @@ def rebuild(db_path: Path, start: str, end: str, table: str = TABLE) -> pd.DataF
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=str(DB))
-    ap.add_argument("--start", required=True)
-    ap.add_argument("--end", required=True)
+    ap.add_argument("--start")
+    ap.add_argument("--end")
     ap.add_argument("--table", default=TABLE)
+    ap.add_argument("--incremental", action="store_true",
+                    help="增量：从表内最新日期（回退 5 天重叠）补到行情表最新日期，只重写这些日子")
     a = ap.parse_args()
-    df = rebuild(Path(a.db), a.start, a.end, a.table)
+
+    if a.incremental:
+        con = sqlite3.connect(a.db)
+        cur_max = con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (a.table,)
+        ).fetchone()
+        latest = None
+        if cur_max:
+            latest = con.execute(f'SELECT MAX(trade_date) FROM "{a.table}"').fetchone()[0]
+        quote_max = con.execute("SELECT MAX(trade_date) FROM signal_quote").fetchone()[0]
+        con.close()
+        if not quote_max:
+            sys.exit("signal_quote 没有数据，无法增量重建")
+        start = a.start or latest or "2026-09-01"
+        # 回退 3 天重叠：行情源偶尔补录/修正前几日的收盘价，重叠几天才能把修正吃进来
+        start_ts = pd.Timestamp(start) - pd.Timedelta(days=5)
+        start = start_ts.strftime("%Y-%m-%d")
+        end = a.end or quote_max
+        if start > end:
+            print(f"无需重建：市值表已到 {start}，行情最新 {end}")
+            return
+        df = rebuild(Path(a.db), start, end, a.table, incremental=True)
+    else:
+        if not a.start or not a.end:
+            sys.exit("全量重建需同时给 --start 与 --end；日更请用 --incremental")
+        df = rebuild(Path(a.db), a.start, a.end, a.table, incremental=False)
+
     print(f"写入 {a.table}: {len(df)} 行 · {df.trade_date.nunique()} 个交易日 · {df.code.nunique()} 只")
     per = df.groupby("trade_date").size()
     print(f"每日只数 min/median/max = {per.min()}/{int(per.median())}/{per.max()}")

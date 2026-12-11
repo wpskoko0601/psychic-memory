@@ -67,6 +67,16 @@ STEPS = [
     #   同时 freshness_gate 的名称新鲜度判据（signal_health ④）会一起报红，不会静默。
     ("names",        "NAMES",        ["scripts/refresh_stock_names.py"],     False),
     ("signals",      "SIGNAL",       ["qs.py", "signals"],                  False),
+    # 【2026-12-11 修·市值口径每日失效】`daily_basic` 表 2026-11-17 后就没人再写，
+    #   而 selection 的市值中性化只认「≤当天的最后一行」⇒ 11-18 起每天都在拿 11-17 的
+    #   市值算当日残差，小/大市值分层直接错位，且**不报错**。
+    #   12-03 补建了 daily_basic_v2（PIT 股本×不复权收盘），但当时只在服务器上手工跑了一次，
+    #   没挂到日更链 ⇒ 12-04 起 v2 又停止更新，问题原样复发（只是从"旧一个月"变成"旧一周"）。
+    #   ⇒ 挂到 signals 之后、selection 之前，每天增量补当日市值：
+    #     · 增量模式只重写最近几天（重叠 5 天吃补录修正），不 replace 整表；
+    #     · 失败不阻断主链（软步骤）：名单照出，但 selection 会退回旧市值 —— 因此本步
+    #       的失败必须能在 daily_run.json 里看见，不能静默。
+    ("market_cap",   "MARKET_CAP",   ["scripts/rebuild_market_cap.py", "--incremental"], False),
     # 【2026-11-26】集成模型荐股（LGB+XGB 加权，预测 10 日超额）此前**根本不在链上**：
     #   只有手工跑 scripts/daily_selection.py 才写 daily_selection 表，于是
     #   /api/pick/ensemble 永远返回同一条旧记录（用户实测 asOf 卡在 2026-11-20，
@@ -142,7 +152,7 @@ RETRY = 1          # 失败重试次数
 RETRY_WAIT = 3     # 重试间隔秒
 # 【2026-11-05】软步骤：失败只告警、不计入主链 fails（不改变整体退出码，
 # 也不让「今天没名单」这种真事故被影子问题混淆）；exit=2 视为「开关关闭」跳过。
-SOFT_STEPS = {"full_pool", "shadow_pool", "shadow_gate", "rankic_fwd", "forward_kline", "risk_guard"}
+SOFT_STEPS = {"full_pool", "shadow_pool", "shadow_gate", "rankic_fwd", "forward_kline", "risk_guard", "market_cap"}
 # 【2026-11-26】主机级跳过：某些步骤依赖的运行环境只有特定主机具备。
 #   例：forward（前向记录采集）要开浏览器抓页面，服务器无 GUI 永远失败，
 #   却天天把「步骤失败」写进告警，真事故被噪声埋掉。用环境变量显式声明该主机不跑：

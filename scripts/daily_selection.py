@@ -267,6 +267,7 @@ def load_market_cap_data(target_date: str) -> pd.DataFrame:
         ).fetchone()
         if not latest or not latest[0]:
             continue
+        _warn_if_stale(t, latest[0], target_date)
         df = pd.read_sql_query(
             f"SELECT code, total_mv FROM {t} WHERE trade_date = '{latest[0]}'", conn
         )
@@ -275,6 +276,26 @@ def load_market_cap_data(target_date: str) -> pd.DataFrame:
             return df.drop_duplicates(subset='code', keep='first')
     conn.close()
     return pd.DataFrame()
+
+
+def _warn_if_stale(table: str, latest: str, target_date: str) -> None:
+    """【2026-12-11】市值口径过期必须**喊出来**。
+
+    此前两次踩坑（`daily_basic` 停在 11-17、`daily_basic_v2` 停在 12-02）都是
+    "静默退化"：选股照出名单、数字照常，只是中性化拿的是旧市值，谁也发现不了。
+    日更链已挂 `market_cap` 增量步（orchestrator STEPS），这里是第二道防线：
+    相隔超过 5 个自然日就在 stderr 上打 WARNING，日志与告警里一定看得见。
+    """
+    try:
+        gap = (pd.Timestamp(target_date) - pd.Timestamp(latest)).days
+    except Exception:
+        return
+    if gap > 5:
+        print(
+            f"[WARN] 市值表 {table} 最新只到 {latest}，与选股日 {target_date} 相差 {gap} 天；"
+            f"市值中性化用的是旧市值，分层可能失真（查 scripts/rebuild_market_cap.py --incremental）",
+            file=sys.stderr, flush=True,
+        )
 
 
 # compute_technical_indicators / industry_neutralize / market_cap_neutralize /
@@ -494,6 +515,45 @@ def run_daily_selection(target_date: str = None, top_n: int = 20,
             print(f"[流动性闸] 可交易样本仅 {len(cut)} 只（<5），本日放开闸门（输出的票流动性偏弱，请自行判断）")
     else:
         print("[流动性闸] 缺少 amount 列或有效值不足，跳过（输出可能含低流动性票）")
+
+    # 防追高闸【2026-12-11 · 实测结论，软闸门】
+    # 用 10-29 起的决策 run 逐股分数对账（22 个交易日 / 216 笔 top10）：
+    #   最高分组里「近 5 日已涨 >10%」的票，事后 5 日超额 −0.73%；同一组里涨得慢的 +1.85%。
+    #   在 top10 里把这类票剔掉，日均 5 日超额 0.85% → 1.29%，触发的 10 天里 9 天更好、1 天更差。
+    # ⚠️ 证据的边界（如实记）：样本只有 22 天、18 笔被剔；10 日超额基本没变化（0.81% → 0.88%）；
+    #    证据来自权威引擎的分数，本闸门装在集成模型上（两者是不同的打分器，假设"别追刚暴涨的票"通用）。
+    #    所以前向台账要继续盯：若连续失效，把 CHASE_MIN_LEFT 调高或关掉本闸即可，无残留。
+    # 口径：近 5 日涨幅只用选股日及以前的收盘价，无未来函数；同样只在输出层剔除，不动预测。
+    CHASE_MAX_5D = 0.10
+    CHASE_MIN_LEFT = 5
+    try:
+        _h = hist_df[['code', 'trade_date', 'close']].dropna(subset=['close']).copy()
+        _h['trade_date'] = pd.to_datetime(_h['trade_date'])
+        # 同一 (code, trade_date) 偶有重复行（多数据源补录）——不去重会让下面按 code 取值
+        # 拿到一串数而不是一个数，格式化时报 TypeError（2026-12-11 实测）
+        _h = _h.drop_duplicates(subset=['code', 'trade_date'], keep='last')
+        _h = _h.sort_values(['code', 'trade_date'])
+        _h['ret5'] = _h.groupby('code')['close'].pct_change(5)
+        _last = _h[_h['trade_date'] == pd.Timestamp(target_date)].set_index('code')['ret5']
+        _last = _last[~_last.index.duplicated(keep='last')]
+        chased = set(_last[_last > CHASE_MAX_5D].index)
+        if chased:
+            cut = result[~result['code'].isin(chased)]
+            if len(cut) >= CHASE_MIN_LEFT:
+                dropped = result[result['code'].isin(chased)]
+                names = ', '.join(
+                    f"{r['code']}({r.get('name', '')}:{float(_last.get(r['code'], float('nan'))):.0%})"
+                    for _, r in dropped.head(5).iterrows())
+                print(f"[防追高闸] 近5日涨幅 >{CHASE_MAX_5D:.0%} 不推：{len(result)} → {len(cut)} 只；"
+                      f"剔除 {names}{'…' if len(dropped) > 5 else ''}")
+                result = cut.reset_index(drop=True)
+                result['rank'] = range(1, len(result) + 1)
+            else:
+                print(f"[防追高闸] 剔除后仅剩 {len(cut)} 只（<{CHASE_MIN_LEFT}），本日放开闸门")
+        else:
+            print(f"[防追高闸] 无近5日涨幅 >{CHASE_MAX_5D:.0%} 的候选，不剔除")
+    except Exception as _e:
+        print(f"[防追高闸] 计算失败（{type(_e).__name__}: {str(_e)[:80]}），跳过（输出未做防追高过滤）")
 
     if dry_run:
         print("\n[dry-run] 跳过文件与数据库写入（仅验证链路）")
