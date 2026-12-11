@@ -35,7 +35,7 @@ import { PaperStatsPanel, PaperTradesTable, PaperOthersTable, PaperBoundaryPanel
 
 export function PaperAccountPanel({ active }: { active?: boolean }) {
   const {
-    snap, trades, stats, busy, note, err, refresh, reset,
+    snap, trades, stats, bench, busy, note, err, refresh, reset,
     rows, others, liveQ, anomalyMap, anomalyN
   } = usePaperAccount({ active });
 
@@ -88,7 +88,7 @@ export function PaperAccountPanel({ active }: { active?: boolean }) {
       </div>
 
       {/* ── 账户总账 ── */}
-      {stats && <PaperStatsPanel stats={stats} />}
+      {stats && <PaperStatsPanel stats={stats} bench={bench} />}
 
       {/* ── 逐笔 ── */}
       <PaperTradesTable rows={rows} anomalyMap={anomalyMap} anomalyN={anomalyN} liveQ={liveQ} />

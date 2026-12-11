@@ -9,10 +9,11 @@ import {
 } from '../../lib/paperAccount';
 import { ANOMALY_LABEL, gapPctOf, type AnomalyType } from '../../lib/anomaly';
 import { pnlText } from '../../lib/humanize';
+import { BENCH_NAME, type PaperBench } from '../../lib/paperBenchmark';
 import { money, pct, price, tone } from './paperAccountCore';
 
 /* ── 账户总账 ── */
-export function PaperStatsPanel({ stats }: { stats: PaperStats }) {
+export function PaperStatsPanel({ stats, bench }: { stats: PaperStats; bench?: PaperBench | null }) {
   return (
     <div className="panel">
       <div className="panel-title">
@@ -65,7 +66,57 @@ export function PaperStatsPanel({ stats }: { stats: PaperStats }) {
                 </em>
               )}
             </div>
+            <div className="verify-row">
+              <span>同期{BENCH_NAME}</span>
+              <b className={tone(bench?.indexPct ?? NaN)}>
+                {bench && Number.isFinite(bench.indexPct) ? (
+                  pct(bench.indexPct)
+                ) : (
+                  <span style={{ color: 'var(--text-dim)', fontWeight: 500 }}>
+                    {bench ? '暂无（指数日线取不到）' : ''}
+                  </span>
+                )}
+              </b>
+              {bench && bench.fromDate && (
+                <em className="tv-hint" style={{ marginLeft: 6 }}>
+                  {bench.fromDate} 至 {bench.toDate}，一直拿着不动
+                </em>
+              )}
+            </div>
+            <div className="verify-row">
+              <span>账户比{BENCH_NAME}</span>
+              <b className={tone(bench?.diffPct ?? NaN)}>
+                {bench && Number.isFinite(bench.diffPct) ? (
+                  <>
+                    {pct(bench.diffPct)}
+                    <em className="tv-hint" style={{ marginLeft: 6 }}>
+                      {bench.diffPct >= 0 ? '跑赢' : '跑输'}
+                    </em>
+                  </>
+                ) : (
+                  <span style={{ color: 'var(--text-dim)', fontWeight: 500 }}>{bench ? '暂无' : ''}</span>
+                )}
+              </b>
+            </div>
+            <div className="verify-row">
+              <span>本金平均占用</span>
+              <b>
+                {bench && Number.isFinite(bench.usedPct)
+                  ? bench.usedPct.toFixed(1) + '%'
+                  : bench
+                    ? <span style={{ color: 'var(--text-dim)', fontWeight: 500 }}>暂无</span>
+                    : ''}
+              </b>
+            </div>
             <div className="verify-note">
+              {stats.opened + stats.closed > 0 && (
+                <>
+                  「同期{BENCH_NAME}」= 起算日收盘买入后一直不动（裸指数，不含股息和手续费）。
+                  账户收益是按<b>全部本金</b>算的，没买股票的闲钱也算在里面，所以本金平均占用越低，
+                  这一对比对账户越严 —— 两个数要一起看。
+                  <br />
+                </>
+              )}
               {/* 已清仓笔不足 30 ⇒ 明确说样本不足（不许写"有效/无效"） */}
               {stats.closed === 0
                 ? '还没有已清仓的笔 —— 胜率暂时算不出来（不拿持仓中的浮盈充当结果）'

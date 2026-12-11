@@ -19,11 +19,13 @@ import {
   type PaperTrade
 } from '../../lib/paperAccount';
 import { pool, readLogs, readRules, LOG_KEY } from './paperAccountCore';
+import { BENCH_TX, benchmarkOf, type PaperBench } from '../../lib/paperBenchmark';
 
 export function usePaperAccount({ active }: { active?: boolean }) {
   const [snap, setSnap] = useState<PaperSnapshot | null>(null);
   const [trades, setTrades] = useState<PaperTrade[]>([]);
   const [stats, setStats] = useState<PaperStats | null>(null);
+  const [bench, setBench] = useState<PaperBench | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
@@ -78,6 +80,19 @@ export function usePaperAccount({ active }: { active?: boolean }) {
       setSnap(next);
       setTrades(adv.trades);
       setStats(adv.stats);
+
+      /* ── 同期沪深300对照（2026-12-11）：只读展示，独立于台账推进 ──
+         取不到指数 ⇒ 对照显示「暂无」，**绝不影响上面的台账**（不进外层 catch，不报「推进失败」）。 */
+      let bench: PaperBench | null = null;
+      if (adv.stats.opened + adv.stats.closed > 0) {
+        try {
+          const idxBars = await fetchKline('000300', 'day', BENCH_TX, { adjust: 'none' });
+          bench = benchmarkOf(adv.stats, adv.trades, idxBars, next.startDate);
+        } catch {
+          bench = null;
+        }
+      }
+      setBench(bench);
       setNote(
         '台账已更新 · 本次推进 ' + fmtDateTime(new Date()) +
           (saved ? '' : '（⚠️ 本次没能写入本机存储，退出浏览器后会丢）') +
@@ -148,7 +163,7 @@ export function usePaperAccount({ active }: { active?: boolean }) {
   const anomalyN = anomalyMap.size;
 
   return {
-    snap, trades, stats, busy, note, err, refresh, reset,
+    snap, trades, stats, bench, busy, note, err, refresh, reset,
     rows, others, liveQ, anomalyMap, anomalyN
   };
 }
