@@ -71,11 +71,11 @@ export function ServerSimPanel({ active }: { active?: boolean }) {
                 </div>
                 <div className="verify-row">
                   <span>初始资金</span>
-                  <b>{money(run.initial_cash)} 元</b>
+                  <b>{Math.round(run.initial_cash).toLocaleString('zh-CN')} 元</b>
                 </div>
                 <div className="verify-row">
                   <span>当前权益</span>
-                  <b>{money(series[series.length - 1].nav * run.initial_cash)} 元</b>
+                  <b>{Math.round(series[series.length - 1].nav * run.initial_cash).toLocaleString('zh-CN')} 元</b>
                 </div>
                 <div className="verify-row">
                   <span>累计收益</span>
