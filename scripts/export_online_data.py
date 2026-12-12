@@ -203,6 +203,7 @@ def _export(db_path: str, out_dir: str) -> dict:
         asof = conn.execute("SELECT MAX(trade_date) AS d FROM signal_quote").fetchone()["d"]
         pool_bt = _export_pool_backtest(conn)
         sim = _export_simulation(conn)
+        self_heal = _export_self_heal(conn)
     finally:
         conn.close()
 
@@ -279,12 +280,102 @@ def _export(db_path: str, out_dir: str) -> dict:
     with open(p6, "wb") as f:
         f.write(json.dumps(sim, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
+    # 【2026-12-12】自愈状态：自动迭代请求/恢复、最近一次备份、集成荐股成绩、扩池门槛进度。
+    #   全部是「只读现成文件 + 只读库表」的汇总，页面据此显示系统有没有在自己修自己。
+    p7 = os.path.join(out_dir, "self_heal.json")
+    with open(p7, "wb") as f:
+        f.write(json.dumps(self_heal, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
     return {"daily": p1, "regime": p2, "poolBacktest": p3,
             "authority": p4, "authorityPrev": p4b, "poolRegistry": p5, "simulation": p6,
+            "selfHeal": p7,
             "simTrades": len(sim.get("trades") or []),
             "codes": len(trimmed), "asOf": asof,
             "poolRunId": (pool_bt.get("_meta") or {}).get("runId"),
             "picks": len(auth.get("picks") or [])}
+
+
+def _read_json(path: str) -> dict | None:
+    """读一个状态文件；读不到/坏了都返回 None（不抛错，页面据此显示「暂无」）。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else None
+    except Exception:
+        return None
+
+
+def _export_self_heal(conn: sqlite3.Connection) -> dict:
+    """系统「自己修自己」的可见证据（2026-12-12）。
+
+    聚合四类现成状态，全部只读：
+      · iterate   自动迭代请求（data/flags/iterate_request.json）与最近一次降级重试
+      · backup    data/backup 里最新一份备份与异地副本压缩包
+      · gate      全市场扩池门槛（data/shadow/gate 最新一天）
+      · selection 集成荐股的逐日成绩（selection_accuracy 表，由 selection_accuracy.py 结算）
+    """
+    flags = os.path.join(ROOT, "data", "flags")
+    backup_dir = os.path.join(ROOT, "data", "backup")
+    backups = []
+    if os.path.isdir(backup_dir):
+        for name in os.listdir(backup_dir):
+            if name.startswith("quant_data_") and (name.endswith(".db") or name.endswith(".db.gz")):
+                p = os.path.join(backup_dir, name)
+                backups.append({"file": name, "bytes": os.path.getsize(p),
+                                "modifiedAt": datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec="seconds")})
+    backups.sort(key=lambda b: b["modifiedAt"], reverse=True)
+    gate = None
+    gate_dir = os.path.join(ROOT, "data", "shadow", "gate")
+    if os.path.isdir(gate_dir):
+        # 取**内容里 tradeDate 最新**的那份，而不是文件名排序——12-11 重跑门槛时
+        # 沿用 11-05 的 tradeDate 重建过 20261105.json，按文件名取会拿到过期的旧状态。
+        best = None
+        for f in os.listdir(gate_dir):
+            if not f.endswith(".json"):
+                continue
+            g = _read_json(os.path.join(gate_dir, f)) or {}
+            if g.get("tradeDate") and (best is None or g["tradeDate"] > best[0]["tradeDate"]):
+                best = (g, f)
+        if best:
+            g, fname = best
+            gate = {"date": g.get("tradeDate"), "passed": g.get("passed"), "failed": g.get("failed"),
+                    "allPassStreak": g.get("allPassStreak"), "needMoreDays": g.get("needMoreDays"),
+                    "switchReady": g.get("switchReady"), "summary": g.get("summary"),
+                    "fileDate": fname[:-5]}
+    selection = {}
+    try:
+        for h in (5, 10):
+            rows = conn.execute(
+                "SELECT trade_date, excess, hit_rate FROM selection_accuracy WHERE horizon=? "
+                "ORDER BY trade_date", (h,)).fetchall()
+            if rows:
+                selection[str(h)] = {
+                    "n_days": len(rows),
+                    "avg_excess": sum(r[1] for r in rows) / len(rows),
+                    "positive_days": sum(1 for r in rows if r[1] > 0),
+                    "avg_hit_rate": sum(r[2] for r in rows if r[2] is not None) /
+                                    max(1, sum(1 for r in rows if r[2] is not None)),
+                    "latest": rows[-1][0],
+                }
+    except sqlite3.Error:
+        selection = {}
+    return {
+        "_meta": {"exportedAt": datetime.now().isoformat(timespec="seconds")},
+        "iterate": _read_json(os.path.join(flags, "iterate_request.json")),
+        "recovery": _read_json(os.path.join(flags, "iterate_recovery.json")),
+        "lastIterateOk": (_read_text(os.path.join(flags, "last_iterate_ok.txt"))),
+        "backups": backups[:4],
+        "gate": gate,
+        "selection": selection,
+    }
+
+
+def _read_text(path: str) -> str | None:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return None
 
 
 def _export_simulation(conn: sqlite3.Connection) -> dict:

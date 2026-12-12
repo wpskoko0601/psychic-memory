@@ -22,6 +22,7 @@ const RiskPanel = lazy(() => import('./components/risk/RiskPanel').then((m) => (
 const PositionPanel = lazy(() => import('./components/portfolio/PositionPanel').then((m) => ({ default: m.PositionPanel })));
 const PositionBoundary = lazy(() => import('./components/portfolio/PositionPanel').then((m) => ({ default: m.PositionBoundary })));
 const SystemOverviewPanel = lazy(() => import('./components/system/SystemOverviewPanel').then((m) => ({ default: m.SystemOverviewPanel })));
+const SelfHealCard = lazy(() => import('./components/system/SelfHealCard').then((m) => ({ default: m.SelfHealCard })));
 const PaperAccountPanel = lazy(() => import('./components/portfolio/PaperAccountPanel').then((m) => ({ default: m.PaperAccountPanel })));
 const Watchlist = lazy(() => import('./components/pick/Watchlist').then((m) => ({ default: m.Watchlist })));
 const MultiGridPage = lazy(() => import('./components/kline/MultiGridPage').then((m) => ({ default: m.MultiGridPage })));
@@ -418,6 +419,7 @@ function Shell() {
               <div style={{ display: tab === 'position' ? undefined : 'none' }}>
                 <Suspense fallback={<LoadingState state="loading" variant="cards" />}>
                   <PositionPanel />
+                  <SelfHealCard active={tab === 'position'} />
                   <SystemOverviewPanel active={tab === 'position'} />
                   <PaperAccountPanel active={tab === 'position'} />
                   <PositionBoundary />

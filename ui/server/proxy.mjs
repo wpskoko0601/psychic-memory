@@ -1819,13 +1819,14 @@ async function caiyuanRoute(req, res) {
       sendText(req, res, buf.toString('utf8'), 'application/json; charset=utf-8');
       return;
     }
-    if (seg === 'simulation') {
-      /* 服务器模拟账户（2026-12-11）：只读 caiyuan-data/simulation.json。
-         由日更链 scripts/export_online_data.py 在 simulation 步之后导出（汇总 + 逐日净值 + 逐笔成交）。
-         这里**不直读数据库**：导出件与页面同源同形，线上/本机行为一致；取不到就如实 502，不估算。 */
+    if (seg === 'simulation' || seg === 'self-heal') {
+      /* 服务器侧只读导出件（2026-12-11 模拟账户；2026-12-12 自愈状态）。
+         由日更链 scripts/export_online_data.py 产出，页面与本接口同源同形；
+         取不到就如实 502，不直读库、不估算。 */
+      const file = seg === 'simulation' ? 'simulation.json' : 'self_heal.json';
       const candidates = [
-        path.join(CAIYUAN_DATA_DIR, 'simulation.json'),
-        path.join(UI_ROOT, 'deploy-src', 'caiyuan-data', 'simulation.json')
+        path.join(CAIYUAN_DATA_DIR, file),
+        path.join(UI_ROOT, 'deploy-src', 'caiyuan-data', file)
       ];
       for (const p of candidates) {
         try {

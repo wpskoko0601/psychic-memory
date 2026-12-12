@@ -96,17 +96,31 @@ def main() -> int:
     try:
         sftp = cli.open_sftp()
         # 1) 远端最新 .gz
-        names = [n for n in sftp.listdir(a.remote_dir)
-                 if n.startswith("quant_data_") and n.endswith(".db.gz")]
+        # 【2026-12-12 修】OpenSSH 的 SFTP 对 /opt/quant/data/backup/<file> 的 stat 会报 ENOENT
+        #   （12-03 起异地拉取一直失败的真正位置就在这行），同路径 open() 读取却正常。
+        #   目录 listdir_attr() 里已经带着大小与 mtime，直接用它，不再逐文件 stat。
+        attrs = {a.filename: a for a in sftp.listdir_attr(a.remote_dir)
+                 if a.filename.startswith("quant_data_") and a.filename.endswith(".db.gz")}
+        names = list(attrs)
         if not names:
             log("失败：远端 %s 里没有 quant_data_*.db.gz" % a.remote_dir)
             return 1
-        remote = max(names, key=lambda n: sftp.stat(os.path.join(a.remote_dir, n)).st_mtime)
-        rpath = os.path.join(a.remote_dir, remote)
-        rsize = sftp.stat(rpath).st_size
+        remote = max(names, key=lambda n: attrs[n].st_mtime)
+        rpath = a.remote_dir.rstrip("/") + "/" + remote   # 远端是 Linux：不能用 Windows 的 os.path.join
+        rsize = attrs[remote].st_size
 
-        _, stdout, _ = cli.exec_command("sha256sum '%s'" % rpath, timeout=180)
+        _, stdout, stderr = cli.exec_command("sha256sum '%s'" % rpath, timeout=180)
         rsha = stdout.read().decode().strip().split(" ")[0].lower()
+        if len(rsha) != 64:
+            # 服务器上这个登录会话是非交互的，exec_command 偶尔拿不到输出（通道提前关）。
+            # 换用 SFTP 自己算远端哈希：gzip 包 250MB，顺序读一遍约几十秒，结果一样可比对。
+            log("sha256sum 无输出，改用 SFTP 直接读取计算远端哈希：%s"
+                % stderr.read().decode().strip()[:120])
+            h = hashlib.sha256()
+            with sftp.open(rpath, "rb") as rf:
+                for chunk in iter(lambda: rf.read(1 << 20), b""):
+                    h.update(chunk)
+            rsha = h.hexdigest().lower()
         if len(rsha) != 64:
             log("失败：取不到远端 sha256（%s）" % rsha)
             return 1
@@ -160,7 +174,16 @@ def main() -> int:
         _prune(a.local_dir, a.keep)
         return 0
     except Exception as exc:                      # noqa: BLE001
-        log("失败：%s: %s（已保留断点，下次继续）" % (type(exc).__name__, str(exc)[:120]))
+        # 【2026-12-12 修】原来只记「FileNotFoundError: [Errno 2] No such file」，
+        #   断链后连是哪一步（列目录？取 sha256？读远端？写本机？）都看不出来，无法对症修。
+        import traceback
+        detail = "".join(traceback.format_exception_only(type(exc), exc)).strip()
+        stack = [f for f in traceback.extract_tb(exc.__traceback__)
+                 if "paramiko" not in f.filename.replace("\\", "/")]
+        where = stack[-1] if stack else None
+        log("失败：%s%s（已保留断点，下次继续）"
+            % (detail, (" @%s:%d %s" % (os.path.basename(where.filename), where.lineno,
+                                       (where.line or "")[:60])) if where else ""))
         return 1
     finally:
         try:

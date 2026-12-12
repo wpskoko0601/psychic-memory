@@ -44,7 +44,10 @@ RUNS = PROJ / "data" / "iterate_runs"
 LAST_OK = PROJ / "data" / "flags" / "last_iterate_ok.txt"
 LOGS = PROJ / "logs"
 COOLDOWN_DAYS = int(os.environ.get("ITERATE_COOLDOWN_DAYS", "7"))
-TIMEOUT = 4 * 3600
+# 【2026-12-12】失败后的重试间隔：上次跑失败 ≠ 上次跑成功，不能按 7 天冷却算。
+#   12-11 22:10 失败后，按旧逻辑要再等 7 天才重试，等于系统坏了也没人再碰它。
+FAILED_RETRY_HOURS = float(os.environ.get("ITERATE_FAILED_RETRY_HOURS", "20"))
+TIMEOUT = 6 * 3600
 
 PY = PROJ / ".venv312" / "Scripts" / "python.exe"
 if not PY.exists():
@@ -109,7 +112,19 @@ def main() -> int:
         return 0
 
     last = last_iterate_time()
-    if last and not a.force:
+    # 【2026-12-12】冷却期只对「上一次成功」生效；上一次是失败/中止的，按短间隔重试。
+    last_failed = False
+    try:
+        if req.get("state") == "failed" and req.get("failed_at"):
+            last_failed = True
+            failed_ts = datetime.fromisoformat(req["failed_at"]).timestamp()
+            if days_since(failed_ts) * 24 < FAILED_RETRY_HOURS and not a.force:
+                log("上次迭代失败于 %s，重试间隔 %.1f 小时未到（阈值 %.1f）→ 本轮等待"
+                    % (req["failed_at"], days_since(failed_ts) * 24, FAILED_RETRY_HOURS))
+                return 0
+    except Exception:
+        pass
+    if last and not a.force and not last_failed:
         gap = days_since(last)
         if gap < COOLDOWN_DAYS:
             log("请求=%s（%s）；但距上次成功迭代 %.1f 天 < 冷却 %d 天 → 本轮跳过，"

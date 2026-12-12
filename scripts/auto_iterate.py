@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pickle
 import shutil
 import subprocess
@@ -52,9 +53,21 @@ NOTIFY = PROJ / "scripts" / "notify.py"
 
 PY = PROJ / ".venv312" / "Scripts" / "python.exe"
 if not PY.exists():
+    PY = PROJ / ".venv" / "bin" / "python"      # 【2026-12-12】Linux 服务器（原来只找 Windows 路径，落到系统 python）
+if not PY.exists():
     PY = PROJ / ".venv" / "Scripts" / "python.exe"
 if not PY.exists():
     PY = Path(sys.executable)
+
+# 【2026-12-12】自愈参数（自动修复，不靠人盯）
+#   背景：12-11 自动重训在特征筛选那一步超时被杀，之后只发一条通知、没有自动重试。
+#   这里给这一步一次自动降级重试：超时后把随机搜索轮数减半再跑，仍失败才中止并通知。
+#   降级只减少参数候选数，不改变数据、标签、筛选口径与晋升门槛。
+TUNE_N_ITER = int(os.environ.get("ITERATE_TUNE_N_ITER", "30"))
+TUNE_RETRY_N_ITER = int(os.environ.get("ITERATE_TUNE_RETRY_N_ITER", "12"))
+TUNE_RETRY_TIMEOUT = int(os.environ.get("ITERATE_TUNE_RETRY_TIMEOUT", "5400"))
+RECOVERY_DIR = PROJ / "data" / "flags"
+RECOVERY_FILE = RECOVERY_DIR / "iterate_recovery.json"
 
 MARGIN = 0.02          # 保留常量：历史报告兼容用，不再是晋升主判据
 # 【2026-11-27 1.1.170】晋升判据重构：
@@ -322,6 +335,19 @@ def plan() -> int:
     return 0
 
 
+def _write_recovery(payload: dict) -> None:
+    """把本次自愈动作落盘（只写状态，页面/告警读它），失败不影响主流程。"""
+    try:
+        RECOVERY_DIR.mkdir(parents=True, exist_ok=True)
+        payload = dict(payload)
+        payload["updated_at"] = datetime.now().isoformat(timespec="seconds")
+        tmp = RECOVERY_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(RECOVERY_FILE)
+    except Exception as e:
+        log(f"自愈状态写入失败（不致命）：{e}")
+
+
 def run_iteration(rebootstrap: bool = False) -> int:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = RUNS_DIR / stamp
@@ -353,13 +379,34 @@ def run_iteration(rebootstrap: bool = False) -> int:
         "select_tune": [str(HERE / "feature_select_tune.py"),
                         "--data", "training_data_fund_excess",
                         "--target", "excess_ret_10d",
-                        "--top-k", "30", "--out-name", "training_data_fund"],
+                        "--top-k", "30", "--n-iter", str(TUNE_N_ITER),
+                        "--out-name", "training_data_fund"],
         "train_lgb": [str(HERE / "train_excess10d_production.py")],
         "train_xgb": [str(HERE / "train_xgb_excess10d_production.py")],
     }
     for key, (name, timeout) in zip(("data", "select_tune", "train_lgb", "train_xgb"), STEPS):
         log(f"--- 步骤 {name} ---")
         rc, tail = run_step(PY, scripts[key], timeout, run_dir / f"{key}.log")
+        # 【2026-12-12 自愈】特征筛选超时：自动把随机搜索轮数减半再试一次。
+        # 这是唯一能自动修的情况（参数候选过多）；数据/口径错误重试没意义，不试。
+        if key == "select_tune" and rc == 124 and TUNE_RETRY_N_ITER > 0 and TUNE_RETRY_N_ITER < TUNE_N_ITER:
+            log(f"[自愈] {name} 超时（{timeout}s），自动降级：n_iter {TUNE_N_ITER} → {TUNE_RETRY_N_ITER}，"
+                f"再给 {TUNE_RETRY_TIMEOUT}s")
+            _write_recovery({"event": "iterate_timeout_retry", "step": name,
+                             "from_n_iter": TUNE_N_ITER, "to_n_iter": TUNE_RETRY_N_ITER,
+                             "timeout_before": timeout, "timeout_after": TUNE_RETRY_TIMEOUT,
+                             "state": "retrying", "run_dir": str(run_dir)})
+            notify("合纵量化自动迭代超时，正在自动降级重试",
+                   f"{name} 超时，已把参数候选从 {TUNE_N_ITER} 组减到 {TUNE_RETRY_N_ITER} 组重新跑", "info")
+            retry_args = list(scripts[key])
+            retry_args[retry_args.index("--n-iter") + 1] = str(TUNE_RETRY_N_ITER)
+            rc, tail = run_step(PY, retry_args, TUNE_RETRY_TIMEOUT, run_dir / f"{key}.log")
+            _write_recovery({"event": "iterate_timeout_retry", "step": name,
+                             "from_n_iter": TUNE_N_ITER, "to_n_iter": TUNE_RETRY_N_ITER,
+                             "timeout_before": timeout, "timeout_after": TUNE_RETRY_TIMEOUT,
+                             "state": "succeeded" if rc == 0 else "failed", "exit_code": rc,
+                             "run_dir": str(run_dir)})
+            report.append(f"## 自愈\n{name} 首轮超时，自动降级 n_iter→{TUNE_RETRY_N_ITER} 重试，退出码 {rc}\n")
         report.append(f"## 步骤 {name}\n退出码 {rc}\n```\n{tail[-800:]}\n```\n")
         if rc != 0:
             restore_champion(run_dir)

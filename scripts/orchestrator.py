@@ -141,6 +141,8 @@ STEPS = [
     ("snapshot",     "SNAPSHOT",     ["qs.py", "data", "--action", "snapshot", "--rest=from-db"], True),
     ("refresh_dv",   "REFRESH_DV",   ["scripts/refresh_data_version.py"],        True),
     ("accuracy",     "ACCURACY",     ["scripts/accuracy_report.py"],        True),
+    # 【2026-12-12】集成荐股的逐日前向成绩（页面那份名单一直没有上线后的成绩单）
+    ("selection_accuracy", "SELECTION_ACCURACY", ["scripts/selection_accuracy.py"], False),
     # 每日一致性备份必须在 retention 之前：先备当天全量，再让 retention 按 7 份限额清理。
     ("backup",       "BACKUP",       ["qs.py", "data", "--action", "backup"], False),
     ("retention",    "RETENTION",    ["qs.py", "data", "--action", "retention", "--rest=--apply"], False),
@@ -152,7 +154,7 @@ RETRY = 1          # 失败重试次数
 RETRY_WAIT = 3     # 重试间隔秒
 # 【2026-11-05】软步骤：失败只告警、不计入主链 fails（不改变整体退出码，
 # 也不让「今天没名单」这种真事故被影子问题混淆）；exit=2 视为「开关关闭」跳过。
-SOFT_STEPS = {"full_pool", "shadow_pool", "shadow_gate", "rankic_fwd", "forward_kline", "risk_guard", "market_cap"}
+SOFT_STEPS = {"full_pool", "shadow_pool", "shadow_gate", "rankic_fwd", "forward_kline", "risk_guard", "market_cap", "selection_accuracy"}
 # 【2026-11-26】主机级跳过：某些步骤依赖的运行环境只有特定主机具备。
 #   例：forward（前向记录采集）要开浏览器抓页面，服务器无 GUI 永远失败，
 #   却天天把「步骤失败」写进告警，真事故被噪声埋掉。用环境变量显式声明该主机不跑：
