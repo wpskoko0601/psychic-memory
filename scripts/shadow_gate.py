@@ -246,11 +246,16 @@ def main(argv=None) -> int:
     print("[gate] " + res["summary"])
     print("[gate] 切换判据：" + ("可以切换（9/9 且连续 5 天）" if res["switchReady"]
                               else "还不能切（还需 %d 天）" % res["needMoreDays"]))
-    if a.json_out:
-        os.makedirs(os.path.dirname(os.path.abspath(a.json_out)), exist_ok=True)
-        with open(a.json_out, "w", encoding="utf-8") as fh:
+    # 【2026-12-16 修】日更链调用时不带 --json-out，原来只在显式传参时才落盘，
+    #   导致 data/shadow/gate/ 停在 11-05（页面自愈卡一直显示旧门槛日）。
+    #   现在默认每天都写 data/shadow/gate/YYYYMMDD.json，--json-out 仍可覆盖。
+    json_out = a.json_out or os.path.join(
+        ROOT, "data", "shadow", "gate", day.replace("-", "") + ".json")
+    if json_out:
+        os.makedirs(os.path.dirname(os.path.abspath(json_out)), exist_ok=True)
+        with open(json_out, "w", encoding="utf-8") as fh:
             json.dump(res, fh, ensure_ascii=False, indent=2)
-        print("[gate] 结果 → %s" % a.json_out)
+        print("[gate] 结果 → %s" % json_out)
     return 0
 
 

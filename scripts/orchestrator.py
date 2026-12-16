@@ -149,6 +149,9 @@ STEPS = [
     # 【2026-11-27 1.1.170】组合风险闸：回撤熔断 + 行业暴露，超限写 data/flags/risk.json
     #   并走告警通道。软步骤（只观察，不阻断日更）。
     ("risk_guard",   "RISK_GUARD",   ["scripts/risk_guard.py"],            False),
+    # 【2026-12-16 修】自愈状态收尾刷新：必须排在 accuracy / selection_accuracy / backup 之后，
+    #   否则页面自愈卡读到的是上一天的备份和荐股成绩（export_online 在主链前半段）。
+    ("self_heal",    "SELF_HEAL",    ["scripts/export_online_data.py", "--self-heal-only"], False),
 ]
 RETRY = 1          # 失败重试次数
 RETRY_WAIT = 3     # 重试间隔秒

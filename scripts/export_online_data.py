@@ -664,7 +664,44 @@ def _check(db_path: str, out_dir: str) -> bool:
     return pool_ok
 
 
+def _export_self_heal_only() -> int:
+    """只刷新 self_heal.json（不重导 daily-k 等大件）。
+
+    【2026-12-16 修】日更链里 export_online 排在 accuracy / selection_accuracy / backup 之前，
+    全量导出时自愈卡读到的永远是**上一天的备份、上一天的荐股成绩**（页面看起来像没更新）。
+    orchestrator 在 backup 之后补跑这一步，用最新库表和备份目录覆盖 self_heal.json。
+    """
+    if not os.path.exists(DB):
+        print("[WARN] 无库文件，跳过自愈导出（%s）" % DB)
+        return 0
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    try:
+        data = _export_self_heal(conn)
+    finally:
+        conn.close()
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    for d in (OUT_CAiyuan, OUT_DEPLOY):
+        if d == OUT_DEPLOY and not DEPLOY_WRITE:
+            continue
+        try:
+            os.makedirs(d, exist_ok=True)
+            tmp = os.path.join(d, "self_heal.json.tmp")
+            with open(tmp, "wb") as f:
+                f.write(blob)
+            os.replace(tmp, os.path.join(d, "self_heal.json"))
+        except OSError as e:
+            print("[WARN] 自愈导出写失败 %s：%s" % (d, e))
+    g = data.get("gate") or {}
+    print("[OK] 自愈状态导出：%s（gate=%s，备份最新=%s）"
+          % (data["_meta"]["exportedAt"], g.get("date") or "无",
+             (data.get("backups") or [{}])[0].get("file", "无")))
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if "--self-heal-only" in argv:
+        return _export_self_heal_only()
     if "--check" in argv:
         return 0 if _check(DB, OUT_CAiyuan) else 1
     if not os.path.exists(DB):
