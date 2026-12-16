@@ -1,6 +1,6 @@
 {
  "note": "数据版本登记本：报告结论依赖的数据文件，每次刷新记「笔数 + 哈希」。消费方 = audit A20 / 体检 A1。",
- "updatedAt": "2026-12-01 11:51",
+ "updatedAt": "2026-12-16 12:02",
  "files": [
   {
    "path": "src/data/sectorPanorama.json",

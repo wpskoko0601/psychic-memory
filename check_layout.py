@@ -389,7 +389,7 @@ def _check_data_layer(root: Path) -> list[Result]:
     out.append(Result(
         section, "trade_calendar.py 与 daily_snapshot.py 同目录", both and same_dir,
         "两个模块都在 %s" % data_dir if both and same_dir else "缺少：%s" % "、".join(p.name for p in core_two if not p.is_file()),
-        "" if both and same_dir else "把两个文件都放进 %s，不要分开放到别处——它们必须待在一起。详见 docs/接手说明.md。" % data_dir,
+        "" if both and same_dir else "把两个文件都放进 %s，不要分开放到别处——它们必须待在一起。详见 docs/README.md。" % data_dir,
     ))
 
     db = root / "data" / "quant_data.db"
@@ -454,7 +454,7 @@ def _check_execution_placeholder(root: Path) -> list[Result]:
 def _check_docs(root: Path) -> list[Result]:
     out: list[Result] = []
     section = "文档"
-    for rel, required in (("docs/系统蓝图.html", False), ("docs/接手说明.md", False)):
+    for rel, required in (("docs/README.md", True), ("docs/系统现状说明_20261216.md", True)):
         target = root / rel
         found = target.is_file()
         out.append(Result(
@@ -521,7 +521,7 @@ def print_report(root: Path | str, results: list[Result]) -> None:
     if failed:
         print(" 结论：骨架尚未完整就位（有 %d 项没通过）。" % failed)
         print("       请按上面每条 [FAIL] 下方的「修复」逐项处理，然后重新运行本脚本。")
-        print("       提示：数据层几个模块现在没归位是正常的，见 docs/接手说明.md。")
+        print("       提示：文档导航见 docs/README.md，现状见 docs/系统现状说明_20261216.md。")
     else:
         print(" 结论：骨架全部通过。")
         print("       注意：本脚本只验收「骨架是否齐」，不代表数据层已经能跑；")

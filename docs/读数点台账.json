@@ -6,7 +6,7 @@
    "why": "default = JS 关键字 / CSS 属性 / 浏览器全局 / React 控制流 —— 不是读数",
    "file": "src/App.tsx",
    "root": "default",
-   "count": 14,
+   "count": 15,
    "lines": [
     17,
     18,
@@ -21,7 +21,8 @@
     27,
     28,
     29,
-    30
+    30,
+    31
    ],
    "exprs": [
     "default: m.StockLibrary",
@@ -32,6 +33,7 @@
     "default: m.PositionPanel",
     "default: m.PositionBoundary",
     "default: m.SystemOverviewPanel",
+    "default: m.SelfHealCard",
     "default: m.PaperAccountPanel",
     "default: m.Watchlist",
     "default: m.MultiGridPage",
@@ -51,9 +53,9 @@
    "root": "title",
    "count": 3,
    "lines": [
-    33,
     34,
-    35
+    35,
+    36
    ],
    "exprs": [
     "title: '行情', keys: ['overview', 'library', 'sector', 'watch', 'multigrid', 'rotation']",
@@ -72,7 +74,7 @@
    "root": "detail",
    "count": 1,
    "lines": [
-    196
+    213
    ],
    "exprs": [
     "detail: key"
@@ -89,7 +91,7 @@
    "root": "document",
    "count": 1,
    "lines": [
-    269
+    286
    ],
    "exprs": [
     "document.fonts?.ready?.then?.(apply);"
@@ -104,12 +106,12 @@
    "why": "日期直取数据自带字段（asOf/createdAt/date），不本地派生",
    "file": "src/App.tsx",
    "root": "?",
-   "count": 202,
+   "count": 205,
    "lines": [
-    269,
-    418,
-    426,
-    126,
+    286,
+    436,
+    444,
+    127,
     93,
     96,
     136,
@@ -126,7 +128,7 @@
     86,
     95,
     123,
-    36,
+    43,
     49,
     51,
     53,
@@ -156,8 +158,8 @@
     229,
     273,
     90,
-    153,
-    166,
+    163,
+    176,
     251,
     271,
     303,
@@ -191,23 +193,8 @@
     414,
     80,
     86,
-    210,
-    218,
-    98,
-    133,
-    309,
-    49,
-    168,
-    175,
-    201,
-    277,
-    310,
-    333,
-    68,
-    112,
-    140,
-    81,
-    121,
+    215,
+    223,
     176,
     208,
     246,
@@ -217,17 +204,35 @@
     369,
     380,
     396,
+    98,
+    133,
+    309,
     50,
     55,
+    68,
+    112,
+    140,
+    49,
+    168,
+    175,
+    201,
+    277,
+    310,
+    333,
+    81,
+    121,
     40,
     79,
-    44,
-    53,
-    75,
-    90,
-    93,
-    96,
-    104,
+    45,
+    54,
+    76,
+    91,
+    94,
+    103,
+    106,
+    114,
+    120,
+    329,
     73,
     101,
     140,
@@ -239,6 +244,7 @@
     376,
     382,
     396,
+    112,
     183,
     219,
     222,
@@ -246,8 +252,6 @@
     285,
     368,
     431,
-    69,
-    278,
     60,
     86,
     109,
@@ -270,7 +274,8 @@
     102,
     167,
     191,
-    42,
+    83,
+    92,
     125,
     181,
     249,
@@ -291,17 +296,17 @@
     316,
     350,
     491,
+    72,
     96,
     164,
     188,
-    92,
-    88,
-    110,
-    147,
-    148,
-    153,
-    155,
-    171,
+    91,
+    113,
+    150,
+    151,
+    156,
+    158,
+    174,
     352,
     373,
     174,
@@ -397,21 +402,6 @@
     "...c, ...patch",
     "/* 技术指标（日线）与资金动向、买卖时机参考三块面板在 stockDetailPanels.tsx */",
     "/* 买卖时机参考：技术面在上方给了状态，这里回答\"今天动不动手\"（行动结论唯一出口） */",
-    "/* 刀3：三枚快捷排序芯片 */",
-    "/* 显隐开关（带子） */",
-    "...(td.props.style || {}), left: (pinLeft[i] ?? 0) + 'px'",
-    "/* 缺值项整项隐藏，不摆 \"--\"；五维写全称（「司 / 位」这种单字缩写看不懂） */",
-    "/* 空仓期说明：说清为什么不出新票，以及现在在做什么 */",
-    "/* 上涨占比取不到时整项隐藏（与荐股页同一口径），不摆 \"--%\" */",
-    "/* 最值得关注 / 优先推荐 */",
-    "/* 三档清单 */",
-    "/* B 面：这批票整体选得对不对 */",
-    "/* 取不到就整行隐藏，不摆 \"--\" */",
-    "/* 设计基线 §3.4：空态跳转按钮真实可用（走全站页签事件，与行情总览跳转同机制） */",
-    "/* 今日异动汇总（任务卡082）：一行说清几只、什么类型；纯页面内展示，零推送 */",
-    "/* 一键体检：自选池每只票的「现在能不能买」结论拉成一列，不用一只只点开 */",
-    "!Number.isFinite(n) ? ' · 观察天数待日K到位' : ''",
-    "(avg > 0 ? '+' : '') + avg.toFixed(2) + '%'",
     "(mg.chg3d > 0 ? '+' : '') + mg.chg3d.toFixed(2) + '%'",
     "(nb.chgRate > 0 ? '+' : '') + nb.chgRate.toFixed(2) + '%'",
     "(mf.mainRatio > 0 ? '+' : '') + mf.mainRatio.toFixed(1) + '%'",
@@ -421,17 +411,35 @@
     "/* 今日封涨停的前瞻提示：与荐股卡片同一个词（SealNote 共用，audit B 口径） */",
     "/* 分时均价取不到时不摆 \"--\"：该半项直接不显示，只留当日低 */",
     "/* 兜底也不许摆 \"--\"（项目口径：空值是噪声），给一句话 */",
+    "/* 刀3：三枚快捷排序芯片 */",
+    "/* 显隐开关（带子） */",
+    "...(td.props.style || {}), left: (pinLeft[i] ?? 0) + 'px'",
     "/* 隐私模式写不了就写不了，不影响本页 */",
     "/* 同上 */",
+    "/* 设计基线 §3.4：空态跳转按钮真实可用（走全站页签事件，与行情总览跳转同机制） */",
+    "/* 今日异动汇总（任务卡082）：一行说清几只、什么类型；纯页面内展示，零推送 */",
+    "/* 一键体检：自选池每只票的「现在能不能买」结论拉成一列，不用一只只点开 */",
+    "/* 缺值项整项隐藏，不摆 \"--\"；五维写全称（「司 / 位」这种单字缩写看不懂） */",
+    "/* 空仓期说明：说清为什么不出新票，以及现在在做什么 */",
+    "/* 上涨占比取不到时整项隐藏（与荐股页同一口径），不摆 \"--%\" */",
+    "/* 最值得关注 / 优先推荐 */",
+    "/* 三档清单 */",
+    "/* B 面：这批票整体选得对不对 */",
+    "/* 取不到就整行隐藏，不摆 \"--\" */",
+    "!Number.isFinite(n) ? ' · 观察天数待日K到位' : ''",
+    "(avg > 0 ? '+' : '') + avg.toFixed(2) + '%'",
     "10",
     "/* ignore */",
     "/* ── 标题 + 免责 ── */",
     "/* 087：黄框整块下沉折叠（原文一字未删），折叠条保留标题语义「模拟仓，非投资建议」 */",
     "(snap?.deadlineSeed ?? PAPER_DEADLINE_SEED)",
+    "/* ── 服务器模拟账户（2026-12-11）：日更每天记账的那一本，优先展示 ── */",
     "/* ── 账户总账 ── */",
     "/* ── 逐笔 ── */",
     "/* ── 未建仓的（诚实列出来，不藏） ── */",
     "/* ── 边界（任务卡 085，原文见 paperAccountParts.PaperBoundaryPanel） ── */",
+    "/* 已清仓笔不足 30 ⇒ 明确说样本不足（不许写\"有效/无效\"） */",
+    "/* 在产离场提示：**只展示、不驱动交易**（预注册 §4.2.4 裁定③ 收窄后） */",
     "/* ── 标题与定位 ── */",
     "/* ── 警示条：有票跌破/接近止损时挡在最上面 ── */",
     "/* 距止损取不到就只留名字，不摆 \"--%\" */",
@@ -443,6 +451,7 @@
     "/* ── 录入 / 编辑 ── */",
     "/* 从荐股名单一键带入（有候选名单时才出现） */",
     "...p, stopLoss: suggestStop(p)",
+    "(sim?._meta?.exportedAt ?? '').replace('T', ' ')",
     "同向: 'tj-v-same', 逆向: 'tj-v-opp', 系统无动作: 'tj-v-none'",
     "6",
     "4",
@@ -450,8 +459,6 @@
     "/* ── 录入（2026-10-18 任务卡 085：说明下沉，表单提到最前 —— 打开即录）── */",
     "/* ── 累计统计条：实际 vs 影子 ── */",
     "/* ── 逐笔对照 ── */",
-    "/* 已清仓笔不足 30 ⇒ 明确说样本不足（不许写\"有效/无效\"） */",
-    "/* 在产离场提示：**只展示、不驱动交易**（预注册 §4.2.4 裁定③ 收窄后） */",
     "...prev, ...patch",
     "6",
     "...d, code: hit.code, name: d.name.trim() || hit.name",
@@ -475,6 +482,7 @@
     "/* 静默 */",
     "/* 规则不合理时的提示（auditRules 出）——不是阻止，是让用户知道后果 */",
     "6",
+    "...r, id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`",
     "...r, def: byId.get(r.id) ?? null",
     "/* ───── 汇总 ───── */",
     "!flow.margin.complete && <span style={{ color: 'var(--warn)' }}>（该日截面未入库完整）</span>",
@@ -495,10 +503,10 @@
     "/* ③ 归属不明 */",
     "/* ④ 口径与核对（折叠，默认收起） */",
     "/* bare：标题/声明/日期戳交给上面的摘要卡，这里不再重复一整套 */",
+    "(it.failed_at || it.requested_at || '').replace('T', ' ')",
     "...s, phase: 'idle', msg: ''",
     "/* 受控折叠：点击 summary 自己翻转，避免 open 状态与原生 toggle 打架 */",
     "/* ── 页头：固定声明（E14 守原文） ── */",
-    "...r, id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`",
     "(tractorFull.mdd * 100).toFixed(2)",
     "(btFull.mdd * 100).toFixed(2)",
     "(BACKTEST_METRICS.devLast * 100).toFixed(2)",
@@ -536,26 +544,28 @@
     "src/components/pick/RecommendTab.tsx",
     "src/components/pick/ScreenerPanel.tsx",
     "src/components/pick/StockDetail.tsx",
-    "src/components/pick/StockTable.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx",
-    "src/components/pick/YesterdayTrack.tsx",
     "src/components/pick/stockDetailPanels.tsx",
+    "src/components/pick/StockTable.tsx",
     "src/components/pick/useStockTable.tsx",
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx",
+    "src/components/pick/YesterdayTrack.tsx",
     "src/components/portfolio/AccountPanel.tsx",
     "src/components/portfolio/PaperAccountPanel.tsx",
-    "src/components/portfolio/PositionPanel.tsx",
-    "src/components/portfolio/TradeJournalPanel.tsx",
     "src/components/portfolio/paperAccountParts.tsx",
+    "src/components/portfolio/PositionPanel.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx",
+    "src/components/portfolio/TradeJournalPanel.tsx",
     "src/components/portfolio/usePositionMonitor.tsx",
     "src/components/risk/RiskPanel.tsx",
     "src/components/risk/RiskRegimeEditor.tsx",
     "src/components/system/AlertCenter.tsx",
+    "src/components/system/alertContext.tsx",
     "src/components/system/FactorLedgerPanel.tsx",
     "src/components/system/HealthDailyPanel.tsx",
     "src/components/system/HotMoneyWatchPanel.tsx",
+    "src/components/system/SelfHealCard.tsx",
     "src/components/system/SystemOverviewPanel.tsx",
-    "src/components/system/alertContext.tsx",
     "src/components/system/systemOverviewParts.tsx",
     "src/context.tsx",
     "src/data/store.tsx"
@@ -569,11 +579,11 @@
    "root": "openStock",
    "count": 7,
    "lines": [
-    305,
+    322,
     274,
     582,
     33,
-    25,
+    26,
     45,
     22
    ],
@@ -601,20 +611,20 @@
    "why": "局部循环变量 / 图表配置 —— 不是对外读数",
    "file": "src/App.tsx",
    "root": "g",
-   "count": 325,
+   "count": 350,
    "lines": [
-    328,
+    345,
     113,
     113,
     28,
     153,
-    24,
-    25,
-    26,
-    27,
-    121,
-    135,
-    149,
+    31,
+    32,
+    33,
+    34,
+    136,
+    150,
+    164,
     125,
     126,
     127,
@@ -638,7 +648,7 @@
     303,
     236,
     236,
-    60,
+    68,
     10,
     11,
     85,
@@ -660,7 +670,7 @@
     37,
     38,
     49,
-    41,
+    42,
     43,
     45,
     106,
@@ -727,16 +737,36 @@
     427,
     435,
     467,
-    186,
-    188,
+    191,
+    193,
+    272,
+    273,
+    291,
+    292,
+    348,
+    361,
+    406,
+    415,
+    429,
+    435,
     94,
     107,
     169,
     186,
     258,
+    528,
+    530,
+    561,
+    570,
     212,
     213,
     219,
+    34,
+    168,
+    169,
+    198,
+    207,
+    209,
     13,
     13,
     34,
@@ -756,27 +786,22 @@
     92,
     108,
     127,
-    34,
-    168,
-    169,
-    198,
-    207,
-    209,
     105,
-    272,
-    273,
+    224,
+    276,
+    277,
+    278,
+    281,
+    288,
     291,
-    292,
-    348,
-    361,
-    406,
-    415,
-    429,
-    435,
-    528,
-    530,
-    561,
-    570,
+    293,
+    303,
+    305,
+    315,
+    335,
+    418,
+    499,
+    506,
     260,
     280,
     282,
@@ -786,6 +811,21 @@
     324,
     400,
     436,
+    178,
+    200,
+    209,
+    209,
+    211,
+    212,
+    229,
+    237,
+    239,
+    239,
+    241,
+    242,
+    245,
+    247,
+    250,
     272,
     455,
     457,
@@ -794,21 +834,6 @@
     463,
     464,
     472,
-    173,
-    225,
-    226,
-    227,
-    230,
-    237,
-    240,
-    242,
-    252,
-    254,
-    264,
-    284,
-    367,
-    448,
-    455,
     96,
     99,
     20,
@@ -822,11 +847,12 @@
     231,
     231,
     195,
-    25,
-    96,
-    128,
-    157,
-    159,
+    41,
+    137,
+    169,
+    198,
+    200,
+    142,
     54,
     54,
     362,
@@ -926,8 +952,17 @@
     413,
     414,
     416,
-    59,
-    142
+    71,
+    84,
+    86,
+    86,
+    96,
+    108,
+    149,
+    151,
+    151,
+    160,
+    59
    ],
    "exprs": [
     "g.title",
@@ -1056,14 +1091,34 @@
     "r.tech.maAlign ? '是' : '否'",
     "q.label",
     "q.value",
+    "c.label",
+    "c.node",
+    "c.label",
+    "c.node",
+    "s.text",
+    "s.text",
+    "r.label",
+    "r.value",
+    "row.label",
+    "row.value",
     "f.label",
     "p.label",
     "p.label",
     "c.label",
     "c.label",
+    "r.code",
+    "r.name",
+    "r.industry ? plainIndustry(r.industry) : ''",
+    "v.toFixed(2)",
     "r.name",
     "r.code",
     "r.banner.label",
+    "r ? fmtPct(r.pct) : ''",
+    "r.code",
+    "r.name",
+    "c.label",
+    "r.code",
+    "r.name",
     "r, rank, onOpen, onRemove",
     "r: WatchReviewRow; rank: number; onOpen: (c: string) => void; onRemove: (c: string) => void",
     "r.name",
@@ -1083,44 +1138,7 @@
     "r.note",
     "r.filterLabels.join('、')",
     "r.outOfPool.join('、')",
-    "r ? fmtPct(r.pct) : ''",
-    "r.code",
-    "r.name",
-    "c.label",
-    "r.code",
-    "r.name",
     "r.name || r.code",
-    "c.label",
-    "c.node",
-    "c.label",
-    "c.node",
-    "s.text",
-    "s.text",
-    "r.label",
-    "r.value",
-    "row.label",
-    "row.value",
-    "r.code",
-    "r.name",
-    "r.industry ? plainIndustry(r.industry) : ''",
-    "v.toFixed(2)",
-    "p, s",
-    "p.name",
-    "p.code",
-    "p.shares",
-    "p.note ? ' · ' + p.note : ''",
-    "p.cost.toFixed(2)",
-    "s.text",
-    "p.name",
-    "e",
-    "e, hit: compareOne(e, trades)",
-    "e, hit",
-    "e.date",
-    "e.code",
-    "e.side === 'buy' ? '买入' : '卖出'",
-    "e.shares.toLocaleString()",
-    "e.price.toFixed(2)",
-    "e.note",
     "n",
     "t.name",
     "t.code",
@@ -1136,6 +1154,38 @@
     "t: batchTimeOf(t.logId, i), row",
     "d.day.slice(5)",
     "r.name",
+    "p, s",
+    "p.name",
+    "p.code",
+    "p.shares",
+    "p.note ? ' · ' + p.note : ''",
+    "p.cost.toFixed(2)",
+    "s.text",
+    "p.name",
+    "e",
+    "n",
+    "h",
+    "p.name",
+    "p.code",
+    "p.open_date",
+    "p.shares",
+    "h",
+    "t.trade_date",
+    "t.name",
+    "t.code",
+    "t.side === 'buy' ? '买入' : '卖出'",
+    "t.shares",
+    "t.fee.toFixed(2)",
+    "t.realized_pnl != null ? money(t.realized_pnl) : ''",
+    "t.reason.length > 40 ? t.reason.slice(0, 40) + '…' : t.reason",
+    "e, hit: compareOne(e, trades)",
+    "e, hit",
+    "e.date",
+    "e.code",
+    "e.side === 'buy' ? '买入' : '卖出'",
+    "e.shares.toLocaleString()",
+    "e.price.toFixed(2)",
+    "e.note",
     "q",
     "q",
     "g.text",
@@ -1154,6 +1204,7 @@
     "r.code",
     "e.name",
     "e.detail",
+    "e.name",
     "v",
     "v: 'pass' | 'fail' | 'na'",
     "r.def?.name ?? r.id",
@@ -1253,8 +1304,17 @@
     "s: 'loading', msg",
     "s: 'ok', day",
     "s: 'err', msg: String((e as Error)?.message || e)",
-    "w.label",
-    "e.name"
+    "it.state === 'failed' ? '失败，等待自动重试' : it.state === 'inflight' ? '执行中' : it.state ?? '已登记'",
+    "rec.state === 'succeeded' ? '重试成功' : rec.state === 'retrying' ? '正在重试' : '重试失败'",
+    "rec.from_n_iter",
+    "rec.to_n_iter",
+    "d.lastIterateOk ? d.lastIterateOk.replace('T', ' ') : '暂无记录'",
+    "d.backups && d.backups[0] ? d.backups[0].file + '（' + d.backups[0].modifiedAt.replace('T', ' ') + '）' : '暂无'",
+    "d.gate.passed",
+    "d.gate.allPassStreak ?? 0",
+    "d.gate.needMoreDays ?? 5",
+    "d.gate.failed.join('、')",
+    "w.label"
    ],
    "files": [
     "src/App.tsx",
@@ -1279,27 +1339,29 @@
     "src/components/pick/RecHistory.tsx",
     "src/components/pick/ScreenerPanel.tsx",
     "src/components/pick/StockDetail.tsx",
-    "src/components/pick/StockTable.tsx",
-    "src/components/pick/WatchCheckup.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx",
-    "src/components/pick/YesterdayTrack.tsx",
     "src/components/pick/stockDetailPanels.tsx",
+    "src/components/pick/StockTable.tsx",
     "src/components/pick/useStockTable.tsx",
-    "src/components/portfolio/PositionPanel.tsx",
-    "src/components/portfolio/TradeJournalPanel.tsx",
+    "src/components/pick/WatchCheckup.tsx",
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx",
+    "src/components/pick/YesterdayTrack.tsx",
     "src/components/portfolio/paperAccountParts.tsx",
+    "src/components/portfolio/PositionPanel.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx",
+    "src/components/portfolio/TradeJournalPanel.tsx",
     "src/components/portfolio/usePositionMonitor.tsx",
     "src/components/risk/ParamGuard.tsx",
     "src/components/risk/PlanTable.tsx",
     "src/components/risk/RiskRegimeEditor.tsx",
     "src/components/system/AlertCenter.tsx",
+    "src/components/system/alertContext.tsx",
     "src/components/system/FactorLedgerPanel.tsx",
     "src/components/system/HealthBrief.tsx",
     "src/components/system/HealthDailyPanel.tsx",
     "src/components/system/HotMoneyWatchPanel.tsx",
-    "src/components/system/SystemOverviewPanel.tsx",
-    "src/components/system/alertContext.tsx"
+    "src/components/system/SelfHealCard.tsx",
+    "src/components/system/SystemOverviewPanel.tsx"
    ]
   },
   "navIcon": {
@@ -1310,7 +1372,7 @@
    "root": "navIcon",
    "count": 1,
    "lines": [
-    337
+    354
    ],
    "exprs": [
     "navIcon(k)"
@@ -1327,8 +1389,8 @@
    "root": "TAB_LABELS",
    "count": 2,
    "lines": [
-    338,
-    356
+    355,
+    373
    ],
    "exprs": [
     "TAB_LABELS[k]",
@@ -1346,8 +1408,8 @@
    "root": "ymdBeijing",
    "count": 2,
    "lines": [
-    443,
-    108
+    461,
+    118
    ],
    "exprs": [
     "ymdBeijing(today)",
@@ -1383,8 +1445,8 @@
    "root": "fmtDateTime",
    "count": 2,
    "lines": [
-    122,
-    72
+    123,
+    80
    ],
    "exprs": [
     "fmtDateTime(market.updatedAt)",
@@ -1403,8 +1465,8 @@
    "root": "fmtMdHm",
    "count": 2,
    "lines": [
-    123,
-    160
+    124,
+    201
    ],
    "exprs": [
     "fmtMdHm(market.updatedAt)",
@@ -1424,8 +1486,8 @@
    "root": "market",
    "count": 3,
    "lines": [
-    133,
-    78,
+    134,
+    86,
     320
    ],
    "exprs": [
@@ -1447,7 +1509,7 @@
    "root": "statusOpen",
    "count": 1,
    "lines": [
-    136
+    137
    ],
    "exprs": [
     "statusOpen && <MarketStatusPanel onClose={() => setStatusOpen(false)} />"
@@ -1464,10 +1526,10 @@
    "root": "alertOpen",
    "count": 1,
    "lines": [
-    137
+    138
    ],
    "exprs": [
-    "alertOpen && <AlertCenter onClose={() => setAlertOpen(false)} />"
+    "alertOpen && <AlertCenter onClose={() => setAlertOpen(false)} triggerRef={alertBellRef} />"
    ],
    "files": [
     "src/components/common/Header.tsx"
@@ -2020,266 +2082,6 @@
     "src/context.tsx"
    ]
   },
-  "src/components/kline/MultiGrid.tsx::code": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "code",
-   "count": 2,
-   "lines": [
-    19,
-    59
-   ],
-   "exprs": [
-    "code, stock, period, sub2, height",
-    "code"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx"
-   ]
-  },
-  "rootMargin": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "rootMargin",
-   "count": 1,
-   "lines": [
-    42
-   ],
-   "exprs": [
-    "rootMargin: LAZY_ROOT_MARGIN"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx"
-   ]
-  },
-  "bars": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "bars",
-   "count": 8,
-   "lines": [
-    49,
-    108,
-    118,
-    318,
-    326,
-    329,
-    335,
-    337
-   ],
-   "exprs": [
-    "bars, status",
-    "bars: KlineBar[]; stock: { code: string; name: string; pct: number } | null",
-    "bars, stock: s ? { code: s.code, name: s.name, pct: s.pct } : null",
-    "bars: [], status: 'loading'",
-    "bars: hit, status: 'live'",
-    "bars: [], status: 'loading'",
-    "bars, status: 'live'",
-    "bars: [], status: 'error'"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx",
-    "src/components/system/alertContext.tsx",
-    "src/data/store.tsx"
-   ]
-  },
-  "src/components/kline/MultiGrid.tsx::name": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "name",
-   "count": 1,
-   "lines": [
-    58
-   ],
-   "exprs": [
-    "name"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx"
-   ]
-  },
-  "src/components/kline/MultiGrid.tsx::pct": {
-   "level": "MULTI-IMPL",
-   "verdict": "MULTI-IMPL",
-   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "pct",
-   "count": 1,
-   "lines": [
-    61
-   ],
-   "exprs": [
-    "pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : ''"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx"
-   ]
-  },
-  "gridTemplateColumns": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGrid.tsx",
-   "root": "gridTemplateColumns",
-   "count": 1,
-   "lines": [
-    95
-   ],
-   "exprs": [
-    "gridTemplateColumns: `repeat(${Math.min(Math.max(cols, 1), 4)}, minmax(0, 1fr))`"
-   ],
-   "files": [
-    "src/components/kline/MultiGrid.tsx"
-   ]
-  },
-  "src/components/kline/MultiGridPage.tsx::key": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "key",
-   "count": 8,
-   "lines": [
-    13,
-    14,
-    15,
-    16,
-    18,
-    19,
-    20,
-    21
-   ],
-   "exprs": [
-    "key: KlinePeriod; label: string",
-    "key: 'day', label: '日K'",
-    "key: 'week', label: '周K'",
-    "key: 'month', label: '月K'",
-    "key: SubIndicator; label: string",
-    "key: 'macd', label: 'MACD'",
-    "key: 'kdj', label: 'KDJ'",
-    "key: 'rsi', label: 'RSI'"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx"
-   ]
-  },
-  "stocks": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "stocks",
-   "count": 9,
-   "lines": [
-    45,
-    165,
-    275,
-    538,
-    32,
-    24,
-    26,
-    51,
-    62
-   ],
-   "exprs": [
-    "stocks",
-    "stocks",
-    "stocks",
-    "stocks",
-    "stocks",
-    "stocks",
-    "stocks, updatedAt",
-    "stocks, status",
-    "stocks, updatedAt"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx",
-    "src/components/market/DataPipeline.tsx",
-    "src/components/market/OvRecTrack.tsx",
-    "src/components/pick/EnsembleTab.tsx",
-    "src/components/portfolio/usePositionMonitor.tsx",
-    "src/components/risk/RiskPanel.tsx",
-    "src/components/system/alertContext.tsx"
-   ]
-  },
-  "src/components/kline/MultiGridPage.tsx::label": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "label",
-   "count": 2,
-   "lines": [
-    107,
-    163
-   ],
-   "exprs": [
-    "label",
-    "label"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx"
-   ]
-  },
-  "totalWanted": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "totalWanted",
-   "count": 1,
-   "lines": [
-    182
-   ],
-   "exprs": [
-    "totalWanted"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx"
-   ]
-  },
-  "MULTI_GRID_MAX": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "MULTI_GRID_MAX",
-   "count": 1,
-   "lines": [
-    182
-   ],
-   "exprs": [
-    "MULTI_GRID_MAX"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx"
-   ]
-  },
-  "emptyHint": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "root": "emptyHint",
-   "count": 1,
-   "lines": [
-    186
-   ],
-   "exprs": [
-    "emptyHint"
-   ],
-   "files": [
-    "src/components/kline/MultiGridPage.tsx"
-   ]
-  },
   "color": {
    "level": "OK-SINGLE",
    "verdict": "OK-SINGLE",
@@ -2457,6 +2259,266 @@
     "src/components/kline/minuteChart.tsx"
    ]
   },
+  "src/components/kline/MultiGrid.tsx::code": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "code",
+   "count": 2,
+   "lines": [
+    19,
+    59
+   ],
+   "exprs": [
+    "code, stock, period, sub2, height",
+    "code"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx"
+   ]
+  },
+  "rootMargin": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "rootMargin",
+   "count": 1,
+   "lines": [
+    42
+   ],
+   "exprs": [
+    "rootMargin: LAZY_ROOT_MARGIN"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx"
+   ]
+  },
+  "bars": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "bars",
+   "count": 8,
+   "lines": [
+    49,
+    108,
+    118,
+    318,
+    326,
+    329,
+    335,
+    337
+   ],
+   "exprs": [
+    "bars, status",
+    "bars: KlineBar[]; stock: { code: string; name: string; pct: number } | null",
+    "bars, stock: s ? { code: s.code, name: s.name, pct: s.pct } : null",
+    "bars: [], status: 'loading'",
+    "bars: hit, status: 'live'",
+    "bars: [], status: 'loading'",
+    "bars, status: 'live'",
+    "bars: [], status: 'error'"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx",
+    "src/components/system/alertContext.tsx",
+    "src/data/store.tsx"
+   ]
+  },
+  "src/components/kline/MultiGrid.tsx::name": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "name",
+   "count": 1,
+   "lines": [
+    58
+   ],
+   "exprs": [
+    "name"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx"
+   ]
+  },
+  "src/components/kline/MultiGrid.tsx::pct": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "pct",
+   "count": 1,
+   "lines": [
+    61
+   ],
+   "exprs": [
+    "pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : ''"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx"
+   ]
+  },
+  "gridTemplateColumns": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGrid.tsx",
+   "root": "gridTemplateColumns",
+   "count": 1,
+   "lines": [
+    95
+   ],
+   "exprs": [
+    "gridTemplateColumns: `repeat(${Math.min(Math.max(cols, 1), 4)}, minmax(0, 1fr))`"
+   ],
+   "files": [
+    "src/components/kline/MultiGrid.tsx"
+   ]
+  },
+  "src/components/kline/MultiGridPage.tsx::key": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "key",
+   "count": 8,
+   "lines": [
+    20,
+    21,
+    22,
+    23,
+    25,
+    26,
+    27,
+    28
+   ],
+   "exprs": [
+    "key: KlinePeriod; label: string",
+    "key: 'day', label: '日K'",
+    "key: 'week', label: '周K'",
+    "key: 'month', label: '月K'",
+    "key: SubIndicator; label: string",
+    "key: 'macd', label: 'MACD'",
+    "key: 'kdj', label: 'KDJ'",
+    "key: 'rsi', label: 'RSI'"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx"
+   ]
+  },
+  "stocks": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "stocks",
+   "count": 9,
+   "lines": [
+    52,
+    165,
+    275,
+    538,
+    32,
+    25,
+    26,
+    51,
+    62
+   ],
+   "exprs": [
+    "stocks",
+    "stocks",
+    "stocks",
+    "stocks",
+    "stocks",
+    "stocks",
+    "stocks, updatedAt",
+    "stocks, status",
+    "stocks, updatedAt"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx",
+    "src/components/market/DataPipeline.tsx",
+    "src/components/market/OvRecTrack.tsx",
+    "src/components/pick/EnsembleTab.tsx",
+    "src/components/portfolio/usePositionMonitor.tsx",
+    "src/components/risk/RiskPanel.tsx",
+    "src/components/system/alertContext.tsx"
+   ]
+  },
+  "src/components/kline/MultiGridPage.tsx::label": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "label",
+   "count": 2,
+   "lines": [
+    122,
+    178
+   ],
+   "exprs": [
+    "label",
+    "label"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx"
+   ]
+  },
+  "totalWanted": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "totalWanted",
+   "count": 1,
+   "lines": [
+    197
+   ],
+   "exprs": [
+    "totalWanted"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx"
+   ]
+  },
+  "MULTI_GRID_MAX": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "MULTI_GRID_MAX",
+   "count": 1,
+   "lines": [
+    197
+   ],
+   "exprs": [
+    "MULTI_GRID_MAX"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx"
+   ]
+  },
+  "emptyHint": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "root": "emptyHint",
+   "count": 1,
+   "lines": [
+    201
+   ],
+   "exprs": [
+    "emptyHint"
+   ],
+   "files": [
+    "src/components/kline/MultiGridPage.tsx"
+   ]
+  },
   "snap": {
    "level": "OK-RAW",
    "verdict": "OK-SINGLE",
@@ -2476,12 +2538,12 @@
     86,
     97,
     242,
-    74,
-    512,
-    522,
-    522,
-    522,
-    522
+    75,
+    563,
+    573,
+    573,
+    573,
+    573
    ],
    "exprs": [
     "snap",
@@ -2625,7 +2687,7 @@
    "why": "Number = JS 关键字 / CSS 属性 / 浏览器全局 / React 控制流 —— 不是读数",
    "file": "src/components/market/CallAuctionPanel.tsx",
    "root": "Number",
-   "count": 46,
+   "count": 47,
    "lines": [
     96,
     424,
@@ -2650,27 +2712,28 @@
     424,
     431,
     438,
-    55,
-    57,
-    177,
-    362,
-    37,
-    218,
-    219,
-    79,
-    80,
     382,
     384,
     548,
     550,
     552,
     554,
+    37,
+    218,
+    219,
+    55,
+    57,
+    177,
+    362,
+    79,
+    80,
+    29,
+    33,
     179,
     291,
     308,
     314,
-    28,
-    32,
+    163,
     187,
     192
    ],
@@ -2698,27 +2761,28 @@
     "Number.isFinite(r.stock.turnover) ? r.stock.turnover.toFixed(2) + '%' : ''",
     "Number.isFinite(r.stock.pe) ? r.stock.pe.toFixed(1) : ''",
     "Number.isFinite(r.stock.amplitude) ? r.stock.amplitude.toFixed(2) + '%' : ''",
-    "Number.isFinite(r.positionScore) && <span>位置{r.positionScore}</span>",
-    "Number.isFinite(r.turnover) && <span>换手 {r.turnover.toFixed(1) + '%'}</span>",
-    "Number.isFinite(upRatio) && <span>上涨占比 {upRatio.toFixed(1)}% · </span>",
-    "Number.isFinite(review.avgPct) && <span>，平均 {fmtPct(review.avgPct)}</span>",
-    "Number.isFinite(gap) ? fmtPct(gap) : ''",
-    "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
-    "Number.isFinite(r.volumeRatio) ? r.volumeRatio.toFixed(2) : ''",
-    "Number.isFinite(n) && n > 0 ? ' · 观察第 ' + n + ' 天' : ''",
-    "Number.isFinite(n) && n === 0 ? ' · 观察第 0 天（今日未收盘）' : ''",
     "Number.isFinite(intraday.avg) ? '分时均价 / 当日低' : '当日低'",
     "Number.isFinite(intraday.avg) ? fmtPrice(intraday.avg) + ' / ' : ''",
     "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
     "Number.isFinite(r.amplitude) ? r.amplitude.toFixed(2) + '%' : ''",
     "Number.isFinite(r.pe) ? r.pe.toFixed(1) : ''",
     "Number.isFinite(r.pb) ? r.pb.toFixed(2) : ''",
+    "Number.isFinite(gap) ? fmtPct(gap) : ''",
+    "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
+    "Number.isFinite(r.volumeRatio) ? r.volumeRatio.toFixed(2) : ''",
+    "Number.isFinite(r.positionScore) && <span>位置{r.positionScore}</span>",
+    "Number.isFinite(r.turnover) && <span>换手 {r.turnover.toFixed(1) + '%'}</span>",
+    "Number.isFinite(upRatio) && <span>上涨占比 {upRatio.toFixed(1)}% · </span>",
+    "Number.isFinite(review.avgPct) && <span>，平均 {fmtPct(review.avgPct)}</span>",
+    "Number.isFinite(n) && n > 0 ? ' · 观察第 ' + n + ' 天' : ''",
+    "Number.isFinite(n) && n === 0 ? ' · 观察第 0 天（今日未收盘）' : ''",
+    "Number.isFinite(stats.capital) ? Math.round(stats.capital).toLocaleString('zh-CN') + ' 元' : ''",
+    "Number.isFinite(stats.equity) ? Math.round(stats.equity).toLocaleString('zh-CN') + ' 元' : ''",
     "Number.isFinite(summary.value) ? `${yuan(summary.value)} 元` : '待行情'",
     "Number.isFinite(s.price) && s.price > 0 ? s.price.toFixed(2) : ''",
     "Number.isFinite(p.stopLoss) && p.stopLoss > 0 ? p.stopLoss.toFixed(2) : ''",
     "Number.isFinite(s.toStopPct) ? pct(s.toStopPct) : ''",
-    "Number.isFinite(stats.capital) ? Math.round(stats.capital).toLocaleString('zh-CN') + ' 元' : ''",
-    "Number.isFinite(stats.equity) ? Math.round(stats.equity).toLocaleString('zh-CN') + ' 元' : ''",
+    "Number.isFinite(diff) ? pct(diff) + '（' + (diff >= 0 ? '跑赢' : '跑输') + '）' : '—'",
     "Number.isFinite(p.price) && p.price > 0 ? p.price.toFixed(2) : ''",
     "Number.isFinite(p.stopLoss) && p.stopLoss > 0 ? p.stopLoss.toFixed(2) : ''"
    ],
@@ -2732,13 +2796,14 @@
     "src/components/pick/RecEvidencePanels.tsx",
     "src/components/pick/RecommendTab.tsx",
     "src/components/pick/ScreenerPanel.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx",
-    "src/components/pick/YesterdayTrack.tsx",
     "src/components/pick/stockDetailPanels.tsx",
     "src/components/pick/useStockTable.tsx",
-    "src/components/portfolio/PositionPanel.tsx",
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx",
+    "src/components/pick/YesterdayTrack.tsx",
     "src/components/portfolio/paperAccountParts.tsx",
+    "src/components/portfolio/PositionPanel.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx",
     "src/components/risk/PlanTable.tsx"
    ]
   },
@@ -2751,7 +2816,7 @@
    "count": 7,
    "lines": [
     99,
-    139,
+    149,
     349,
     229,
     162,
@@ -2760,12 +2825,12 @@
    ],
    "exprs": [
     "fmtSmart(new Date(snap.capturedAt))",
-    "fmtSmart(refreshedAt)",
+    "fmtSmart(new Date(refreshedAt))",
     "fmtSmart(settleAt)",
     "fmtSmart(ranAt)",
     "fmtSmart(lastRun)",
     "fmtSmart(ranAt)",
-    "fmtSmart(refreshedAt)"
+    "fmtSmart(new Date(refreshedAt))"
    ],
    "files": [
     "src/components/market/CallAuctionPanel.tsx",
@@ -2884,15 +2949,18 @@
    "why": "非读数（图表配置/保护性判断/样式常量）",
    "file": "src/components/market/DataPipeline.tsx",
    "root": "cache",
-   "count": 1,
+   "count": 2,
    "lines": [
-    60
+    60,
+    26
    ],
    "exprs": [
+    "cache: 'no-store'",
     "cache: 'no-store'"
    ],
    "files": [
-    "src/components/market/DataPipeline.tsx"
+    "src/components/market/DataPipeline.tsx",
+    "src/components/system/SelfHealCard.tsx"
    ]
   },
   "cols": {
@@ -3290,15 +3358,19 @@
    "why": "Math = JS 关键字 / CSS 属性 / 浏览器全局 / React 控制流 —— 不是读数",
    "file": "src/components/market/DataPipeline.tsx",
    "root": "Math",
-   "count": 10,
+   "count": 14,
    "lines": [
     699,
     264,
     99,
     740,
-    76,
     239,
     607,
+    76,
+    74,
+    78,
+    214,
+    244,
     466,
     85,
     87
@@ -3308,9 +3380,13 @@
     "Math.abs(maDiff).toFixed(2)",
     "Math.min(codes.length, topN)",
     "Math.abs(i.excess).toFixed(1)",
-    "Math.abs(r.excess!).toFixed(1)",
     "Math.abs(mf.mainRatio) < 2 ? '主力没怎么动' : mf.mainNet > 0 ? '主力在买' : '主力在卖'",
     "Math.round(q) + '%'",
+    "Math.abs(r.excess!).toFixed(1)",
+    "Math.round(run.initial_cash).toLocaleString('zh-CN')",
+    "Math.round(series[series.length - 1].nav * run.initial_cash).toLocaleString('zh-CN')",
+    "Math.round(p.cost_value).toLocaleString('zh-CN')",
+    "Math.round(t.amount).toLocaleString('zh-CN')",
     "Math.round(e.shares * e.price).toLocaleString()",
     "Math.round(regimeInfo.theoryBudget.maxTotalRisk * 1000) / 10",
     "Math.round(budget.maxTotalRisk * 1000) / 10"
@@ -3320,9 +3396,10 @@
     "src/components/market/IndexSpark.tsx",
     "src/components/pick/AuthorityBar.tsx",
     "src/components/pick/RecEvidencePanels.tsx",
-    "src/components/pick/WatchReview.tsx",
     "src/components/pick/stockDetailPanels.tsx",
     "src/components/pick/useStockTable.tsx",
+    "src/components/pick/WatchReview.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx",
     "src/components/portfolio/TradeJournalPanel.tsx",
     "src/components/risk/RiskRegimeEditor.tsx"
    ]
@@ -3437,7 +3514,7 @@
     705,
     737,
     422,
-    80,
+    85,
     215,
     41,
     73,
@@ -3571,23 +3648,7 @@
     294,
     294,
     421,
-    83,
-    215,
-    222,
-    41,
-    67,
-    67,
-    72,
-    72,
-    218,
-    229,
-    233,
-    237,
-    170,
-    171,
-    215,
-    216,
-    217,
+    88,
     36,
     36,
     42,
@@ -3597,7 +3658,23 @@
     457,
     538,
     540,
-    542
+    542,
+    215,
+    222,
+    170,
+    171,
+    215,
+    216,
+    217,
+    41,
+    67,
+    67,
+    72,
+    72,
+    218,
+    229,
+    233,
+    237
    ],
    "exprs": [
     "fmtPrice(idx.open)",
@@ -3613,22 +3690,6 @@
     "fmtPrice(f.target10[1])",
     "fmtPrice(r.stock.price)",
     "fmtPrice(fresh.price)",
-    "fmtPrice(price)",
-    "fmtPrice(r.entryRef)",
-    "fmtPrice(r.price)",
-    "fmtPrice(r.entry.entryRef)",
-    "fmtPrice(r.entry.stopLoss)",
-    "fmtPrice(r.addedPrice!)",
-    "fmtPrice(r.price)",
-    "fmtPrice(pick.price)",
-    "fmtPrice(pick.entry.entryRef)",
-    "fmtPrice(pick.entry.support)",
-    "fmtPrice(pick.entry.stopLoss)",
-    "fmtPrice(r.price)",
-    "fmtPrice(r.support)",
-    "fmtPrice(r.open)",
-    "fmtPrice(r.high)",
-    "fmtPrice(r.low)",
     "fmtPrice(tech.ma5)",
     "fmtPrice(tech.ma10)",
     "fmtPrice(tech.ma20)",
@@ -3638,7 +3699,23 @@
     "fmtPrice(tradePlan.forecast.target10[1])",
     "fmtPrice(r.open)",
     "fmtPrice(r.high)",
-    "fmtPrice(r.low)"
+    "fmtPrice(r.low)",
+    "fmtPrice(price)",
+    "fmtPrice(r.entryRef)",
+    "fmtPrice(r.price)",
+    "fmtPrice(r.support)",
+    "fmtPrice(r.open)",
+    "fmtPrice(r.high)",
+    "fmtPrice(r.low)",
+    "fmtPrice(r.price)",
+    "fmtPrice(r.entry.entryRef)",
+    "fmtPrice(r.entry.stopLoss)",
+    "fmtPrice(r.addedPrice!)",
+    "fmtPrice(r.price)",
+    "fmtPrice(pick.price)",
+    "fmtPrice(pick.entry.entryRef)",
+    "fmtPrice(pick.entry.support)",
+    "fmtPrice(pick.entry.stopLoss)"
    ],
    "files": [
     "src/components/market/IndexSpark.tsx",
@@ -3646,11 +3723,11 @@
     "src/components/pick/RecCard.tsx",
     "src/components/pick/ScreenerPanel.tsx",
     "src/components/pick/StockDetail.tsx",
-    "src/components/pick/WatchCheckup.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx",
     "src/components/pick/stockDetailPanels.tsx",
-    "src/components/pick/useStockTable.tsx"
+    "src/components/pick/useStockTable.tsx",
+    "src/components/pick/WatchCheckup.tsx",
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx"
    ]
   },
   "ampWord": {
@@ -3814,8 +3891,8 @@
     393,
     475,
     46,
-    84,
-    106
+    87,
+    109
    ],
    "exprs": [
     "pctText(regime.budget?.maxTotalRisk ?? 0)",
@@ -3858,7 +3935,7 @@
    "root": "isErr",
    "count": 1,
    "lines": [
-    43
+    51
    ],
    "exprs": [
     "isErr ? '实时行情不可用' : '行情线路状态'"
@@ -3875,8 +3952,8 @@
    "root": "LINE_TEXT",
    "count": 2,
    "lines": [
-    64,
-    68
+    72,
+    76
    ],
    "exprs": [
     "LINE_TEXT[d.relay] || d.relay",
@@ -3894,7 +3971,7 @@
    "root": "stamp",
    "count": 1,
    "lines": [
-    81
+    89
    ],
    "exprs": [
     "stamp && <div className=\"ms-stamp\">刚点过一次重试（{stamp}）</div>"
@@ -3911,9 +3988,9 @@
    "root": "busy",
    "count": 6,
    "lines": [
-    85,
-    80,
-    170,
+    93,
+    81,
+    211,
     45,
     72,
     141
@@ -4032,17 +4109,20 @@
    "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
    "file": "src/components/market/OvRecTrack.tsx",
    "root": "adjust",
-   "count": 2,
+   "count": 3,
    "lines": [
     144,
+    29,
     332
    ],
    "exprs": [
+    "adjust: 'none'",
     "adjust: 'none'",
     "adjust"
    ],
    "files": [
     "src/components/market/OvRecTrack.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx",
     "src/data/store.tsx"
    ]
   },
@@ -4174,7 +4254,7 @@
    "count": 2,
    "lines": [
     262,
-    65
+    66
    ],
    "exprs": [
     "ok ? '已了结' : pending ? '待次日收盘' : '数据暂缺'",
@@ -4496,15 +4576,15 @@
     172,
     172,
     225,
-    91,
-    47,
-    85,
-    89,
-    93,
-    97,
-    100,
-    101,
-    516,
+    95,
+    48,
+    136,
+    140,
+    144,
+    148,
+    151,
+    152,
+    567,
     279,
     283,
     287,
@@ -4516,7 +4596,7 @@
     "stats.total",
     "stats.withVal",
     "stats.noVal",
-    "stats && <PaperStatsPanel stats={stats} />",
+    "stats && <PaperStatsPanel stats={stats} bench={bench} />",
     "stats.asOf",
     "stats.open",
     "stats.closed",
@@ -4639,9 +4719,9 @@
    "count": 4,
    "lines": [
     274,
-    85,
-    58,
-    222
+    90,
+    222,
+    58
    ],
    "exprs": [
     "plainIndustry(r.name)",
@@ -4652,8 +4732,8 @@
    "files": [
     "src/components/market/SectorPanorama.tsx",
     "src/components/pick/StockDetail.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx"
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx"
    ]
   },
   "fmtPctCell": {
@@ -4939,8 +5019,8 @@
    "lines": [
     54,
     56,
-    118,
-    121
+    128,
+    131
    ],
    "exprs": [
     "mode === 'ensemble' ? '集成模型 (LGB+XGB)' : '权威引擎'",
@@ -4961,7 +5041,7 @@
    "root": "price",
    "count": 1,
    "lines": [
-    37
+    38
    ],
    "exprs": [
     "price: s.price, pct: s.pct"
@@ -4978,7 +5058,7 @@
    "root": "type",
    "count": 1,
    "lines": [
-    103
+    113
    ],
    "exprs": [
     "type: 'text/csv;charset=utf-8'"
@@ -4995,7 +5075,7 @@
    "root": "prefix",
    "count": 1,
    "lines": [
-    108
+    118
    ],
    "exprs": [
     "prefix"
@@ -5013,8 +5093,8 @@
    "root": "running",
    "count": 6,
    "lines": [
-    135,
-    173,
+    145,
+    183,
     222,
     317,
     145,
@@ -5044,7 +5124,7 @@
    "root": "error",
    "count": 1,
    "lines": [
-    146
+    156
    ],
    "exprs": [
     "error && <div className=\"rec-notice\" style={{ color: 'var(--warn)' }}>{error}</div>"
@@ -5061,7 +5141,7 @@
    "root": "stopNote",
    "count": 1,
    "lines": [
-    149
+    159
    ],
    "exprs": [
     "stopNote"
@@ -5079,11 +5159,11 @@
    "root": "gate",
    "count": 6,
    "lines": [
-    159,
-    163,
-    165,
-    167,
-    168,
+    169,
+    173,
+    175,
+    177,
+    178,
     304
    ],
    "exprs": [
@@ -5107,7 +5187,7 @@
    "root": "results",
    "count": 1,
    "lines": [
-    179
+    189
    ],
    "exprs": [
     "results.length"
@@ -5543,14 +5623,14 @@
     341,
     429,
     433,
-    56,
-    220,
-    221,
     162,
     237,
     253,
     546,
     556,
+    220,
+    221,
+    56,
     75,
     90,
     92,
@@ -5565,14 +5645,14 @@
     "fmtBig(Math.abs(lhb))",
     "fmtBig(r.stock.amount)",
     "fmtBig(r.stock.totalMv)",
-    "fmtBig(r.amount)",
-    "fmtBig(r.amount)",
-    "fmtBig(r.totalMv)",
     "fmtBig(mg.netBuy)",
     "fmtBig(mf.mainNet)",
     "fmtBig(mf.r0Net)",
     "fmtBig(r.amount)",
     "fmtBig(r.totalMv)",
+    "fmtBig(r.amount)",
+    "fmtBig(r.totalMv)",
+    "fmtBig(r.amount)",
     "fmtBig(Math.abs(g.net))",
     "fmtBig(s.net)",
     "fmtBig(s.buy)",
@@ -5585,10 +5665,10 @@
    "files": [
     "src/components/pick/RecCard.tsx",
     "src/components/pick/ScreenerPanel.tsx",
-    "src/components/pick/WatchReview.tsx",
-    "src/components/pick/Watchlist.tsx",
     "src/components/pick/stockDetailPanels.tsx",
     "src/components/pick/useStockTable.tsx",
+    "src/components/pick/Watchlist.tsx",
+    "src/components/pick/WatchReview.tsx",
     "src/components/system/HotMoneyWatchPanel.tsx"
    ]
   },
@@ -5772,7 +5852,7 @@
    "count": 2,
    "lines": [
     356,
-    91
+    96
    ],
    "exprs": [
     "watched ? '已加自选 ✓' : '加自选'",
@@ -6286,7 +6366,7 @@
    "count": 2,
    "lines": [
     268,
-    465
+    516
    ],
    "exprs": [
     "openAll ? '收起' : '展开近 ' + dayList.length + ' 个交易日'",
@@ -6719,8 +6799,8 @@
    "root": "fresh",
    "count": 3,
    "lines": [
-    77,
-    78,
+    82,
+    83,
     51
    ],
    "exprs": [
@@ -6741,7 +6821,7 @@
    "root": "risked",
    "count": 1,
    "lines": [
-    100
+    105
    ],
    "exprs": [
     "risked ? '◈ 已入风控' : '◈ 加风控'"
@@ -6758,7 +6838,7 @@
    "root": "TAB_LABEL",
    "count": 1,
    "lines": [
-    117
+    122
    ],
    "exprs": [
     "TAB_LABEL[t]"
@@ -6776,7 +6856,7 @@
    "root": "minute",
    "count": 1,
    "lines": [
-    149
+    154
    ],
    "exprs": [
     "minute.status === 'error' ? '分时数据暂不可用（行情源未返回或限流）' : '分时数据加载中…'"
@@ -6793,7 +6873,7 @@
    "root": "SUB_LABEL",
    "count": 1,
    "lines": [
-    159
+    164
    ],
    "exprs": [
     "SUB_LABEL[s]"
@@ -6811,7 +6891,7 @@
    "root": "curStatus",
    "count": 1,
    "lines": [
-    178
+    183
    ],
    "exprs": [
     "curStatus === 'error' ? 'K线数据暂不可用（行情源未返回或限流）' : 'K线数据加载中…'"
@@ -6828,8 +6908,8 @@
    "root": "pledge",
    "count": 2,
    "lines": [
-    201,
-    203
+    206,
+    208
    ],
    "exprs": [
     "pledge.n",
@@ -6837,801 +6917,6 @@
    ],
    "files": [
     "src/components/pick/StockDetail.tsx"
-   ]
-  },
-  "inflow": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "资金流入（StockTable 的 extra 快照字段，asOf 随行）⇒ 单源。",
-   "manual": true,
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "inflow",
-   "count": 1,
-   "lines": [
-    49
-   ],
-   "exprs": [
-    "inflow, chg60d, total: extra.rows.size, asOf: extra.asOf, days"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "filtered": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "filtered",
-   "count": 1,
-   "lines": [
-    112
-   ],
-   "exprs": [
-    "filtered.length.toLocaleString()"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "visibleCols": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "visibleCols",
-   "count": 1,
-   "lines": [
-    140
-   ],
-   "exprs": [
-    "visibleCols.length"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "availCols": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "availCols",
-   "count": 1,
-   "lines": [
-    140
-   ],
-   "exprs": [
-    "availCols.length"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "sortDir": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "sortDir",
-   "count": 1,
-   "lines": [
-    276
-   ],
-   "exprs": [
-    "sortDir === 'asc' ? '▲' : '▼'"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "src/components/pick/StockTable.tsx::key": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "key",
-   "count": 1,
-   "lines": [
-    304
-   ],
-   "exprs": [
-    "key: c.key"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "pageSafe": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "分页安全页码（局部计算）⇒ 单源。",
-   "manual": true,
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "pageSafe",
-   "count": 1,
-   "lines": [
-    321
-   ],
-   "exprs": [
-    "pageSafe"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "totalPages": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "总页数（与 pageSafe 同源计算）⇒ 一致。",
-   "manual": true,
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "totalPages",
-   "count": 1,
-   "lines": [
-    321
-   ],
-   "exprs": [
-    "totalPages"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "PAGE_SIZE": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "分页大小常量 ⇒ 单源。",
-   "manual": true,
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "PAGE_SIZE",
-   "count": 1,
-   "lines": [
-    321
-   ],
-   "exprs": [
-    "PAGE_SIZE"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "rolling": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "rolling",
-   "count": 1,
-   "lines": [
-    322
-   ],
-   "exprs": [
-    "rolling ? ' · 自动滚动中（按住表格暂停）' : ''"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "userOff": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/StockTable.tsx",
-   "root": "userOff",
-   "count": 1,
-   "lines": [
-    337
-   ],
-   "exprs": [
-    "userOff ? '恢复滚动' : '暂停滚动'"
-   ],
-   "files": [
-    "src/components/pick/StockTable.tsx"
-   ]
-  },
-  "go": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "go",
-   "count": 2,
-   "lines": [
-    21,
-    149
-   ],
-   "exprs": [
-    "go: 0, wait: 1, hold: 2",
-    "go"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "watchlist": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "watchlist",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "exprs": [
-    "watchlist"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "shown": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "shown",
-   "count": 1,
-   "lines": [
-    149
-   ],
-   "exprs": [
-    "shown.length"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "wait": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "wait",
-   "count": 1,
-   "lines": [
-    150
-   ],
-   "exprs": [
-    "wait"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "hold": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "hold",
-   "count": 1,
-   "lines": [
-    151
-   ],
-   "exprs": [
-    "hold"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "nodata": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "nodata",
-   "count": 1,
-   "lines": [
-    155
-   ],
-   "exprs": [
-    "nodata"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "src/components/pick/WatchCheckup.tsx::note": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "note",
-   "count": 1,
-   "lines": [
-    163
-   ],
-   "exprs": [
-    "note ? ' · ' + note : ''"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "refLabelOf": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchCheckup.tsx",
-   "root": "refLabelOf",
-   "count": 1,
-   "lines": [
-    222
-   ],
-   "exprs": [
-    "refLabelOf(r.mode)"
-   ],
-   "files": [
-    "src/components/pick/WatchCheckup.tsx"
-   ]
-  },
-  "src/components/pick/WatchReview.tsx::label": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "label",
-   "count": 3,
-   "lines": [
-    8,
-    9,
-    10
-   ],
-   "exprs": [
-    "label: '可继续关注', cls: 'chip-ok', hint: '现价仍在均线上方、资金与位置配合'",
-    "label: '观察', cls: 'chip', hint: '暂不符合推荐条件，留在池中观察'",
-    "label: '已走坏', cls: 'chip-warn', hint: '跌破止损纪律或趋势转空，建议清出'"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "src/components/pick/WatchReview.tsx::rank": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "rank",
-   "count": 1,
-   "lines": [
-    32
-   ],
-   "exprs": [
-    "rank"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "tm": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "WatchReview.tm / iwencai.tm = 时间戳字段 ⇒ 非独立口径。",
-   "manual": true,
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "tm",
-   "count": 3,
-   "lines": [
-    38,
-    289,
-    291
-   ],
-   "exprs": [
-    "tm.label",
-    "tm.label",
-    "tm.hint"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "pick": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "fundFlow.pick = 选股口径；watchReview.pick = 复核口径 ⇒ 不同语义。",
-   "manual": true,
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "pick",
-   "count": 9,
-   "lines": [
-    165,
-    215,
-    216,
-    221,
-    244,
-    248,
-    252,
-    257,
-    263
-   ],
-   "exprs": [
-    "pick, pickQualified",
-    "pick.name",
-    "pick.code",
-    "pick.score",
-    "pick.entry.advice",
-    "pick.entry.supportNote",
-    "pick.entry.risk",
-    "pick.sell.signal",
-    "pick.reasons.join(' | ')"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "sentLabel": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "sentLabel",
-   "count": 1,
-   "lines": [
-    176
-   ],
-   "exprs": [
-    "sentLabel"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "limitUpCount": {
-   "level": "OK-STATE",
-   "verdict": "MULTI-IMPL",
-   "why": "两处定义但**语义不同**：lib/callAuction.ts = 竞价快照的涨停家数；lib/recommend.ts = 全市场荐股引擎的涨停家数。显示在 CallAuctionPanel 与 RecommendTab 两个页面 ⇒ 不是同一屏打架，但**同名不同基**，改名或加注释防误用。",
-   "manual": true,
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "limitUpCount",
-   "count": 1,
-   "lines": [
-    178
-   ],
-   "exprs": [
-    "limitUpCount"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "pickQualified": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "pickQualified",
-   "count": 1,
-   "lines": [
-    213
-   ],
-   "exprs": [
-    "pickQualified ? '最值得关注 · 优先推荐' : '未达推荐标准（相对最强，仅供观察）'"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "src/components/pick/WatchReview.tsx::key": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "key",
-   "count": 4,
-   "lines": [
-    279,
-    280,
-    281,
-    282
-   ],
-   "exprs": [
-    "key: 'focus' as const, list: review.focus",
-    "key: 'watch' as const, list: review.watch",
-    "key: 'broken' as const, list: review.broken",
-    "key, list"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "src/components/pick/WatchReview.tsx::list": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "list",
-   "count": 1,
-   "lines": [
-    289
-   ],
-   "exprs": [
-    "list.length"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "review": {
-   "level": "REVIEW",
-   "verdict": "OK-PROP",
-   "why": "RecommendTab 的 props（人工复核标记）⇒ 本地状态，非数据源。",
-   "manual": true,
-   "file": "src/components/pick/WatchReview.tsx",
-   "root": "review",
-   "count": 10,
-   "lines": [
-    305,
-    305,
-    319,
-    324,
-    326,
-    346,
-    361,
-    361,
-    361,
-    361
-   ],
-   "exprs": [
-    "review.noData.length",
-    "review.noData.join('、')",
-    "review.reviewed",
-    "review.correct",
-    "review.reviewed - review.correct",
-    "review.excessN",
-    "review.rows.length",
-    "review.up",
-    "review.down",
-    "review.flat"
-   ],
-   "files": [
-    "src/components/pick/WatchReview.tsx"
-   ]
-  },
-  "src/components/pick/Watchlist.tsx::code": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "code",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "exprs": [
-    "code"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "ANOMALY_LABEL": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "ANOMALY_LABEL",
-   "count": 3,
-   "lines": [
-    40,
-    133,
-    173
-   ],
-   "exprs": [
-    "ANOMALY_LABEL[t]",
-    "ANOMALY_LABEL[t]",
-    "ANOMALY_LABEL[t as AnomalyType]"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx",
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/pick/Watchlist.tsx::hint": {
-   "level": "REVIEW",
-   "verdict": "OK-STATE",
-   "why": "提示文案（局部状态）⇒ 非数值读数。",
-   "manual": true,
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "hint",
-   "count": 2,
-   "lines": [
-    79,
-    110
-   ],
-   "exprs": [
-    "hint && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
-    "hint && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "src/components/pick/Watchlist.tsx::rows": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "rows",
-   "count": 1,
-   "lines": [
-    89
-   ],
-   "exprs": [
-    "rows.length"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "anomalySummary": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "异常汇总（anomaly 模块产出）⇒ 单源。",
-   "manual": true,
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "anomalySummary",
-   "count": 4,
-   "lines": [
-    119,
-    121,
-    124,
-    127
-   ],
-   "exprs": [
-    "anomalySummary.n",
-    "anomalySummary.cnt.swing",
-    "anomalySummary.cnt.stop",
-    "anomalySummary.cnt.gap"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "removed": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "removed",
-   "count": 1,
-   "lines": [
-    150
-   ],
-   "exprs": [
-    "removed.length"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "showRemoved": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "showRemoved",
-   "count": 1,
-   "lines": [
-    150
-   ],
-   "exprs": [
-    "showRemoved ? '▲' : '▼'"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "sortKey": {
-   "level": "REVIEW",
-   "verdict": "OK-STATE",
-   "why": "排序字段名（局部状态）⇒ 非数值读数。",
-   "manual": true,
-   "file": "src/components/pick/Watchlist.tsx",
-   "root": "sortKey",
-   "count": 1,
-   "lines": [
-    199
-   ],
-   "exprs": [
-    "sortKey === c.key && <span style={{ fontSize: 12, marginLeft: 2 }}>{sortDir === 'desc' ? '▼' : '▲'}</span>"
-   ],
-   "files": [
-    "src/components/pick/Watchlist.tsx"
-   ]
-  },
-  "target": {
-   "level": "REVIEW",
-   "verdict": "OK-SINGLE",
-   "why": "4 处定义不同语义：DataPipeline/OvRecTrack/YesterdayTrack.target = 荐股目标位；recommend.target = 阈值目标 ⇒ 不同页面。",
-   "manual": true,
-   "file": "src/components/pick/YesterdayTrack.tsx",
-   "root": "target",
-   "count": 4,
-   "lines": [
-    61,
-    66,
-    78,
-    78
-   ],
-   "exprs": [
-    "target, n, lastBarDate, okRows, up, down, avg",
-    "target, n, lastBarDate, okRows, up, down, avg",
-    "target.day",
-    "target.rows.length"
-   ],
-   "files": [
-    "src/components/pick/YesterdayTrack.tsx"
-   ]
-  },
-  "okRows": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/pick/YesterdayTrack.tsx",
-   "root": "okRows",
-   "count": 1,
-   "lines": [
-    119
-   ],
-   "exprs": [
-    "okRows.length"
-   ],
-   "files": [
-    "src/components/pick/YesterdayTrack.tsx"
-   ]
-  },
-  "src/components/pick/YesterdayTrack.tsx::up": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/YesterdayTrack.tsx",
-   "root": "up",
-   "count": 1,
-   "lines": [
-    119
-   ],
-   "exprs": [
-    "up"
-   ],
-   "files": [
-    "src/components/pick/YesterdayTrack.tsx"
-   ]
-  },
-  "src/components/pick/YesterdayTrack.tsx::down": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/YesterdayTrack.tsx",
-   "root": "down",
-   "count": 1,
-   "lines": [
-    119
-   ],
-   "exprs": [
-    "down"
-   ],
-   "files": [
-    "src/components/pick/YesterdayTrack.tsx"
-   ]
-  },
-  "lastBarDate": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/pick/YesterdayTrack.tsx",
-   "root": "lastBarDate",
-   "count": 1,
-   "lines": [
-    123
-   ],
-   "exprs": [
-    "lastBarDate ? `（数据截至 ${lastBarDate}）` : ''"
-   ],
-   "files": [
-    "src/components/pick/YesterdayTrack.tsx"
    ]
   },
   "tradePlan": {
@@ -7860,6 +7145,197 @@
     "src/components/pick/stockDetailPanels.tsx"
    ]
   },
+  "inflow": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "资金流入（StockTable 的 extra 快照字段，asOf 随行）⇒ 单源。",
+   "manual": true,
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "inflow",
+   "count": 1,
+   "lines": [
+    49
+   ],
+   "exprs": [
+    "inflow, chg60d, total: extra.rows.size, asOf: extra.asOf, days"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "filtered": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "filtered",
+   "count": 1,
+   "lines": [
+    112
+   ],
+   "exprs": [
+    "filtered.length.toLocaleString()"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "visibleCols": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "visibleCols",
+   "count": 1,
+   "lines": [
+    140
+   ],
+   "exprs": [
+    "visibleCols.length"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "availCols": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "availCols",
+   "count": 1,
+   "lines": [
+    140
+   ],
+   "exprs": [
+    "availCols.length"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "sortDir": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "sortDir",
+   "count": 1,
+   "lines": [
+    276
+   ],
+   "exprs": [
+    "sortDir === 'asc' ? '▲' : '▼'"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "src/components/pick/StockTable.tsx::key": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "key",
+   "count": 1,
+   "lines": [
+    304
+   ],
+   "exprs": [
+    "key: c.key"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "pageSafe": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "分页安全页码（局部计算）⇒ 单源。",
+   "manual": true,
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "pageSafe",
+   "count": 1,
+   "lines": [
+    321
+   ],
+   "exprs": [
+    "pageSafe"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "totalPages": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "总页数（与 pageSafe 同源计算）⇒ 一致。",
+   "manual": true,
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "totalPages",
+   "count": 1,
+   "lines": [
+    321
+   ],
+   "exprs": [
+    "totalPages"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "PAGE_SIZE": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "分页大小常量 ⇒ 单源。",
+   "manual": true,
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "PAGE_SIZE",
+   "count": 1,
+   "lines": [
+    321
+   ],
+   "exprs": [
+    "PAGE_SIZE"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "rolling": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "rolling",
+   "count": 1,
+   "lines": [
+    322
+   ],
+   "exprs": [
+    "rolling ? ' · 自动滚动中（按住表格暂停）' : ''"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
+  "userOff": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/StockTable.tsx",
+   "root": "userOff",
+   "count": 1,
+   "lines": [
+    337
+   ],
+   "exprs": [
+    "userOff ? '恢复滚动' : '暂停滚动'"
+   ],
+   "files": [
+    "src/components/pick/StockTable.tsx"
+   ]
+  },
   "top": {
    "level": "OK-SINGLE",
    "verdict": "OK-SINGLE",
@@ -7953,6 +7429,613 @@
    ],
    "files": [
     "src/components/pick/useStockTable.tsx"
+   ]
+  },
+  "go": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "go",
+   "count": 2,
+   "lines": [
+    21,
+    149
+   ],
+   "exprs": [
+    "go: 0, wait: 1, hold: 2",
+    "go"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "watchlist": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "watchlist",
+   "count": 1,
+   "lines": [
+    35
+   ],
+   "exprs": [
+    "watchlist"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "shown": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 2 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "shown",
+   "count": 2,
+   "lines": [
+    149,
+    222
+   ],
+   "exprs": [
+    "shown.length",
+    "shown.length"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "wait": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "wait",
+   "count": 1,
+   "lines": [
+    150
+   ],
+   "exprs": [
+    "wait"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "hold": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "hold",
+   "count": 1,
+   "lines": [
+    151
+   ],
+   "exprs": [
+    "hold"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "nodata": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "nodata",
+   "count": 1,
+   "lines": [
+    155
+   ],
+   "exprs": [
+    "nodata"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "src/components/pick/WatchCheckup.tsx::note": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "note",
+   "count": 1,
+   "lines": [
+    163
+   ],
+   "exprs": [
+    "note ? ' · ' + note : ''"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "refLabelOf": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchCheckup.tsx",
+   "root": "refLabelOf",
+   "count": 1,
+   "lines": [
+    222
+   ],
+   "exprs": [
+    "refLabelOf(r.mode)"
+   ],
+   "files": [
+    "src/components/pick/WatchCheckup.tsx"
+   ]
+  },
+  "src/components/pick/Watchlist.tsx::code": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "code",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "exprs": [
+    "code"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "ANOMALY_LABEL": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "ANOMALY_LABEL",
+   "count": 3,
+   "lines": [
+    40,
+    184,
+    224
+   ],
+   "exprs": [
+    "ANOMALY_LABEL[t]",
+    "ANOMALY_LABEL[t]",
+    "ANOMALY_LABEL[t as AnomalyType]"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx",
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/pick/Watchlist.tsx::hint": {
+   "level": "REVIEW",
+   "verdict": "OK-STATE",
+   "why": "提示文案（局部状态）⇒ 非数值读数。",
+   "manual": true,
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "hint",
+   "count": 2,
+   "lines": [
+    79,
+    110
+   ],
+   "exprs": [
+    "hint && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
+    "hint && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "src/components/pick/Watchlist.tsx::rows": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "rows",
+   "count": 1,
+   "lines": [
+    89
+   ],
+   "exprs": [
+    "rows.length"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "anomalySummary": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "异常汇总（anomaly 模块产出）⇒ 单源。",
+   "manual": true,
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "anomalySummary",
+   "count": 4,
+   "lines": [
+    119,
+    121,
+    124,
+    127
+   ],
+   "exprs": [
+    "anomalySummary.n",
+    "anomalySummary.cnt.swing",
+    "anomalySummary.cnt.stop",
+    "anomalySummary.cnt.gap"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "removed": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "removed",
+   "count": 1,
+   "lines": [
+    150
+   ],
+   "exprs": [
+    "removed.length"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "showRemoved": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "showRemoved",
+   "count": 1,
+   "lines": [
+    150
+   ],
+   "exprs": [
+    "showRemoved ? '▲' : '▼'"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "sortKey": {
+   "level": "REVIEW",
+   "verdict": "OK-STATE",
+   "why": "排序字段名（局部状态）⇒ 非数值读数。",
+   "manual": true,
+   "file": "src/components/pick/Watchlist.tsx",
+   "root": "sortKey",
+   "count": 1,
+   "lines": [
+    199
+   ],
+   "exprs": [
+    "sortKey === c.key && <span style={{ fontSize: 12, marginLeft: 2 }}>{sortDir === 'desc' ? '▼' : '▲'}</span>"
+   ],
+   "files": [
+    "src/components/pick/Watchlist.tsx"
+   ]
+  },
+  "src/components/pick/WatchReview.tsx::label": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "label",
+   "count": 3,
+   "lines": [
+    8,
+    9,
+    10
+   ],
+   "exprs": [
+    "label: '可继续关注', cls: 'chip-ok', hint: '现价仍在均线上方、资金与位置配合'",
+    "label: '观察', cls: 'chip', hint: '暂不符合推荐条件，留在池中观察'",
+    "label: '已走坏', cls: 'chip-warn', hint: '跌破止损纪律或趋势转空，建议清出'"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "src/components/pick/WatchReview.tsx::rank": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "rank",
+   "count": 1,
+   "lines": [
+    32
+   ],
+   "exprs": [
+    "rank"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "tm": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "WatchReview.tm / iwencai.tm = 时间戳字段 ⇒ 非独立口径。",
+   "manual": true,
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "tm",
+   "count": 3,
+   "lines": [
+    38,
+    289,
+    291
+   ],
+   "exprs": [
+    "tm.label",
+    "tm.label",
+    "tm.hint"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "pick": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "fundFlow.pick = 选股口径；watchReview.pick = 复核口径 ⇒ 不同语义。",
+   "manual": true,
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "pick",
+   "count": 9,
+   "lines": [
+    165,
+    215,
+    216,
+    221,
+    244,
+    248,
+    252,
+    257,
+    263
+   ],
+   "exprs": [
+    "pick, pickQualified",
+    "pick.name",
+    "pick.code",
+    "pick.score",
+    "pick.entry.advice",
+    "pick.entry.supportNote",
+    "pick.entry.risk",
+    "pick.sell.signal",
+    "pick.reasons.join(' | ')"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "sentLabel": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "sentLabel",
+   "count": 1,
+   "lines": [
+    176
+   ],
+   "exprs": [
+    "sentLabel"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "limitUpCount": {
+   "level": "OK-STATE",
+   "verdict": "MULTI-IMPL",
+   "why": "两处定义但**语义不同**：lib/callAuction.ts = 竞价快照的涨停家数；lib/recommend.ts = 全市场荐股引擎的涨停家数。显示在 CallAuctionPanel 与 RecommendTab 两个页面 ⇒ 不是同一屏打架，但**同名不同基**，改名或加注释防误用。",
+   "manual": true,
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "limitUpCount",
+   "count": 1,
+   "lines": [
+    178
+   ],
+   "exprs": [
+    "limitUpCount"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "pickQualified": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "pickQualified",
+   "count": 1,
+   "lines": [
+    213
+   ],
+   "exprs": [
+    "pickQualified ? '最值得关注 · 优先推荐' : '未达推荐标准（相对最强，仅供观察）'"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "src/components/pick/WatchReview.tsx::key": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "key",
+   "count": 4,
+   "lines": [
+    279,
+    280,
+    281,
+    282
+   ],
+   "exprs": [
+    "key: 'focus' as const, list: review.focus",
+    "key: 'watch' as const, list: review.watch",
+    "key: 'broken' as const, list: review.broken",
+    "key, list"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "src/components/pick/WatchReview.tsx::list": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "list",
+   "count": 1,
+   "lines": [
+    289
+   ],
+   "exprs": [
+    "list.length"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "review": {
+   "level": "REVIEW",
+   "verdict": "OK-PROP",
+   "why": "RecommendTab 的 props（人工复核标记）⇒ 本地状态，非数据源。",
+   "manual": true,
+   "file": "src/components/pick/WatchReview.tsx",
+   "root": "review",
+   "count": 10,
+   "lines": [
+    305,
+    305,
+    319,
+    324,
+    326,
+    346,
+    361,
+    361,
+    361,
+    361
+   ],
+   "exprs": [
+    "review.noData.length",
+    "review.noData.join('、')",
+    "review.reviewed",
+    "review.correct",
+    "review.reviewed - review.correct",
+    "review.excessN",
+    "review.rows.length",
+    "review.up",
+    "review.down",
+    "review.flat"
+   ],
+   "files": [
+    "src/components/pick/WatchReview.tsx"
+   ]
+  },
+  "target": {
+   "level": "REVIEW",
+   "verdict": "OK-SINGLE",
+   "why": "4 处定义不同语义：DataPipeline/OvRecTrack/YesterdayTrack.target = 荐股目标位；recommend.target = 阈值目标 ⇒ 不同页面。",
+   "manual": true,
+   "file": "src/components/pick/YesterdayTrack.tsx",
+   "root": "target",
+   "count": 4,
+   "lines": [
+    61,
+    66,
+    78,
+    78
+   ],
+   "exprs": [
+    "target, n, lastBarDate, okRows, up, down, avg",
+    "target, n, lastBarDate, okRows, up, down, avg",
+    "target.day",
+    "target.rows.length"
+   ],
+   "files": [
+    "src/components/pick/YesterdayTrack.tsx"
+   ]
+  },
+  "okRows": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/pick/YesterdayTrack.tsx",
+   "root": "okRows",
+   "count": 1,
+   "lines": [
+    119
+   ],
+   "exprs": [
+    "okRows.length"
+   ],
+   "files": [
+    "src/components/pick/YesterdayTrack.tsx"
+   ]
+  },
+  "src/components/pick/YesterdayTrack.tsx::up": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/YesterdayTrack.tsx",
+   "root": "up",
+   "count": 1,
+   "lines": [
+    119
+   ],
+   "exprs": [
+    "up"
+   ],
+   "files": [
+    "src/components/pick/YesterdayTrack.tsx"
+   ]
+  },
+  "src/components/pick/YesterdayTrack.tsx::down": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/YesterdayTrack.tsx",
+   "root": "down",
+   "count": 1,
+   "lines": [
+    119
+   ],
+   "exprs": [
+    "down"
+   ],
+   "files": [
+    "src/components/pick/YesterdayTrack.tsx"
+   ]
+  },
+  "lastBarDate": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/pick/YesterdayTrack.tsx",
+   "root": "lastBarDate",
+   "count": 1,
+   "lines": [
+    123
+   ],
+   "exprs": [
+    "lastBarDate ? `（数据截至 ${lastBarDate}）` : ''"
+   ],
+   "files": [
+    "src/components/pick/YesterdayTrack.tsx"
    ]
   },
   "src/components/portfolio/AccountPanel.tsx::data": {
@@ -8113,7 +8196,7 @@
    "root": "PAPER_DISCLAIMER",
    "count": 3,
    "lines": [
-    67,
+    68,
     155,
     181
    ],
@@ -8136,7 +8219,7 @@
    "root": "note",
    "count": 1,
    "lines": [
-    85
+    86
    ],
    "exprs": [
     "note && <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>{note}</span>"
@@ -8154,7 +8237,7 @@
    "root": "err",
    "count": 1,
    "lines": [
-    87
+    88
    ],
    "exprs": [
     "err && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{err}</div>"
@@ -8171,13 +8254,284 @@
    "root": "others",
    "count": 1,
    "lines": [
-    97
+    107
    ],
    "exprs": [
     "others.length > 0 && <PaperOthersTable others={others} />"
    ],
    "files": [
     "src/components/portfolio/PaperAccountPanel.tsx"
+   ]
+  },
+  "pnlText": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "pnlText",
+   "count": 2,
+   "lines": [
+    65,
+    199
+   ],
+   "exprs": [
+    "pnlText(stats.pnl)",
+    "pnlText(summary.pnl)"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx",
+    "src/components/portfolio/PositionPanel.tsx"
+   ]
+  },
+  "BENCH_NAME": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "BENCH_NAME",
+   "count": 5,
+   "lines": [
+    70,
+    87,
+    114,
+    146,
+    161
+   ],
+   "exprs": [
+    "BENCH_NAME",
+    "BENCH_NAME",
+    "BENCH_NAME",
+    "BENCH_NAME",
+    "BENCH_NAME"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx",
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "bench": {
+   "level": "REVIEW",
+   "verdict": "REVIEW",
+   "why": "⚠️ 来源有 3 处定义（RotationBoard.tsx / usePaperAccount.ts / rotation.test.ts）⇒ 需人工核是否同一语义",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "bench",
+   "count": 5,
+   "lines": [
+    76,
+    82,
+    82,
+    93,
+    97
+   ],
+   "exprs": [
+    "bench ? '暂无（指数日线取不到）' : ''",
+    "bench.fromDate",
+    "bench.toDate",
+    "bench.diffPct >= 0 ? '跑赢' : '跑输'",
+    "bench ? '暂无' : ''"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/portfolio/paperAccountParts.tsx::pct": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "pct",
+   "count": 2,
+   "lines": [
+    91,
+    314
+   ],
+   "exprs": [
+    "pct(bench.diffPct)",
+    "pct(t.netPct)"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/portfolio/paperAccountParts.tsx::open": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "open",
+   "count": 1,
+   "lines": [
+    176
+   ],
+   "exprs": [
+    "open: q.open ?? NaN, prevClose: q.prevClose ?? NaN"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/portfolio/paperAccountParts.tsx::rows": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "rows",
+   "count": 1,
+   "lines": [
+    208
+   ],
+   "exprs": [
+    "rows.length"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "anomalyN": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "异常数量（anomaly 模块）⇒ 单源。",
+   "manual": true,
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "anomalyN",
+   "count": 1,
+   "lines": [
+    216
+   ],
+   "exprs": [
+    "anomalyN"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "PAPER_START_DATE": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "纸上账户起始日常量 ⇒ 单源。",
+   "manual": true,
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "PAPER_START_DATE",
+   "count": 1,
+   "lines": [
+    249
+   ],
+   "exprs": [
+    "PAPER_START_DATE"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/portfolio/paperAccountParts.tsx::price": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 price() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "price",
+   "count": 4,
+   "lines": [
+    284,
+    287,
+    297,
+    300
+   ],
+   "exprs": [
+    "price(t.refPrice)",
+    "price(t.buyPrice)",
+    "price(t.stopLine)",
+    "price(t.stopAtr)"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "src/components/portfolio/paperAccountParts.tsx::total": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "来源唯一：src/components/portfolio/paperAccountParts.tsx:444（本文件内） ⇒ 1 处显示同口径，跨 1 文件",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "total",
+   "count": 1,
+   "lines": [
+    459
+   ],
+   "exprs": [
+    "total"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "dayList": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "dayList",
+   "count": 1,
+   "lines": [
+    459
+   ],
+   "exprs": [
+    "dayList.length"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "OTHER_SHORT": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "OTHER_SHORT",
+   "count": 2,
+   "lines": [
+    471,
+    508
+   ],
+   "exprs": [
+    "OTHER_SHORT[s]",
+    "OTHER_SHORT[r.state] ?? r.state"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "byState": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "byState",
+   "count": 1,
+   "lines": [
+    471
+   ],
+   "exprs": [
+    "byState.get(s)"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
+   ]
+  },
+  "dupeDays": {
+   "level": "OK-STATE",
+   "verdict": "OK-SINGLE",
+   "why": "重复交易日计数（对账用）⇒ 单源。",
+   "manual": true,
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "root": "dupeDays",
+   "count": 1,
+   "lines": [
+    476
+   ],
+   "exprs": [
+    "dupeDays"
+   ],
+   "files": [
+    "src/components/portfolio/paperAccountParts.tsx"
    ]
   },
   "summary": {
@@ -8300,26 +8654,6 @@
     "src/components/portfolio/PositionPanel.tsx"
    ]
   },
-  "pnlText": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/portfolio/PositionPanel.tsx",
-   "root": "pnlText",
-   "count": 2,
-   "lines": [
-    199,
-    64
-   ],
-   "exprs": [
-    "pnlText(summary.pnl)",
-    "pnlText(stats.pnl)"
-   ],
-   "files": [
-    "src/components/portfolio/PositionPanel.tsx",
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
   "updatedAt": {
    "level": "OK-STATE",
    "verdict": "OK-STATE",
@@ -8371,6 +8705,211 @@
    ],
    "files": [
     "src/components/portfolio/PositionPanel.tsx"
+   ]
+  },
+  "src/components/portfolio/positionParts.tsx::label": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/portfolio/positionParts.tsx",
+   "root": "label",
+   "count": 1,
+   "lines": [
+    25
+   ],
+   "exprs": [
+    "label"
+   ],
+   "files": [
+    "src/components/portfolio/positionParts.tsx"
+   ]
+  },
+  "suffix": {
+   "level": "REVIEW",
+   "verdict": "OK-STATE",
+   "why": "单位后缀文案（局部状态）⇒ 非数值读数。",
+   "manual": true,
+   "file": "src/components/portfolio/positionParts.tsx",
+   "root": "suffix",
+   "count": 2,
+   "lines": [
+    45,
+    63
+   ],
+   "exprs": [
+    "suffix ? <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{suffix}</span> : null",
+    "suffix"
+   ],
+   "files": [
+    "src/components/portfolio/positionParts.tsx",
+    "src/components/risk/PlanTable.tsx"
+   ]
+  },
+  "src/components/portfolio/ServerSimPanel.tsx::run": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "run",
+   "count": 2,
+   "lines": [
+    69,
+    96
+   ],
+   "exprs": [
+    "run.start_date",
+    "run.trade_count"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "series": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "series",
+   "count": 1,
+   "lines": [
+    69
+   ],
+   "exprs": [
+    "series[series.length - 1].d"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "src/components/portfolio/ServerSimPanel.tsx::pct": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "pct",
+   "count": 2,
+   "lines": [
+    82,
+    150
+   ],
+   "exprs": [
+    "pct(rawStats(series).totalPct ?? NaN)",
+    "pct(b!.indexPct)"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "simOpenCount": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "simOpenCount",
+   "count": 1,
+   "lines": [
+    100
+   ],
+   "exprs": [
+    "simOpenCount(sim)"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "idxBars": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "idxBars",
+   "count": 1,
+   "lines": [
+    156
+   ],
+   "exprs": [
+    "idxBars ? '暂无（截止日没有指数日线）' : '暂无（指数日线取不到）'"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "src/components/portfolio/ServerSimPanel.tsx::notes": {
+   "level": "REVIEW",
+   "verdict": "REVIEW",
+   "why": "未找到 notes 的定义点（可能是 props/局部解构）⇒ 需人工核来源",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "notes",
+   "count": 3,
+   "lines": [
+    171,
+    175,
+    180
+   ],
+   "exprs": [
+    "notes",
+    "notes.length",
+    "notes.length > 30 ? <div>· 其余 {notes.length - 30} 条见服务器日志</div> : null"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "trades": {
+   "level": "REVIEW",
+   "verdict": "REVIEW",
+   "why": "⚠️ 来源有 2 处定义（useRecommendRun.ts / paperAccount.ts）⇒ 需人工核是否同一语义",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "trades",
+   "count": 3,
+   "lines": [
+    187,
+    187,
+    222
+   ],
+   "exprs": [
+    "trades, positions",
+    "trades: ServerSim['trades']; positions: ServerSim['positions']",
+    "trades.length"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "src/components/portfolio/ServerSimPanel.tsx::open": {
+   "level": "OK-FILTER",
+   "verdict": "OK-FILTER",
+   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "open",
+   "count": 1,
+   "lines": [
+    193
+   ],
+   "exprs": [
+    "open.length"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
+   ]
+  },
+  "src/components/portfolio/ServerSimPanel.tsx::price": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 price() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "root": "price",
+   "count": 2,
+   "lines": [
+    213,
+    243
+   ],
+   "exprs": [
+    "price(p.cost_price)",
+    "price(t.price)"
+   ],
+   "files": [
+    "src/components/portfolio/ServerSimPanel.tsx"
    ]
   },
   "version": {
@@ -8622,242 +9161,6 @@
    ],
    "files": [
     "src/components/portfolio/TradeJournalPanel.tsx"
-   ]
-  },
-  "src/components/portfolio/paperAccountParts.tsx::open": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "open",
-   "count": 1,
-   "lines": [
-    125
-   ],
-   "exprs": [
-    "open: q.open ?? NaN, prevClose: q.prevClose ?? NaN"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/portfolio/paperAccountParts.tsx::rows": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "rows",
-   "count": 1,
-   "lines": [
-    157
-   ],
-   "exprs": [
-    "rows.length"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "anomalyN": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "异常数量（anomaly 模块）⇒ 单源。",
-   "manual": true,
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "anomalyN",
-   "count": 1,
-   "lines": [
-    165
-   ],
-   "exprs": [
-    "anomalyN"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "PAPER_START_DATE": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "纸上账户起始日常量 ⇒ 单源。",
-   "manual": true,
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "PAPER_START_DATE",
-   "count": 1,
-   "lines": [
-    198
-   ],
-   "exprs": [
-    "PAPER_START_DATE"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/portfolio/paperAccountParts.tsx::price": {
-   "level": "MULTI-IMPL",
-   "verdict": "MULTI-IMPL",
-   "why": "展示函数 price() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "price",
-   "count": 4,
-   "lines": [
-    233,
-    236,
-    246,
-    249
-   ],
-   "exprs": [
-    "price(t.refPrice)",
-    "price(t.buyPrice)",
-    "price(t.stopLine)",
-    "price(t.stopAtr)"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/portfolio/paperAccountParts.tsx::pct": {
-   "level": "MULTI-IMPL",
-   "verdict": "MULTI-IMPL",
-   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "pct",
-   "count": 1,
-   "lines": [
-    263
-   ],
-   "exprs": [
-    "pct(t.netPct)"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/portfolio/paperAccountParts.tsx::total": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "来源唯一：src/components/portfolio/paperAccountParts.tsx:393（本文件内） ⇒ 1 处显示同口径，跨 1 文件",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "total",
-   "count": 1,
-   "lines": [
-    408
-   ],
-   "exprs": [
-    "total"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "dayList": {
-   "level": "OK-FILTER",
-   "verdict": "OK-FILTER",
-   "why": "数量口径统一为集合长度，全项目 1 个文件同一写法 ⇒ 无第二种口径",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "dayList",
-   "count": 1,
-   "lines": [
-    408
-   ],
-   "exprs": [
-    "dayList.length"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "OTHER_SHORT": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "OTHER_SHORT",
-   "count": 2,
-   "lines": [
-    420,
-    457
-   ],
-   "exprs": [
-    "OTHER_SHORT[s]",
-    "OTHER_SHORT[r.state] ?? r.state"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "byState": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "byState",
-   "count": 1,
-   "lines": [
-    420
-   ],
-   "exprs": [
-    "byState.get(s)"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "dupeDays": {
-   "level": "OK-STATE",
-   "verdict": "OK-SINGLE",
-   "why": "重复交易日计数（对账用）⇒ 单源。",
-   "manual": true,
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "root": "dupeDays",
-   "count": 1,
-   "lines": [
-    425
-   ],
-   "exprs": [
-    "dupeDays"
-   ],
-   "files": [
-    "src/components/portfolio/paperAccountParts.tsx"
-   ]
-  },
-  "src/components/portfolio/positionParts.tsx::label": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/portfolio/positionParts.tsx",
-   "root": "label",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "exprs": [
-    "label"
-   ],
-   "files": [
-    "src/components/portfolio/positionParts.tsx"
-   ]
-  },
-  "suffix": {
-   "level": "REVIEW",
-   "verdict": "OK-STATE",
-   "why": "单位后缀文案（局部状态）⇒ 非数值读数。",
-   "manual": true,
-   "file": "src/components/portfolio/positionParts.tsx",
-   "root": "suffix",
-   "count": 2,
-   "lines": [
-    45,
-    63
-   ],
-   "exprs": [
-    "suffix ? <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{suffix}</span> : null",
-    "suffix"
-   ],
-   "files": [
-    "src/components/portfolio/positionParts.tsx",
-    "src/components/risk/PlanTable.tsx"
    ]
   },
   "src/components/portfolio/usePositionMonitor.tsx::code": {
@@ -9153,8 +9456,8 @@
    "lines": [
     295,
     383,
-    31,
-    120,
+    53,
+    161,
     166
    ],
    "exprs": [
@@ -9332,8 +9635,8 @@
    "root": "events",
    "count": 2,
    "lines": [
-    17,
-    144
+    25,
+    185
    ],
    "exprs": [
     "events",
@@ -9351,7 +9654,7 @@
    "root": "code",
    "count": 1,
    "lines": [
-    54
+    95
    ],
    "exprs": [
     "code: c, kind, arg: cur.needsArg ? Number(arg) : undefined"
@@ -9368,7 +9671,7 @@
    "root": "lastEvalDate",
    "count": 1,
    "lines": [
-    72
+    113
    ],
    "exprs": [
     "lastEvalDate ? `上次评估 ${lastEvalDate}` : '未评估'"
@@ -9385,7 +9688,7 @@
    "root": "err",
    "count": 1,
    "lines": [
-    115
+    156
    ],
    "exprs": [
     "err && <p className=\"alert-err\">{err}</p>"
@@ -9402,8 +9705,8 @@
    "root": "ALERT_KIND_LABEL",
    "count": 3,
    "lines": [
-    130,
-    158,
+    171,
+    199,
     142
    ],
    "exprs": [
@@ -9424,13 +9727,56 @@
    "root": "typeof",
    "count": 1,
    "lines": [
-    131
+    172
    ],
    "exprs": [
     "typeof r.arg === 'number' ? ` ${r.arg}%` : ''"
    ],
    "files": [
     "src/components/system/AlertCenter.tsx"
+   ]
+  },
+  "src/components/system/alertContext.tsx::body": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "非读数（图表配置/保护性判断/样式常量）",
+   "file": "src/components/system/alertContext.tsx",
+   "root": "body",
+   "count": 1,
+   "lines": [
+    142
+   ],
+   "exprs": [
+    "body: e.detail"
+   ],
+   "files": [
+    "src/components/system/alertContext.tsx"
+   ]
+  },
+  "children": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/alertContext.tsx",
+   "root": "children",
+   "count": 4,
+   "lines": [
+    170,
+    96,
+    416,
+    290
+   ],
+   "exprs": [
+    "children",
+    "children",
+    "children",
+    "children"
+   ],
+   "files": [
+    "src/components/system/alertContext.tsx",
+    "src/components/system/FactorLedgerPanel.tsx",
+    "src/context.tsx",
+    "src/data/store.tsx"
    ]
   },
   "hour": {
@@ -9683,32 +10029,6 @@
    ],
    "files": [
     "src/components/system/FactorLedgerPanel.tsx"
-   ]
-  },
-  "children": {
-   "level": "OK-STATE",
-   "verdict": "OK-STATE",
-   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
-   "file": "src/components/system/FactorLedgerPanel.tsx",
-   "root": "children",
-   "count": 4,
-   "lines": [
-    96,
-    170,
-    416,
-    290
-   ],
-   "exprs": [
-    "children",
-    "children",
-    "children",
-    "children"
-   ],
-   "files": [
-    "src/components/system/FactorLedgerPanel.tsx",
-    "src/components/system/alertContext.tsx",
-    "src/context.tsx",
-    "src/data/store.tsx"
    ]
   },
   "if": {
@@ -10498,6 +10818,148 @@
     "src/components/system/HotMoneyWatchPanel.tsx"
    ]
   },
+  "exportedAt": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "exportedAt",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "exprs": [
+    "exportedAt?: string"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "src/components/system/SelfHealCard.tsx::state": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "state",
+   "count": 1,
+   "lines": [
+    11
+   ],
+   "exprs": [
+    "state?: string; reason?: string; failed_at?: string; exit_code?: number; requested_at?: string"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "event": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "event",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "exprs": [
+    "event?: string; state?: string; from_n_iter?: number; to_n_iter?: number; updated_at?: string"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "src/components/system/SelfHealCard.tsx::date": {
+   "level": "OK-RAW",
+   "verdict": "OK-RAW",
+   "why": "日期直取数据自带字段（asOf/createdAt/date），不本地派生",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "date",
+   "count": 1,
+   "lines": [
+    15
+   ],
+   "exprs": [
+    "date?: string; passed?: number; failed?: string[]; allPassStreak?: number; needMoreDays?: number; summary?: string"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "gz": {
+   "level": "OK-SINGLE",
+   "verdict": "OK-SINGLE",
+   "why": "来源唯一：src/components/system/SelfHealCard.tsx:42（全项目仅此一处定义） ⇒ 1 处显示同口径，跨 1 文件",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "gz",
+   "count": 1,
+   "lines": [
+    112
+   ],
+   "exprs": [
+    "gz ? gz.file + '（' + (gz.bytes / 1048576).toFixed(0) + ' MB）' : '没有（异地副本拉取会找不到文件）'"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "src/components/system/SelfHealCard.tsx::pct": {
+   "level": "MULTI-IMPL",
+   "verdict": "MULTI-IMPL",
+   "why": "展示函数 pct() —— ⚠️ 项目内可能有多个独立实现（须确认各实现行为一致）",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "pct",
+   "count": 2,
+   "lines": [
+    119,
+    134
+   ],
+   "exprs": [
+    "pct(sel5.avg_excess)",
+    "pct(sel10.avg_excess)"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "sel5": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "sel5",
+   "count": 2,
+   "lines": [
+    121,
+    121
+   ],
+   "exprs": [
+    "sel5.n_days",
+    "sel5.positive_days"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
+  "sel10": {
+   "level": "OK-STATE",
+   "verdict": "OK-STATE",
+   "why": "UI 状态 / 文案字段（无数量·日期·金额·阈值）⇒ 不是数值读数，无口径风险",
+   "file": "src/components/system/SelfHealCard.tsx",
+   "root": "sel10",
+   "count": 2,
+   "lines": [
+    136,
+    136
+   ],
+   "exprs": [
+    "sel10.n_days",
+    "sel10.positive_days"
+   ],
+   "files": [
+    "src/components/system/SelfHealCard.tsx"
+   ]
+  },
   "LINE_META": {
    "level": "OK-STATE",
    "verdict": "OK-STATE",
@@ -10539,23 +11001,19 @@
    "manual": true,
    "file": "src/components/system/SystemOverviewPanel.tsx",
    "root": "shadow",
-   "count": 7,
+   "count": 5,
    "lines": [
     88,
     91,
-    54,
-    54,
-    54,
-    55,
-    70
+    38,
+    58,
+    73
    ],
    "exprs": [
     "shadow.phase === 'loading' && <div className=\"sys-tip quiet\">影子仓取数中 · {shadow.msg}</div>",
     "shadow.msg",
-    "shadow.opened",
-    "shadow.open",
-    "shadow.closed",
-    "shadow.asOf ? ' 数据 ' + shadow.asOf : ' 行情数据未取到'",
+    "shadow.src === 'server' ? '服务器' : '本机'",
+    "shadow.asOf ? '数据 ' + shadow.asOf : '行情数据未取到'",
     "shadow.msg || '持仓页推进后这里才有曲线'"
    ],
    "files": [
@@ -10610,7 +11068,7 @@
    "lines": [
     116,
     121,
-    131
+    134
    ],
    "exprs": [
     "SHADOW_START",
@@ -10648,7 +11106,7 @@
    "count": 2,
    "lines": [
     151,
-    93
+    96
    ],
    "exprs": [
     "staleDays && <span className=\"sys-stale\">最近一期 {mdText(TRACTOR_TODAY.date)}</span>",
@@ -10714,23 +11172,6 @@
     "src/components/system/SystemOverviewPanel.tsx"
    ]
   },
-  "src/components/system/alertContext.tsx::body": {
-   "level": "OK-SINGLE",
-   "verdict": "OK-SINGLE",
-   "why": "非读数（图表配置/保护性判断/样式常量）",
-   "file": "src/components/system/alertContext.tsx",
-   "root": "body",
-   "count": 1,
-   "lines": [
-    142
-   ],
-   "exprs": [
-    "body: e.detail"
-   ],
-   "files": [
-    "src/components/system/alertContext.tsx"
-   ]
-  },
   "moneyText": {
    "level": "OK-SINGLE",
    "verdict": "OK-SINGLE",
@@ -10740,11 +11181,11 @@
    "count": 6,
    "lines": [
     42,
-    81,
-    103,
-    153,
-    155,
-    157
+    84,
+    106,
+    156,
+    158,
+    160
    ],
    "exprs": [
     "moneyText(shadowCardEquity)",
@@ -10768,7 +11209,7 @@
    "count": 2,
    "lines": [
     51,
-    56
+    59
    ],
    "exprs": [
     "shadowFull.mdd > 0 ? '−' + (shadowFull.mdd * 100).toFixed(2) + '%' : '0.00%'",
@@ -10786,9 +11227,9 @@
    "root": "fullDate",
    "count": 3,
    "lines": [
-    91,
-    113,
-    113
+    94,
+    116,
+    116
    ],
    "exprs": [
     "fullDate(TRACTOR_PAPER_SERIES[TRACTOR_PAPER_SERIES.length - 1][0])",
@@ -10807,12 +11248,12 @@
    "root": "SYS_SRC",
    "count": 6,
    "lines": [
-    92,
-    139,
-    141,
-    141,
-    145,
-    145
+    95,
+    142,
+    144,
+    144,
+    148,
+    148
    ],
    "exprs": [
     "SYS_SRC.paper.n",
@@ -10834,7 +11275,7 @@
    "root": "BACKTEST_METRICS",
    "count": 1,
    "lines": [
-    146
+    149
    ],
    "exprs": [
     "BACKTEST_METRICS.nOverlap"
@@ -10851,8 +11292,8 @@
    "root": "SRC_MISMATCH",
    "count": 2,
    "lines": [
-    154,
-    156
+    157,
+    159
    ],
    "exprs": [
     "SRC_MISMATCH.boardGeneratedAt.slice(11, 16)",

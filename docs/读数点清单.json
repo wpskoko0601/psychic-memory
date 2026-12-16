@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T01:52:46.003Z",
+ "generatedAt": "2026-12-16T04:04:52.308Z",
  "readings": [
   {
    "file": "src/App.tsx",
@@ -52,120 +52,126 @@
   {
    "file": "src/App.tsx",
    "line": 25,
-   "expr": "default: m.PaperAccountPanel",
+   "expr": "default: m.SelfHealCard",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
    "line": 26,
-   "expr": "default: m.Watchlist",
+   "expr": "default: m.PaperAccountPanel",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
    "line": 27,
-   "expr": "default: m.MultiGridPage",
+   "expr": "default: m.Watchlist",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
    "line": 28,
-   "expr": "default: m.RotationPage",
+   "expr": "default: m.MultiGridPage",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
    "line": 29,
-   "expr": "default: m.FactorLedgerPanel",
+   "expr": "default: m.RotationPage",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
    "line": 30,
+   "expr": "default: m.FactorLedgerPanel",
+   "literal": "})));"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": 31,
    "expr": "default: m.StockDetail",
    "literal": "})));"
   },
   {
    "file": "src/App.tsx",
-   "line": 33,
+   "line": 34,
    "expr": "title: '行情', keys: ['overview', 'library', 'sector', 'watch', 'multigrid', 'rotation']",
    "literal": "},"
   },
   {
    "file": "src/App.tsx",
-   "line": 34,
+   "line": 35,
    "expr": "title: '交易', keys: ['recommend', 'ensemble', 'risk', 'position']",
    "literal": "},"
   },
   {
    "file": "src/App.tsx",
-   "line": 35,
+   "line": 36,
    "expr": "title: '研究', keys: ['ledger']",
    "literal": "}"
   },
   {
    "file": "src/App.tsx",
-   "line": 196,
+   "line": 213,
    "expr": "detail: key",
    "literal": "}));"
   },
   {
    "file": "src/App.tsx",
-   "line": 269,
+   "line": 286,
    "expr": "document.fonts?.ready?.then?.(apply);",
    "literal": "} catch { /* */ }"
   },
   {
    "file": "src/App.tsx",
-   "line": 269,
+   "line": 286,
    "expr": "/* */",
    "literal": "}"
   },
   {
    "file": "src/App.tsx",
-   "line": 305,
+   "line": 322,
    "expr": "openStock, watchlist, picks, setPicks, riskList",
    "literal": "}),"
   },
   {
    "file": "src/App.tsx",
-   "line": 328,
+   "line": 345,
    "expr": "g.title",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 337,
+   "line": 354,
    "expr": "navIcon(k)",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 338,
+   "line": 355,
    "expr": "TAB_LABELS[k]",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 356,
+   "line": 373,
    "expr": "TAB_LABELS[tab]",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 418,
+   "line": 436,
    "expr": "/* 多窗盯盘（2026-12-01）：active=false 时 codes 置空、不拉 K 线，切走零开销 */",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 426,
+   "line": 444,
    "expr": "/* 相对轮动（2026-12-01）：独立页签，独立加载，不挂在 SectorPanorama 里 */",
    "literal": ""
   },
   {
    "file": "src/App.tsx",
-   "line": 443,
+   "line": 461,
    "expr": "ymdBeijing(today)",
    "literal": "· 仅供学习研究，不构成投资建议 ·"
   },
@@ -177,38 +183,38 @@
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 122,
+   "line": 123,
    "expr": "fmtDateTime(market.updatedAt)",
    "literal": ""
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 123,
+   "line": 124,
    "expr": "fmtMdHm(market.updatedAt)",
    "literal": ""
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 126,
+   "line": 127,
    "expr": "/* 条件警报铃铛（2026-12-01）：AlertProvider 挂在 MarketProvider 内、AppProvider 外 */",
    "literal": ""
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 133,
+   "line": 134,
    "expr": "market.status === 'loading' ? '刷新中…' : '刷新行情'",
    "literal": ""
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 136,
+   "line": 137,
    "expr": "statusOpen && <MarketStatusPanel onClose={() => setStatusOpen(false)} />",
    "literal": ""
   },
   {
    "file": "src/components/common/Header.tsx",
-   "line": 137,
-   "expr": "alertOpen && <AlertCenter onClose={() => setAlertOpen(false)} />",
+   "line": 138,
+   "expr": "alertOpen && <AlertCenter onClose={() => setAlertOpen(false)} triggerRef={alertBellRef} />",
    "literal": ""
   },
   {
@@ -716,198 +722,6 @@
    "literal": ""
   },
   {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 19,
-   "expr": "code, stock, period, sub2, height",
-   "literal": "}: {"
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 42,
-   "expr": "rootMargin: LAZY_ROOT_MARGIN",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 49,
-   "expr": "bars, status",
-   "literal": "} = useKline(code, period, 'qfq', inView);"
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 58,
-   "expr": "name",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 59,
-   "expr": "code",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 61,
-   "expr": "pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGrid.tsx",
-   "line": 95,
-   "expr": "gridTemplateColumns: `repeat(${Math.min(Math.max(cols, 1), 4)}, minmax(0, 1fr))`",
-   "literal": "}),"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 13,
-   "expr": "key: KlinePeriod; label: string",
-   "literal": "}[] = ["
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 14,
-   "expr": "key: 'day', label: '日K'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 15,
-   "expr": "key: 'week', label: '周K'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 16,
-   "expr": "key: 'month', label: '月K'",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 18,
-   "expr": "key: SubIndicator; label: string",
-   "literal": "}[] = ["
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 19,
-   "expr": "key: 'macd', label: 'MACD'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 20,
-   "expr": "key: 'kdj', label: 'KDJ'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 21,
-   "expr": "key: 'rsi', label: 'RSI'",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 24,
-   "expr": "n: 1, label: '1 列'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 25,
-   "expr": "n: 2, label: '2 列'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 26,
-   "expr": "n: 3, label: '3 列'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 27,
-   "expr": "n: 4, label: '4 列'",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 36,
-   "expr": "6",
-   "literal": "$/.test(c) && !seen.has(c)) {"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 45,
-   "expr": "stocks",
-   "literal": "} = useMarket();"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 107,
-   "expr": "label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 121,
-   "expr": "p.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 135,
-   "expr": "s.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 149,
-   "expr": "c.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 163,
-   "expr": "label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 182,
-   "expr": "totalWanted",
-   "literal": "只，只显示前 {MULTI_GRID_MAX} 只 —— 先精简名单"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 182,
-   "expr": "MULTI_GRID_MAX",
-   "literal": "只 —— 先精简名单"
-  },
-  {
-   "file": "src/components/kline/MultiGridPage.tsx",
-   "line": 186,
-   "expr": "emptyHint",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/TradingTimeline.tsx",
-   "line": 49,
-   "expr": "/* 已走部分：低饱和红→橙细线（未走是更暗的底，见 CSS） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/TradingTimeline.tsx",
-   "line": 51,
-   "expr": "/* 午休缺口：固定画在 49%~51%，永远不被填上（午休没交易，不该算\"走过\"） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/kline/TradingTimeline.tsx",
-   "line": 53,
-   "expr": "/* 光点：位置=进度；小核 + 弱晕 + 轻呼吸（CSS 按 data-phase 切） */",
-   "literal": ""
-  },
-  {
    "file": "src/components/kline/minuteChart.tsx",
    "line": 39,
    "expr": "color: p.price >= preClose ? UP : DOWN",
@@ -1080,6 +894,198 @@
    "line": 218,
    "expr": "yAxis: preClose",
    "literal": "}] : []"
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 19,
+   "expr": "code, stock, period, sub2, height",
+   "literal": "}: {"
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 42,
+   "expr": "rootMargin: LAZY_ROOT_MARGIN",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 49,
+   "expr": "bars, status",
+   "literal": "} = useKline(code, period, 'qfq', inView);"
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 58,
+   "expr": "name",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 59,
+   "expr": "code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 61,
+   "expr": "pct !== undefined && Number.isFinite(pct) ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGrid.tsx",
+   "line": 95,
+   "expr": "gridTemplateColumns: `repeat(${Math.min(Math.max(cols, 1), 4)}, minmax(0, 1fr))`",
+   "literal": "}),"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 20,
+   "expr": "key: KlinePeriod; label: string",
+   "literal": "}[] = ["
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 21,
+   "expr": "key: 'day', label: '日K'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 22,
+   "expr": "key: 'week', label: '周K'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 23,
+   "expr": "key: 'month', label: '月K'",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 25,
+   "expr": "key: SubIndicator; label: string",
+   "literal": "}[] = ["
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 26,
+   "expr": "key: 'macd', label: 'MACD'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 27,
+   "expr": "key: 'kdj', label: 'KDJ'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 28,
+   "expr": "key: 'rsi', label: 'RSI'",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 31,
+   "expr": "n: 1, label: '1 列'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 32,
+   "expr": "n: 2, label: '2 列'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 33,
+   "expr": "n: 3, label: '3 列'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 34,
+   "expr": "n: 4, label: '4 列'",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 43,
+   "expr": "6",
+   "literal": "$/.test(c) && !seen.has(c)) {"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 52,
+   "expr": "stocks",
+   "literal": "} = useMarket();"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 122,
+   "expr": "label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 136,
+   "expr": "p.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 150,
+   "expr": "s.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 164,
+   "expr": "c.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 178,
+   "expr": "label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 197,
+   "expr": "totalWanted",
+   "literal": "只，只显示前 {MULTI_GRID_MAX} 只 —— 先精简名单"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 197,
+   "expr": "MULTI_GRID_MAX",
+   "literal": "只 —— 先精简名单"
+  },
+  {
+   "file": "src/components/kline/MultiGridPage.tsx",
+   "line": 201,
+   "expr": "emptyHint",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/TradingTimeline.tsx",
+   "line": 49,
+   "expr": "/* 已走部分：低饱和红→橙细线（未走是更暗的底，见 CSS） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/TradingTimeline.tsx",
+   "line": 51,
+   "expr": "/* 午休缺口：固定画在 49%~51%，永远不被填上（午休没交易，不该算\"走过\"） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/kline/TradingTimeline.tsx",
+   "line": 53,
+   "expr": "/* 光点：位置=进度；小核 + 弱晕 + 轻呼吸（CSS 按 data-phase 切） */",
+   "literal": ""
   },
   {
    "file": "src/components/market/CallAuctionPanel.tsx",
@@ -1977,49 +1983,49 @@
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 43,
+   "line": 51,
    "expr": "isErr ? '实时行情不可用' : '行情线路状态'",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 60,
+   "line": 68,
    "expr": "d.relayPossible ? '本站后端中转（推荐，稳定）' : '浏览器直连（本地打开的单文件）'",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 64,
+   "line": 72,
    "expr": "LINE_TEXT[d.relay] || d.relay",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 68,
+   "line": 76,
    "expr": "LINE_TEXT[d.direct] || d.direct",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 72,
+   "line": 80,
    "expr": "fmtDateTime(market.updatedAt)",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 78,
+   "line": 86,
    "expr": "market.error || d.lastError",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 81,
+   "line": 89,
    "expr": "stamp && <div className=\"ms-stamp\">刚点过一次重试（{stamp}）</div>",
    "literal": ""
   },
   {
    "file": "src/components/market/MarketStatusPanel.tsx",
-   "line": 85,
+   "line": 93,
    "expr": "busy ? '正在重试…' : '立刻重试'",
    "literal": ""
   },
@@ -2871,139 +2877,139 @@
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 24,
+   "line": 25,
    "expr": "stocks",
    "literal": "} = useMarket();"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 25,
+   "line": 26,
    "expr": "openStock",
    "literal": "} = useApp();"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 37,
+   "line": 38,
    "expr": "price: s.price, pct: s.pct",
    "literal": "});"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 41,
+   "line": 42,
    "expr": "v: 0",
    "literal": "}), []);"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 65,
+   "line": 66,
    "expr": "ok: false, reason: `HTTP ${resp.status}`",
    "literal": "}));"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 103,
+   "line": 113,
    "expr": "type: 'text/csv;charset=utf-8'",
    "literal": "});"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 108,
+   "line": 118,
    "expr": "prefix",
    "literal": "_${ymdBeijing(new Date())}.csv`;"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 108,
+   "line": 118,
    "expr": "ymdBeijing(new Date())",
    "literal": ".csv`;"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 118,
+   "line": 128,
    "expr": "mode === 'ensemble' ? '集成模型荐股' : '权威引擎荐股'",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 121,
+   "line": 131,
    "expr": "mode === 'ensemble' ? 'LGB + XGB 集成 · 10日超额' : '引擎权威 · 10日持有'",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 135,
+   "line": 145,
    "expr": "running ? '刷新中…' : '刷新'",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 139,
-   "expr": "fmtSmart(refreshedAt)",
+   "line": 149,
+   "expr": "fmtSmart(new Date(refreshedAt))",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 146,
+   "line": 156,
    "expr": "error && <div className=\"rec-notice\" style={{ color: 'var(--warn)' }}>{error}</div>",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 149,
+   "line": 159,
    "expr": "stopNote",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 153,
+   "line": 163,
    "expr": "/* 【1.2.4 择时闸】状态由后端算好（同一个判断只有一个来源），前端只展示 */",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 159,
+   "line": 169,
    "expr": "gate.action === 'trade' ? 'var(--ok, #2f9e44)' : 'var(--warn)'",
    "literal": "`,"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 163,
+   "line": 173,
    "expr": "gate.action === 'trade' ? '今日状态：可出手' : '今日状态：观望'",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 165,
+   "line": 175,
    "expr": "gate.breadth != null ? `上涨家数 ${(gate.breadth * 100).toFixed(0)}% · ` : ''",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 166,
+   "line": 176,
    "expr": "(gate.threshold_breadth * 100).toFixed(0)",
    "literal": "%"
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 167,
+   "line": 177,
    "expr": "gate.dispersion != null ? ` · 分化 ${gate.dispersion.toFixed(3)}` : ''",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 168,
+   "line": 178,
    "expr": "gate.action === 'watch' ? ' —— 这一档历史上是负超额，建议轻仓或不出手' : ''",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 173,
+   "line": 183,
    "expr": "running && <LoadingState state=\"loading\" variant=\"cards\" />",
    "literal": ""
   },
   {
    "file": "src/components/pick/EnsembleTab.tsx",
-   "line": 179,
+   "line": 189,
    "expr": "results.length",
    "literal": "只"
   },
@@ -5037,105 +5043,519 @@
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 77,
+   "line": 82,
    "expr": "fresh.name",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 78,
+   "line": 83,
    "expr": "fresh.code",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 80,
+   "line": 85,
    "expr": "fmtPct(fresh.pct)",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 83,
+   "line": 88,
    "expr": "fmtPrice(fresh.price)",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 85,
+   "line": 90,
    "expr": "plainIndustry(fresh.industry)",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 91,
+   "line": 96,
    "expr": "watched ? '★ 已自选' : '☆ 加自选'",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 100,
+   "line": 105,
    "expr": "risked ? '◈ 已入风控' : '◈ 加风控'",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 117,
+   "line": 122,
    "expr": "TAB_LABEL[t]",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 149,
+   "line": 154,
    "expr": "minute.status === 'error' ? '分时数据暂不可用（行情源未返回或限流）' : '分时数据加载中…'",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 159,
+   "line": 164,
    "expr": "SUB_LABEL[s]",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 178,
+   "line": 183,
    "expr": "curStatus === 'error' ? 'K线数据暂不可用（行情源未返回或限流）' : 'K线数据加载中…'",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 186,
+   "line": 191,
    "expr": "q.label",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 188,
+   "line": 193,
    "expr": "q.value",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 201,
+   "line": 206,
    "expr": "pledge.n",
    "literal": "笔，历史上下跌行情里表现弱于同类股"
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 203,
+   "line": 208,
    "expr": "pledge.d",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 210,
+   "line": 215,
    "expr": "/* 技术指标（日线）与资金动向、买卖时机参考三块面板在 stockDetailPanels.tsx */",
    "literal": ""
   },
   {
    "file": "src/components/pick/StockDetail.tsx",
-   "line": 218,
+   "line": 223,
    "expr": "/* 买卖时机参考：技术面在上方给了状态，这里回答\"今天动不动手\"（行动结论唯一出口） */",
    "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 27,
+   "expr": "tradePlan.verdict.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 36,
+   "expr": "fmtPrice(tech.ma5)",
+   "literal": "/ {fmtPrice(tech.ma10)}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 36,
+   "expr": "fmtPrice(tech.ma10)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 42,
+   "expr": "fmtPrice(tech.ma20)",
+   "literal": "/ {fmtPrice(tech.ma60)}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 42,
+   "expr": "fmtPrice(tech.ma60)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 48,
+   "expr": "tech.macdCross === 'gold' ? '金叉' : tech.macdCross === 'death' ? '死叉' : '无交叉'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 54,
+   "expr": "tech.dif.toFixed(3)",
+   "literal": "/ {tech.dea.toFixed(3)}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 54,
+   "expr": "tech.dea.toFixed(3)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 61,
+   "expr": "tech.rsi.toFixed(1)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 62,
+   "expr": "rsiWord(tech.rsi)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 69,
+   "expr": "tech.kVal.toFixed(1)",
+   "literal": "/ {tech.dVal.toFixed(1)} / {tech.jVal.toFixed(1)}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 69,
+   "expr": "tech.dVal.toFixed(1)",
+   "literal": "/ {tech.jVal.toFixed(1)}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 69,
+   "expr": "tech.jVal.toFixed(1)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 74,
+   "expr": "tech.maAlign ? '是' : '否'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 79,
+   "expr": "tech.aboveMa20 ? '是' : '否'",
+   "literal": "/ {tech.aboveMa60 ? '是' : '否'}"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 79,
+   "expr": "tech.aboveMa60 ? '是' : '否'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 84,
+   "expr": "tech.breakHigh ? '是' : '否'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 89,
+   "expr": "tech.limitState === 'up' ? '涨停' : tech.limitState === 'down' ? '跌停' : '正常'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 108,
+   "expr": "label, asOf, note",
+   "literal": "}: { label: string; asOf: string; note?: string }) {"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 120,
+   "expr": "label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 121,
+   "expr": "asOf || '日期未知'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 122,
+   "expr": "note && <span style={{ color: 'var(--warn)' }}>{note}</span>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 153,
+   "expr": "label: '融资余额', node: <div className=\"ic-value\">{fmtBig(mg.fin)}</div>",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 162,
+   "expr": "fmtBig(mg.netBuy)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 163,
+   "expr": "mg.netBuy > 0 ? '杠杆在加' : '杠杆在撤'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 176,
+   "expr": "(mg.chg3d > 0 ? '+' : '') + mg.chg3d.toFixed(2) + '%'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 182,
+   "expr": "label: '融资买入占比', node: <div className=\"ic-value\">{mg.buyRatio.toFixed(1) + '%'}</div>",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 193,
+   "expr": "nb.ratio.toFixed(2) + '%'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 194,
+   "expr": "nb.mutualType === '001' ? '沪股通' : nb.mutualType === '003' ? '深股通' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 199,
+   "expr": "label: '持股市值', node: <div className=\"ic-value\">{fmtBig(nb.mcap)}</div>",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 208,
+   "expr": "(nb.chgRate > 0 ? '+' : '') + nb.chgRate.toFixed(2) + '%'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 223,
+   "expr": "mf.date",
+   "literal": "收盘"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 237,
+   "expr": "fmtBig(mf.mainNet)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 239,
+   "expr": "Math.abs(mf.mainRatio) < 2 ? '主力没怎么动' : mf.mainNet > 0 ? '主力在买' : '主力在卖'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 246,
+   "expr": "(mf.mainRatio > 0 ? '+' : '') + mf.mainRatio.toFixed(1) + '%'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 253,
+   "expr": "fmtBig(mf.r0Net)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 261,
+   "expr": "/* ── 融资融券（T+1 披露）── 查不到 = 不是两融标的，整块不出现 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 272,
+   "expr": "c.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 273,
+   "expr": "c.node",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 280,
+   "expr": "/* ── 北向持股（按月更新，日期必须显示）── */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 291,
+   "expr": "c.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 292,
+   "expr": "c.node",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 329,
+   "expr": "tradePlan.banner.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 332,
+   "expr": "/* 具体价位。操作结论已提到框头徽章（唯一结论），这里不再重复第二遍 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 348,
+   "expr": "s.text",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 361,
+   "expr": "s.text",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 369,
+   "expr": "/* 今日封涨停的前瞻提示：与荐股卡片同一个词（SealNote 共用，audit B 口径） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 377,
+   "expr": "intradayView?.stateLabel ?? intraday.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 380,
+   "expr": "/* 分时均价取不到时不摆 \"--\"：该半项直接不显示，只留当日低 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 382,
+   "expr": "Number.isFinite(intraday.avg) ? '分时均价 / 当日低' : '当日低'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 384,
+   "expr": "Number.isFinite(intraday.avg) ? fmtPrice(intraday.avg) + ' / ' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 385,
+   "expr": "fmtPrice(intraday.dayLow)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 396,
+   "expr": "/* 兜底也不许摆 \"--\"（项目口径：空值是噪声），给一句话 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 397,
+   "expr": "intradayView?.priceValue ?? '暂不给价'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 400,
+   "expr": "intradayView?.advice && <div className=\"trade-note\">{intradayView.advice}</div>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 401,
+   "expr": "tradePlan.entry.tag",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 406,
+   "expr": "r.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 415,
+   "expr": "r.value",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 419,
+   "expr": "tradePlan.entry.advice",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 423,
+   "expr": "sellView && sellView.rows.length > 1 ? '卖出参考 · 止盈离场' : '卖出参考'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 429,
+   "expr": "row.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 435,
+   "expr": "row.value",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 439,
+   "expr": "sellView && <div className=\"trade-note\">{sellView.note}</div>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 453,
+   "expr": "tradePlan.forecast.p3",
+   "literal": "%"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 454,
+   "expr": "tradePlan.forecast.p5",
+   "literal": "%"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 455,
+   "expr": "tradePlan.forecast.p10",
+   "literal": "%"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 457,
+   "expr": "fmtPrice(tradePlan.forecast.target10[0])",
+   "literal": "~{fmtPrice(tradePlan.forecast.target10[1])} · {tradePlan.for"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 457,
+   "expr": "fmtPrice(tradePlan.forecast.target10[1])",
+   "literal": "· {tradePlan.forecast.samples} 个不重叠样本"
+  },
+  {
+   "file": "src/components/pick/stockDetailPanels.tsx",
+   "line": 457,
+   "expr": "tradePlan.forecast.samples",
+   "literal": "个不重叠样本"
   },
   {
    "file": "src/components/pick/StockTable.tsx",
@@ -5250,6 +5670,168 @@
    "line": 337,
    "expr": "userOff ? '恢复滚动' : '暂停滚动'",
    "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 22,
+   "expr": "openStock, watchlist",
+   "literal": "} = useApp();"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 50,
+   "expr": "/* 隐私模式写不了就写不了，不影响本页 */",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 55,
+   "expr": "/* 同上 */",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 428,
+   "expr": "top: 0, behavior: 'auto'",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 430,
+   "expr": "top: Math.min(next, maxScroll), behavior: reduce ? 'auto' : 'smooth'",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 438,
+   "expr": "key: 'strong', label: '开盘强 ↑', sort: 'pct', dir: 'desc', tip: '按涨跌幅从高到低（默认档）'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 439,
+   "expr": "key: 'vol', label: '放量 ↓', sort: 'volumeRatio', dir: 'desc', tip: '按量比从高到低（量比 >1 = 比过去五日同期放量）'",
+   "literal": "},"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 440,
+   "expr": "key: 'inflow', label: '主力进 ↓', sort: 'inflow', dir: 'desc', tip: '按主力净流入从高到低（东财 f62，引擎快照）'",
+   "literal": "}"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 528,
+   "expr": "r.code",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 530,
+   "expr": "r.name",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 538,
+   "expr": "fmtPrice(r.open)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 540,
+   "expr": "fmtPrice(r.high)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 542,
+   "expr": "fmtPrice(r.low)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 544,
+   "expr": "fmtHands(r.volume)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 546,
+   "expr": "fmtBig(r.amount)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 548,
+   "expr": "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 550,
+   "expr": "Number.isFinite(r.amplitude) ? r.amplitude.toFixed(2) + '%' : ''",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 552,
+   "expr": "Number.isFinite(r.pe) ? r.pe.toFixed(1) : ''",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 554,
+   "expr": "Number.isFinite(r.pb) ? r.pb.toFixed(2) : ''",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 556,
+   "expr": "fmtBig(r.totalMv)",
+   "literal": ";"
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 561,
+   "expr": "r.industry ? plainIndustry(r.industry) : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 570,
+   "expr": "v.toFixed(2)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 586,
+   "expr": "fmtInflow(v)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 603,
+   "expr": "pe !== null && <span className={pe < 0 ? 'down' : ''}>PE {pe.toFixed(1)}</span>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 604,
+   "expr": "pe !== null && q !== null && <span className=\"st-val-sep\"> · </span>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 607,
+   "expr": "Math.round(q) + '%'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/useStockTable.tsx",
+   "line": 616,
+   "expr": "fmtSign(v) + '%'",
+   "literal": ";"
   },
   {
    "file": "src/components/pick/WatchCheckup.tsx",
@@ -5387,6 +5969,204 @@
    "file": "src/components/pick/WatchCheckup.tsx",
    "line": 222,
    "expr": "fmtPrice(r.entryRef)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 22,
+   "expr": "code",
+   "literal": "}: { code: string }) {"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 34,
+   "expr": "r ? fmtPct(r.pct) : ''",
+   "literal": "`"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 37,
+   "expr": "Number.isFinite(gap) ? fmtPct(gap) : ''",
+   "literal": "`;"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 40,
+   "expr": "ANOMALY_LABEL[t]",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 68,
+   "expr": "/* 设计基线 §3.4：空态跳转按钮真实可用（走全站页签事件，与行情总览跳转同机制） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 79,
+   "expr": "hint && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 89,
+   "expr": "rows.length",
+   "literal": "）"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 110,
+   "expr": "hint && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 112,
+   "expr": "/* 今日异动汇总（任务卡082）：一行说清几只、什么类型；纯页面内展示，零推送 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 119,
+   "expr": "anomalySummary.n",
+   "literal": "只"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 121,
+   "expr": "anomalySummary.cnt.swing",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 124,
+   "expr": "anomalySummary.cnt.stop",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 127,
+   "expr": "anomalySummary.cnt.gap",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 140,
+   "expr": "/* 一键体检：自选池每只票的「现在能不能买」结论拉成一列，不用一只只点开 */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 150,
+   "expr": "removed.length",
+   "literal": "只（跌破支撑 · 可恢复）{showRemoved ? '▲' : '▼'}"
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 150,
+   "expr": "showRemoved ? '▲' : '▼'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 168,
+   "expr": "r.code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 169,
+   "expr": "r.name",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 170,
+   "expr": "fmtPrice(r.price)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 171,
+   "expr": "fmtPrice(r.support)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 172,
+   "expr": "new Date(r.time).toLocaleDateString('zh-CN')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 198,
+   "expr": "c.label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 199,
+   "expr": "sortKey === c.key && <span style={{ fontSize: 12, marginLeft: 2 }}>{sortDir === 'desc' ? '▼' : '▲'}</span>",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 207,
+   "expr": "r.code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 209,
+   "expr": "r.name",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 215,
+   "expr": "fmtPrice(r.open)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 216,
+   "expr": "fmtPrice(r.high)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 217,
+   "expr": "fmtPrice(r.low)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 218,
+   "expr": "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 219,
+   "expr": "Number.isFinite(r.volumeRatio) ? r.volumeRatio.toFixed(2) : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 220,
+   "expr": "fmtBig(r.amount)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 221,
+   "expr": "fmtBig(r.totalMv)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/pick/Watchlist.tsx",
+   "line": 222,
+   "expr": "plainIndustry(r.industry)",
    "literal": ""
   },
   {
@@ -5900,204 +6680,6 @@
    "literal": "。"
   },
   {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 22,
-   "expr": "code",
-   "literal": "}: { code: string }) {"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 34,
-   "expr": "r ? fmtPct(r.pct) : ''",
-   "literal": "`"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 37,
-   "expr": "Number.isFinite(gap) ? fmtPct(gap) : ''",
-   "literal": "`;"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 40,
-   "expr": "ANOMALY_LABEL[t]",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 68,
-   "expr": "/* 设计基线 §3.4：空态跳转按钮真实可用（走全站页签事件，与行情总览跳转同机制） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 79,
-   "expr": "hint && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 89,
-   "expr": "rows.length",
-   "literal": "）"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 110,
-   "expr": "hint && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{hint}</div>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 112,
-   "expr": "/* 今日异动汇总（任务卡082）：一行说清几只、什么类型；纯页面内展示，零推送 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 119,
-   "expr": "anomalySummary.n",
-   "literal": "只"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 121,
-   "expr": "anomalySummary.cnt.swing",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 124,
-   "expr": "anomalySummary.cnt.stop",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 127,
-   "expr": "anomalySummary.cnt.gap",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 140,
-   "expr": "/* 一键体检：自选池每只票的「现在能不能买」结论拉成一列，不用一只只点开 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 150,
-   "expr": "removed.length",
-   "literal": "只（跌破支撑 · 可恢复）{showRemoved ? '▲' : '▼'}"
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 150,
-   "expr": "showRemoved ? '▲' : '▼'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 168,
-   "expr": "r.code",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 169,
-   "expr": "r.name",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 170,
-   "expr": "fmtPrice(r.price)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 171,
-   "expr": "fmtPrice(r.support)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 172,
-   "expr": "new Date(r.time).toLocaleDateString('zh-CN')",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 198,
-   "expr": "c.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 199,
-   "expr": "sortKey === c.key && <span style={{ fontSize: 12, marginLeft: 2 }}>{sortDir === 'desc' ? '▼' : '▲'}</span>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 207,
-   "expr": "r.code",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 209,
-   "expr": "r.name",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 215,
-   "expr": "fmtPrice(r.open)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 216,
-   "expr": "fmtPrice(r.high)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 217,
-   "expr": "fmtPrice(r.low)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 218,
-   "expr": "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 219,
-   "expr": "Number.isFinite(r.volumeRatio) ? r.volumeRatio.toFixed(2) : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 220,
-   "expr": "fmtBig(r.amount)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 221,
-   "expr": "fmtBig(r.totalMv)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/Watchlist.tsx",
-   "line": 222,
-   "expr": "plainIndustry(r.industry)",
-   "literal": ""
-  },
-  {
    "file": "src/components/pick/YesterdayTrack.tsx",
    "line": 61,
    "expr": "target, n, lastBarDate, okRows, up, down, avg",
@@ -6174,582 +6756,6 @@
    "line": 123,
    "expr": "lastBarDate ? `（数据截至 ${lastBarDate}）` : ''",
    "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 27,
-   "expr": "tradePlan.verdict.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 36,
-   "expr": "fmtPrice(tech.ma5)",
-   "literal": "/ {fmtPrice(tech.ma10)}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 36,
-   "expr": "fmtPrice(tech.ma10)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 42,
-   "expr": "fmtPrice(tech.ma20)",
-   "literal": "/ {fmtPrice(tech.ma60)}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 42,
-   "expr": "fmtPrice(tech.ma60)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 48,
-   "expr": "tech.macdCross === 'gold' ? '金叉' : tech.macdCross === 'death' ? '死叉' : '无交叉'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 54,
-   "expr": "tech.dif.toFixed(3)",
-   "literal": "/ {tech.dea.toFixed(3)}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 54,
-   "expr": "tech.dea.toFixed(3)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 61,
-   "expr": "tech.rsi.toFixed(1)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 62,
-   "expr": "rsiWord(tech.rsi)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 69,
-   "expr": "tech.kVal.toFixed(1)",
-   "literal": "/ {tech.dVal.toFixed(1)} / {tech.jVal.toFixed(1)}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 69,
-   "expr": "tech.dVal.toFixed(1)",
-   "literal": "/ {tech.jVal.toFixed(1)}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 69,
-   "expr": "tech.jVal.toFixed(1)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 74,
-   "expr": "tech.maAlign ? '是' : '否'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 79,
-   "expr": "tech.aboveMa20 ? '是' : '否'",
-   "literal": "/ {tech.aboveMa60 ? '是' : '否'}"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 79,
-   "expr": "tech.aboveMa60 ? '是' : '否'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 84,
-   "expr": "tech.breakHigh ? '是' : '否'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 89,
-   "expr": "tech.limitState === 'up' ? '涨停' : tech.limitState === 'down' ? '跌停' : '正常'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 108,
-   "expr": "label, asOf, note",
-   "literal": "}: { label: string; asOf: string; note?: string }) {"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 120,
-   "expr": "label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 121,
-   "expr": "asOf || '日期未知'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 122,
-   "expr": "note && <span style={{ color: 'var(--warn)' }}>{note}</span>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 153,
-   "expr": "label: '融资余额', node: <div className=\"ic-value\">{fmtBig(mg.fin)}</div>",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 162,
-   "expr": "fmtBig(mg.netBuy)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 163,
-   "expr": "mg.netBuy > 0 ? '杠杆在加' : '杠杆在撤'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 176,
-   "expr": "(mg.chg3d > 0 ? '+' : '') + mg.chg3d.toFixed(2) + '%'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 182,
-   "expr": "label: '融资买入占比', node: <div className=\"ic-value\">{mg.buyRatio.toFixed(1) + '%'}</div>",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 193,
-   "expr": "nb.ratio.toFixed(2) + '%'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 194,
-   "expr": "nb.mutualType === '001' ? '沪股通' : nb.mutualType === '003' ? '深股通' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 199,
-   "expr": "label: '持股市值', node: <div className=\"ic-value\">{fmtBig(nb.mcap)}</div>",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 208,
-   "expr": "(nb.chgRate > 0 ? '+' : '') + nb.chgRate.toFixed(2) + '%'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 223,
-   "expr": "mf.date",
-   "literal": "收盘"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 237,
-   "expr": "fmtBig(mf.mainNet)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 239,
-   "expr": "Math.abs(mf.mainRatio) < 2 ? '主力没怎么动' : mf.mainNet > 0 ? '主力在买' : '主力在卖'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 246,
-   "expr": "(mf.mainRatio > 0 ? '+' : '') + mf.mainRatio.toFixed(1) + '%'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 253,
-   "expr": "fmtBig(mf.r0Net)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 261,
-   "expr": "/* ── 融资融券（T+1 披露）── 查不到 = 不是两融标的，整块不出现 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 272,
-   "expr": "c.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 273,
-   "expr": "c.node",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 280,
-   "expr": "/* ── 北向持股（按月更新，日期必须显示）── */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 291,
-   "expr": "c.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 292,
-   "expr": "c.node",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 329,
-   "expr": "tradePlan.banner.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 332,
-   "expr": "/* 具体价位。操作结论已提到框头徽章（唯一结论），这里不再重复第二遍 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 348,
-   "expr": "s.text",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 361,
-   "expr": "s.text",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 369,
-   "expr": "/* 今日封涨停的前瞻提示：与荐股卡片同一个词（SealNote 共用，audit B 口径） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 377,
-   "expr": "intradayView?.stateLabel ?? intraday.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 380,
-   "expr": "/* 分时均价取不到时不摆 \"--\"：该半项直接不显示，只留当日低 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 382,
-   "expr": "Number.isFinite(intraday.avg) ? '分时均价 / 当日低' : '当日低'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 384,
-   "expr": "Number.isFinite(intraday.avg) ? fmtPrice(intraday.avg) + ' / ' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 385,
-   "expr": "fmtPrice(intraday.dayLow)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 396,
-   "expr": "/* 兜底也不许摆 \"--\"（项目口径：空值是噪声），给一句话 */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 397,
-   "expr": "intradayView?.priceValue ?? '暂不给价'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 400,
-   "expr": "intradayView?.advice && <div className=\"trade-note\">{intradayView.advice}</div>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 401,
-   "expr": "tradePlan.entry.tag",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 406,
-   "expr": "r.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 415,
-   "expr": "r.value",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 419,
-   "expr": "tradePlan.entry.advice",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 423,
-   "expr": "sellView && sellView.rows.length > 1 ? '卖出参考 · 止盈离场' : '卖出参考'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 429,
-   "expr": "row.label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 435,
-   "expr": "row.value",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 439,
-   "expr": "sellView && <div className=\"trade-note\">{sellView.note}</div>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 453,
-   "expr": "tradePlan.forecast.p3",
-   "literal": "%"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 454,
-   "expr": "tradePlan.forecast.p5",
-   "literal": "%"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 455,
-   "expr": "tradePlan.forecast.p10",
-   "literal": "%"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 457,
-   "expr": "fmtPrice(tradePlan.forecast.target10[0])",
-   "literal": "~{fmtPrice(tradePlan.forecast.target10[1])} · {tradePlan.for"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 457,
-   "expr": "fmtPrice(tradePlan.forecast.target10[1])",
-   "literal": "· {tradePlan.forecast.samples} 个不重叠样本"
-  },
-  {
-   "file": "src/components/pick/stockDetailPanels.tsx",
-   "line": 457,
-   "expr": "tradePlan.forecast.samples",
-   "literal": "个不重叠样本"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 22,
-   "expr": "openStock, watchlist",
-   "literal": "} = useApp();"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 50,
-   "expr": "/* 隐私模式写不了就写不了，不影响本页 */",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 55,
-   "expr": "/* 同上 */",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 428,
-   "expr": "top: 0, behavior: 'auto'",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 430,
-   "expr": "top: Math.min(next, maxScroll), behavior: reduce ? 'auto' : 'smooth'",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 438,
-   "expr": "key: 'strong', label: '开盘强 ↑', sort: 'pct', dir: 'desc', tip: '按涨跌幅从高到低（默认档）'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 439,
-   "expr": "key: 'vol', label: '放量 ↓', sort: 'volumeRatio', dir: 'desc', tip: '按量比从高到低（量比 >1 = 比过去五日同期放量）'",
-   "literal": "},"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 440,
-   "expr": "key: 'inflow', label: '主力进 ↓', sort: 'inflow', dir: 'desc', tip: '按主力净流入从高到低（东财 f62，引擎快照）'",
-   "literal": "}"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 528,
-   "expr": "r.code",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 530,
-   "expr": "r.name",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 538,
-   "expr": "fmtPrice(r.open)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 540,
-   "expr": "fmtPrice(r.high)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 542,
-   "expr": "fmtPrice(r.low)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 544,
-   "expr": "fmtHands(r.volume)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 546,
-   "expr": "fmtBig(r.amount)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 548,
-   "expr": "Number.isFinite(r.turnover) ? r.turnover.toFixed(2) + '%' : ''",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 550,
-   "expr": "Number.isFinite(r.amplitude) ? r.amplitude.toFixed(2) + '%' : ''",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 552,
-   "expr": "Number.isFinite(r.pe) ? r.pe.toFixed(1) : ''",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 554,
-   "expr": "Number.isFinite(r.pb) ? r.pb.toFixed(2) : ''",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 556,
-   "expr": "fmtBig(r.totalMv)",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 561,
-   "expr": "r.industry ? plainIndustry(r.industry) : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 570,
-   "expr": "v.toFixed(2)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 586,
-   "expr": "fmtInflow(v)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 603,
-   "expr": "pe !== null && <span className={pe < 0 ? 'down' : ''}>PE {pe.toFixed(1)}</span>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 604,
-   "expr": "pe !== null && q !== null && <span className=\"st-val-sep\"> · </span>",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 607,
-   "expr": "Math.round(q) + '%'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/pick/useStockTable.tsx",
-   "line": 616,
-   "expr": "fmtSign(v) + '%'",
-   "literal": ";"
   },
   {
    "file": "src/components/portfolio/AccountPanel.tsx",
@@ -6861,86 +6867,452 @@
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 44,
+   "line": 45,
    "expr": "/* ── 标题 + 免责 ── */",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 53,
+   "line": 54,
    "expr": "/* 087：黄框整块下沉折叠（原文一字未删），折叠条保留标题语义「模拟仓，非投资建议」 */",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 67,
+   "line": 68,
    "expr": "PAPER_DISCLAIMER",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 74,
+   "line": 75,
    "expr": "snap?.startDate ?? PAPER_START_DATE",
    "literal": "（之前的荐股信号 不补建仓 ：那是事后挑起点，"
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 75,
+   "line": 76,
    "expr": "(snap?.deadlineSeed ?? PAPER_DEADLINE_SEED)",
    "literal": "起第一个交易日 。"
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 80,
+   "line": 81,
    "expr": "busy ? '正在推进…' : '推进到最新'",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 85,
+   "line": 86,
    "expr": "note && <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>{note}</span>",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 87,
+   "line": 88,
    "expr": "err && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--warn)' }}>{err}</div>",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 90,
+   "line": 91,
+   "expr": "/* ── 服务器模拟账户（2026-12-11）：日更每天记账的那一本，优先展示 ── */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/PaperAccountPanel.tsx",
+   "line": 94,
    "expr": "/* ── 账户总账 ── */",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 91,
-   "expr": "stats && <PaperStatsPanel stats={stats} />",
+   "line": 95,
+   "expr": "stats && <PaperStatsPanel stats={stats} bench={bench} />",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 93,
+   "line": 103,
    "expr": "/* ── 逐笔 ── */",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 96,
+   "line": 106,
    "expr": "/* ── 未建仓的（诚实列出来，不藏） ── */",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 97,
+   "line": 107,
    "expr": "others.length > 0 && <PaperOthersTable others={others} />",
    "literal": ""
   },
   {
    "file": "src/components/portfolio/PaperAccountPanel.tsx",
-   "line": 104,
+   "line": 114,
    "expr": "/* ── 边界（任务卡 085，原文见 paperAccountParts.PaperBoundaryPanel） ── */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 29,
+   "expr": "Number.isFinite(stats.capital) ? Math.round(stats.capital).toLocaleString('zh-CN') + ' 元' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 33,
+   "expr": "Number.isFinite(stats.equity) ? Math.round(stats.equity).toLocaleString('zh-CN') + ' 元' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 48,
+   "expr": "stats.asOf",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 65,
+   "expr": "pnlText(stats.pnl)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 70,
+   "expr": "BENCH_NAME",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 76,
+   "expr": "bench ? '暂无（指数日线取不到）' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 82,
+   "expr": "bench.fromDate",
+   "literal": "至 {bench.toDate}，一直拿着不动"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 82,
+   "expr": "bench.toDate",
+   "literal": "，一直拿着不动"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 87,
+   "expr": "BENCH_NAME",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 91,
+   "expr": "pct(bench.diffPct)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 93,
+   "expr": "bench.diffPct >= 0 ? '跑赢' : '跑输'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 97,
+   "expr": "bench ? '暂无' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 114,
+   "expr": "BENCH_NAME",
+   "literal": "」= 起算日收盘买入后一直不动（裸指数，不含股息和手续费）。"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 120,
+   "expr": "/* 已清仓笔不足 30 ⇒ 明确说样本不足（不许写\"有效/无效\"） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 136,
+   "expr": "stats.open",
+   "literal": "笔"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 140,
+   "expr": "stats.closed",
+   "literal": "笔"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 144,
+   "expr": "stats.skipped",
+   "literal": "笔"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 148,
+   "expr": "stats.missed + stats.nodata",
+   "literal": "笔"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 151,
+   "expr": "stats.asOf ? '行情数据日 ' + stats.asOf : '行情数据未取到'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 152,
+   "expr": "stats.skipped > 0 ? ' · 「未开仓」是风控预算不够（不是漏记），原因见下表' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 176,
+   "expr": "open: q.open ?? NaN, prevClose: q.prevClose ?? NaN",
+   "literal": "}) : NaN;"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 184,
+   "expr": "ANOMALY_LABEL[t]",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 208,
+   "expr": "rows.length",
+   "literal": "笔已建仓）"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 216,
+   "expr": "anomalyN",
+   "literal": "只"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 224,
+   "expr": "ANOMALY_LABEL[t as AnomalyType]",
+   "literal": "×{n}"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 224,
+   "expr": "n",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 249,
+   "expr": "PAPER_START_DATE",
+   "literal": "）之后有新的荐股信号时才会自动建仓。"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 276,
+   "expr": "t.name",
+   "literal": "{' '}"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 277,
+   "expr": "t.code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 278,
+   "expr": "t.tag",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 281,
+   "expr": "t.recDay",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 284,
+   "expr": "price(t.refPrice)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 287,
+   "expr": "price(t.buyPrice)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 288,
+   "expr": "t.buyDate ?? ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 291,
+   "expr": "t.shares",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 293,
+   "expr": "t.sharesLeft",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 297,
+   "expr": "price(t.stopLine)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 300,
+   "expr": "price(t.stopAtr)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 303,
+   "expr": "t.sharesLeft > 0 ? price(t.markPrice) : t.legs.length ? price(t.legs[t.legs.length - 1].price) : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 305,
+   "expr": "t.sharesLeft > 0 ? t.markDate ?? '' : t.legs.length ? t.legs[t.legs.length - 1].date : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 314,
+   "expr": "pct(t.netPct)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 315,
+   "expr": "t.sharesLeft > 0 ? '持有中' : '已清仓'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 329,
+   "expr": "/* 在产离场提示：**只展示、不驱动交易**（预注册 §4.2.4 裁定③ 收窄后） */",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 335,
+   "expr": "t.exitHint",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 418,
+   "expr": "t: batchTimeOf(t.logId, i), row",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 459,
+   "expr": "total",
+   "literal": "笔 · {dayList.length} 个交易日"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 459,
+   "expr": "dayList.length",
+   "literal": "个交易日"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 471,
+   "expr": "OTHER_SHORT[s]",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 471,
+   "expr": "byState.get(s)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 476,
+   "expr": "dupeDays",
+   "literal": "天的重复批次"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 499,
+   "expr": "d.day.slice(5)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 506,
+   "expr": "r.name",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 508,
+   "expr": "OTHER_SHORT[r.state] ?? r.state",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 516,
+   "expr": "openAll ? '收起' : '展开近 ' + dayList.length + ' 个交易日'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 563,
+   "expr": "snap ? '（本机台账键：' + PAPER_DB_KEY + '）' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 567,
+   "expr": "stats?.asOf ? '行情已推进到 ' + stats.asOf + '；' : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 573,
+   "expr": "snap.version",
+   "literal": "· 开仓推进至 {snap.builtAt} · 起算日 {snap.startDate} · 判定日锚点 {snap."
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 573,
+   "expr": "snap.builtAt",
+   "literal": "· 起算日 {snap.startDate} · 判定日锚点 {snap.deadlineSeed}"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 573,
+   "expr": "snap.startDate",
+   "literal": "· 判定日锚点 {snap.deadlineSeed}"
+  },
+  {
+   "file": "src/components/portfolio/paperAccountParts.tsx",
+   "line": 573,
+   "expr": "snap.deadlineSeed",
    "literal": ""
   },
   {
@@ -7181,6 +7553,264 @@
    "file": "src/components/portfolio/PositionPanel.tsx",
    "line": 436,
    "expr": "e",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/positionParts.tsx",
+   "line": 25,
+   "expr": "label",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/positionParts.tsx",
+   "line": 45,
+   "expr": "suffix ? <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{suffix}</span> : null",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 29,
+   "expr": "adjust: 'none'",
+   "literal": "})"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 69,
+   "expr": "run.start_date",
+   "literal": "至 {series[series.length - 1].d}"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 69,
+   "expr": "series[series.length - 1].d",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 74,
+   "expr": "Math.round(run.initial_cash).toLocaleString('zh-CN')",
+   "literal": "元"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 78,
+   "expr": "Math.round(series[series.length - 1].nav * run.initial_cash).toLocaleString('zh-CN')",
+   "literal": "元"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 82,
+   "expr": "pct(rawStats(series).totalPct ?? NaN)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 96,
+   "expr": "run.trade_count",
+   "literal": "笔"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 100,
+   "expr": "simOpenCount(sim)",
+   "literal": "只"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 112,
+   "expr": "(sim?._meta?.exportedAt ?? '').replace('T', ' ')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 146,
+   "expr": "BENCH_NAME",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 150,
+   "expr": "pct(b!.indexPct)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 156,
+   "expr": "idxBars ? '暂无（截止日没有指数日线）' : '暂无（指数日线取不到）'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 161,
+   "expr": "BENCH_NAME",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 163,
+   "expr": "Number.isFinite(diff) ? pct(diff) + '（' + (diff >= 0 ? '跑赢' : '跑输') + '）' : '—'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 171,
+   "expr": "notes",
+   "literal": "}: { notes: string[] }) {"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 175,
+   "expr": "notes.length",
+   "literal": "条没成交或被跳过的记录（点开看原因）"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 178,
+   "expr": "n",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 180,
+   "expr": "notes.length > 30 ? <div>· 其余 {notes.length - 30} 条见服务器日志</div> : null",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 187,
+   "expr": "trades, positions",
+   "literal": "}: { trades: ServerSim['trades']; positions: ServerSim['posi"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 187,
+   "expr": "trades: ServerSim['trades']; positions: ServerSim['positions']",
+   "literal": "}) {"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 193,
+   "expr": "open.length",
+   "literal": "只（点开看）"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 200,
+   "expr": "h",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 209,
+   "expr": "p.name",
+   "literal": "{p.code}"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 209,
+   "expr": "p.code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 211,
+   "expr": "p.open_date",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 212,
+   "expr": "p.shares",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 213,
+   "expr": "price(p.cost_price)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 214,
+   "expr": "Math.round(p.cost_value).toLocaleString('zh-CN')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 222,
+   "expr": "trades.length",
+   "literal": "笔，显示最近 {shown.length} 笔）"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 222,
+   "expr": "shown.length",
+   "literal": "笔）"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 229,
+   "expr": "h",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 237,
+   "expr": "t.trade_date",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 239,
+   "expr": "t.name",
+   "literal": "{t.code}"
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 239,
+   "expr": "t.code",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 241,
+   "expr": "t.side === 'buy' ? '买入' : '卖出'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 242,
+   "expr": "t.shares",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 243,
+   "expr": "price(t.price)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 244,
+   "expr": "Math.round(t.amount).toLocaleString('zh-CN')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 245,
+   "expr": "t.fee.toFixed(2)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 247,
+   "expr": "t.realized_pnl != null ? money(t.realized_pnl) : ''",
+   "literal": ""
+  },
+  {
+   "file": "src/components/portfolio/ServerSimPanel.tsx",
+   "line": 250,
+   "expr": "t.reason.length > 40 ? t.reason.slice(0, 40) + '…' : t.reason",
    "literal": ""
   },
   {
@@ -7445,324 +8075,6 @@
    "file": "src/components/portfolio/TradeJournalPanel.tsx",
    "line": 472,
    "expr": "e.note",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 28,
-   "expr": "Number.isFinite(stats.capital) ? Math.round(stats.capital).toLocaleString('zh-CN') + ' 元' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 32,
-   "expr": "Number.isFinite(stats.equity) ? Math.round(stats.equity).toLocaleString('zh-CN') + ' 元' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 47,
-   "expr": "stats.asOf",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 64,
-   "expr": "pnlText(stats.pnl)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 69,
-   "expr": "/* 已清仓笔不足 30 ⇒ 明确说样本不足（不许写\"有效/无效\"） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 85,
-   "expr": "stats.open",
-   "literal": "笔"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 89,
-   "expr": "stats.closed",
-   "literal": "笔"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 93,
-   "expr": "stats.skipped",
-   "literal": "笔"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 97,
-   "expr": "stats.missed + stats.nodata",
-   "literal": "笔"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 100,
-   "expr": "stats.asOf ? '行情数据日 ' + stats.asOf : '行情数据未取到'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 101,
-   "expr": "stats.skipped > 0 ? ' · 「未开仓」是风控预算不够（不是漏记），原因见下表' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 125,
-   "expr": "open: q.open ?? NaN, prevClose: q.prevClose ?? NaN",
-   "literal": "}) : NaN;"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 133,
-   "expr": "ANOMALY_LABEL[t]",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 157,
-   "expr": "rows.length",
-   "literal": "笔已建仓）"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 165,
-   "expr": "anomalyN",
-   "literal": "只"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 173,
-   "expr": "ANOMALY_LABEL[t as AnomalyType]",
-   "literal": "×{n}"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 173,
-   "expr": "n",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 198,
-   "expr": "PAPER_START_DATE",
-   "literal": "）之后有新的荐股信号时才会自动建仓。"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 225,
-   "expr": "t.name",
-   "literal": "{' '}"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 226,
-   "expr": "t.code",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 227,
-   "expr": "t.tag",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 230,
-   "expr": "t.recDay",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 233,
-   "expr": "price(t.refPrice)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 236,
-   "expr": "price(t.buyPrice)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 237,
-   "expr": "t.buyDate ?? ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 240,
-   "expr": "t.shares",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 242,
-   "expr": "t.sharesLeft",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 246,
-   "expr": "price(t.stopLine)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 249,
-   "expr": "price(t.stopAtr)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 252,
-   "expr": "t.sharesLeft > 0 ? price(t.markPrice) : t.legs.length ? price(t.legs[t.legs.length - 1].price) : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 254,
-   "expr": "t.sharesLeft > 0 ? t.markDate ?? '' : t.legs.length ? t.legs[t.legs.length - 1].date : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 263,
-   "expr": "pct(t.netPct)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 264,
-   "expr": "t.sharesLeft > 0 ? '持有中' : '已清仓'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 278,
-   "expr": "/* 在产离场提示：**只展示、不驱动交易**（预注册 §4.2.4 裁定③ 收窄后） */",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 284,
-   "expr": "t.exitHint",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 367,
-   "expr": "t: batchTimeOf(t.logId, i), row",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 408,
-   "expr": "total",
-   "literal": "笔 · {dayList.length} 个交易日"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 408,
-   "expr": "dayList.length",
-   "literal": "个交易日"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 420,
-   "expr": "OTHER_SHORT[s]",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 420,
-   "expr": "byState.get(s)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 425,
-   "expr": "dupeDays",
-   "literal": "天的重复批次"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 448,
-   "expr": "d.day.slice(5)",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 455,
-   "expr": "r.name",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 457,
-   "expr": "OTHER_SHORT[r.state] ?? r.state",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 465,
-   "expr": "openAll ? '收起' : '展开近 ' + dayList.length + ' 个交易日'",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 512,
-   "expr": "snap ? '（本机台账键：' + PAPER_DB_KEY + '）' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 516,
-   "expr": "stats?.asOf ? '行情已推进到 ' + stats.asOf + '；' : ''",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 522,
-   "expr": "snap.version",
-   "literal": "· 开仓推进至 {snap.builtAt} · 起算日 {snap.startDate} · 判定日锚点 {snap."
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 522,
-   "expr": "snap.builtAt",
-   "literal": "· 起算日 {snap.startDate} · 判定日锚点 {snap.deadlineSeed}"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 522,
-   "expr": "snap.startDate",
-   "literal": "· 判定日锚点 {snap.deadlineSeed}"
-  },
-  {
-   "file": "src/components/portfolio/paperAccountParts.tsx",
-   "line": 522,
-   "expr": "snap.deadlineSeed",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/positionParts.tsx",
-   "line": 25,
-   "expr": "label",
-   "literal": ""
-  },
-  {
-   "file": "src/components/portfolio/positionParts.tsx",
-   "line": 45,
-   "expr": "suffix ? <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{suffix}</span> : null",
    "literal": ""
   },
   {
@@ -8415,111 +8727,165 @@
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 17,
+   "line": 25,
    "expr": "events",
    "literal": "} = useAlert();"
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 25,
+   "line": 41,
    "expr": "n > 0 && <span className=\"alert-bell__n\">{n > 99 ? '99+' : n}</span>",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 31,
+   "line": 53,
    "expr": "rules, events, addRule, removeRule, clearEvents, evaluateNow, notificationAllowed, requestNotification, lastEvalDate",
    "literal": "} = useAlert();"
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 42,
+   "line": 83,
    "expr": "6",
    "literal": "$/.test(c)) {"
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 54,
+   "line": 95,
    "expr": "code: c, kind, arg: cur.needsArg ? Number(arg) : undefined",
    "literal": "});"
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 72,
+   "line": 113,
    "expr": "lastEvalDate ? `上次评估 ${lastEvalDate}` : '未评估'",
    "literal": "· 收盘后自动跑"
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 96,
+   "line": 137,
    "expr": "k.label",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 115,
+   "line": 156,
    "expr": "err && <p className=\"alert-err\">{err}</p>",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 120,
+   "line": 161,
    "expr": "rules.length",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 128,
+   "line": 169,
    "expr": "r.code",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 130,
+   "line": 171,
    "expr": "ALERT_KIND_LABEL[r.kind]",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 131,
+   "line": 172,
    "expr": "typeof r.arg === 'number' ? ` ${r.arg}%` : ''",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 144,
+   "line": 185,
    "expr": "events.length",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 157,
+   "line": 198,
    "expr": "e.name",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 158,
+   "line": 199,
    "expr": "ALERT_KIND_LABEL[e.kind]",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 159,
+   "line": 200,
    "expr": "e.detail",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 160,
+   "line": 201,
    "expr": "fmtMdHm(e.at)",
    "literal": ""
   },
   {
    "file": "src/components/system/AlertCenter.tsx",
-   "line": 170,
+   "line": 211,
    "expr": "busy ? '评估中…' : '现在评估'",
    "literal": ""
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 62,
+   "expr": "stocks, updatedAt",
+   "literal": "} = useMarket();"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 92,
+   "expr": "...r, id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`",
+   "literal": "}]);"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 108,
+   "expr": "bars: KlineBar[]; stock: { code: string; name: string; pct: number } | null",
+   "literal": "}>();"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 118,
+   "expr": "bars, stock: s ? { code: s.code, name: s.name, pct: s.pct } : null",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 142,
+   "expr": "e.name",
+   "literal": "· ${ALERT_KIND_LABEL[e.kind]}`, { body: e.detail });"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 142,
+   "expr": "ALERT_KIND_LABEL[e.kind]",
+   "literal": "`, { body: e.detail });"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 142,
+   "expr": "body: e.detail",
+   "literal": "});"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 166,
+   "expr": "rules, events, lastEvalDate, addRule, removeRule, clearEvents, evaluateNow, notificationAllowed, requestNotification",
+   "literal": "}),"
+  },
+  {
+   "file": "src/components/system/alertContext.tsx",
+   "line": 170,
+   "expr": "children",
+   "literal": ";"
   },
   {
    "file": "src/components/system/EngineStatus.tsx",
@@ -8584,7 +8950,7 @@
   {
    "file": "src/components/system/EngineStatus.tsx",
    "line": 224,
-   "expr": "fmtSmart(refreshedAt)",
+   "expr": "fmtSmart(new Date(refreshedAt))",
    "literal": "` : ''"
   },
   {
@@ -9992,6 +10358,150 @@
    "literal": ""
   },
   {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 10,
+   "expr": "exportedAt?: string",
+   "literal": "};"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 11,
+   "expr": "state?: string; reason?: string; failed_at?: string; exit_code?: number; requested_at?: string",
+   "literal": "} | null;"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 12,
+   "expr": "event?: string; state?: string; from_n_iter?: number; to_n_iter?: number; updated_at?: string",
+   "literal": "} | null;"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 15,
+   "expr": "date?: string; passed?: number; failed?: string[]; allPassStreak?: number; needMoreDays?: number; summary?: string",
+   "literal": "} | null;"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 26,
+   "expr": "cache: 'no-store'",
+   "literal": "})"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 71,
+   "expr": "it.state === 'failed' ? '失败，等待自动重试' : it.state === 'inflight' ? '执行中' : it.state ?? '已登记'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 72,
+   "expr": "(it.failed_at || it.requested_at || '').replace('T', ' ')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 84,
+   "expr": "rec.state === 'succeeded' ? '重试成功' : rec.state === 'retrying' ? '正在重试' : '重试失败'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 86,
+   "expr": "rec.from_n_iter",
+   "literal": "→ {rec.to_n_iter} 组"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 86,
+   "expr": "rec.to_n_iter",
+   "literal": "组"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 96,
+   "expr": "d.lastIterateOk ? d.lastIterateOk.replace('T', ' ') : '暂无记录'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 108,
+   "expr": "d.backups && d.backups[0] ? d.backups[0].file + '（' + d.backups[0].modifiedAt.replace('T', ' ') + '）' : '暂无'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 112,
+   "expr": "gz ? gz.file + '（' + (gz.bytes / 1048576).toFixed(0) + ' MB）' : '没有（异地副本拉取会找不到文件）'",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 119,
+   "expr": "pct(sel5.avg_excess)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 121,
+   "expr": "sel5.n_days",
+   "literal": "天结算，{sel5.positive_days} 天跑赢同池"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 121,
+   "expr": "sel5.positive_days",
+   "literal": "天跑赢同池"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 134,
+   "expr": "pct(sel10.avg_excess)",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 136,
+   "expr": "sel10.n_days",
+   "literal": "天结算，{sel10.positive_days} 天跑赢同池"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 136,
+   "expr": "sel10.positive_days",
+   "literal": "天跑赢同池"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 149,
+   "expr": "d.gate.passed",
+   "literal": "/9 项通过"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 151,
+   "expr": "d.gate.allPassStreak ?? 0",
+   "literal": "天，还需 {d.gate.needMoreDays ?? 5} 天"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 151,
+   "expr": "d.gate.needMoreDays ?? 5",
+   "literal": "天"
+  },
+  {
+   "file": "src/components/system/SelfHealCard.tsx",
+   "line": 160,
+   "expr": "d.gate.failed.join('、')",
+   "literal": ""
+  },
+  {
+   "file": "src/components/system/systemOverviewChart.tsx",
+   "line": 18,
+   "expr": "renderer: 'canvas'",
+   "literal": "});"
+  },
+  {
    "file": "src/components/system/SystemOverviewPanel.tsx",
    "line": 59,
    "expr": "w.label",
@@ -10112,64 +10622,10 @@
    "literal": ""
   },
   {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 62,
-   "expr": "stocks, updatedAt",
-   "literal": "} = useMarket();"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 92,
-   "expr": "...r, id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`",
-   "literal": "}]);"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 108,
-   "expr": "bars: KlineBar[]; stock: { code: string; name: string; pct: number } | null",
-   "literal": "}>();"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 118,
-   "expr": "bars, stock: s ? { code: s.code, name: s.name, pct: s.pct } : null",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 142,
-   "expr": "e.name",
-   "literal": "· ${ALERT_KIND_LABEL[e.kind]}`, { body: e.detail });"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 142,
-   "expr": "ALERT_KIND_LABEL[e.kind]",
-   "literal": "`, { body: e.detail });"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 142,
-   "expr": "body: e.detail",
-   "literal": "});"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 166,
-   "expr": "rules, events, lastEvalDate, addRule, removeRule, clearEvents, evaluateNow, notificationAllowed, requestNotification",
-   "literal": "}),"
-  },
-  {
-   "file": "src/components/system/alertContext.tsx",
-   "line": 170,
-   "expr": "children",
-   "literal": ";"
-  },
-  {
-   "file": "src/components/system/systemOverviewChart.tsx",
-   "line": 18,
-   "expr": "renderer: 'canvas'",
-   "literal": "});"
+   "file": "src/components/system/systemOverviewParts.tsx",
+   "line": 38,
+   "expr": "shadow.src === 'server' ? '服务器' : '本机'",
+   "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
@@ -10191,205 +10647,187 @@
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 54,
-   "expr": "shadow.opened",
-   "literal": "笔已建仓（持 {shadow.open} / 清 {shadow.closed}）·"
-  },
-  {
-   "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 54,
-   "expr": "shadow.open",
-   "literal": "/ 清 {shadow.closed}）·"
-  },
-  {
-   "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 54,
-   "expr": "shadow.closed",
-   "literal": "）·"
-  },
-  {
-   "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 55,
-   "expr": "shadow.asOf ? ' 数据 ' + shadow.asOf : ' 行情数据未取到'",
+   "line": 58,
+   "expr": "shadow.asOf ? '数据 ' + shadow.asOf : '行情数据未取到'",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 56,
+   "line": 59,
    "expr": "shadowFull.mddAt ? ' · 回撤谷 ' + shadowFull.mddAt : ''",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 70,
+   "line": 73,
    "expr": "shadow.msg || '持仓页推进后这里才有曲线'",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 81,
+   "line": 84,
    "expr": "moneyText(tractorLast.equity)",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 84,
+   "line": 87,
    "expr": "pctText(tractorLast.pct)",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 88,
+   "line": 91,
    "expr": "(tractorFull.mdd * 100).toFixed(2)",
    "literal": "%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 91,
+   "line": 94,
    "expr": "fullDate(TRACTOR_PAPER_SERIES[TRACTOR_PAPER_SERIES.length - 1][0])",
    "literal": "·"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 92,
+   "line": 95,
    "expr": "SYS_SRC.paper.n",
    "literal": "个交易日）"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 93,
+   "line": 96,
    "expr": "staleDays ? ' · 今天无新一期' : ''",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 103,
+   "line": 106,
    "expr": "moneyText(btFull.last ? btFull.last.nav * 1e6 : null)",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 106,
+   "line": 109,
    "expr": "pctText(btFull.totalPct)",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 110,
+   "line": 113,
    "expr": "(btFull.mdd * 100).toFixed(2)",
    "literal": "%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 113,
+   "line": 116,
    "expr": "fullDate(BACKTEST_SERIES[0][0])",
    "literal": "~ {fullDate(BACKTEST_SERIES[BACKTEST_SERIES.length - 1][0])}"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 113,
+   "line": 116,
    "expr": "fullDate(BACKTEST_SERIES[BACKTEST_SERIES.length - 1][0])",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 131,
+   "line": 134,
    "expr": "SHADOW_START",
    "literal": "起；「全历史」= 三条线共同覆盖的"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 139,
+   "line": 142,
    "expr": "SYS_SRC.paper.file",
    "literal": ""
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 141,
+   "line": 144,
    "expr": "SYS_SRC.paper.md5.slice(0, 8)",
    "literal": "· 共 {SYS_SRC.paper.n} 个交易日。研究线源仓一行未改。"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 141,
+   "line": 144,
    "expr": "SYS_SRC.paper.n",
    "literal": "个交易日。研究线源仓一行未改。"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 145,
+   "line": 148,
    "expr": "SYS_SRC.bt.file",
    "literal": "，{SYS_SRC.bt.n} 个交易日，止于 2025-12-31。"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 145,
+   "line": 148,
    "expr": "SYS_SRC.bt.n",
    "literal": "个交易日，止于 2025-12-31。"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 146,
+   "line": 149,
    "expr": "BACKTEST_METRICS.nOverlap",
    "literal": "天，重叠期末偏离{' '}"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 147,
+   "line": 150,
    "expr": "(BACKTEST_METRICS.devLast * 100).toFixed(2)",
    "literal": "pp（源 metrics 原值，最大偏离{' '}"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 148,
+   "line": 151,
    "expr": "(BACKTEST_METRICS.devMaxAbs * 100).toFixed(2)",
    "literal": "pp）。"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 153,
+   "line": 156,
    "expr": "moneyText(SRC_MISMATCH.boardEquity)",
    "literal": "、回撤 {(SRC_MISMATCH.boardMdd * 100).toFixed(2)}%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 153,
+   "line": 156,
    "expr": "(SRC_MISMATCH.boardMdd * 100).toFixed(2)",
    "literal": "%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 154,
+   "line": 157,
    "expr": "SRC_MISMATCH.boardGeneratedAt.slice(11, 16)",
    "literal": "）；而它声明的 equity_csv"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 155,
+   "line": 158,
    "expr": "moneyText(SRC_MISMATCH.csvEquity)",
    "literal": "、回撤 {(SRC_MISMATCH.csvMdd * 100).toFixed(2)}%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 155,
+   "line": 158,
    "expr": "(SRC_MISMATCH.csvMdd * 100).toFixed(2)",
    "literal": "%"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 156,
+   "line": 159,
    "expr": "SRC_MISMATCH.csvMtime.slice(11, 16)",
    "literal": "UTC），相差{' '}"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 157,
+   "line": 160,
    "expr": "moneyText(SRC_MISMATCH.equityDiff)",
    "literal": "。本页曲线与摘要 取 CSV（较新，且 verify 7/7 通过） ；"
   },
   {
    "file": "src/components/system/systemOverviewParts.tsx",
-   "line": 171,
+   "line": 174,
    "expr": "(SELF_MDD.backtest.mdd * 100).toFixed(2)",
    "literal": "%，两者一致。"
   },
